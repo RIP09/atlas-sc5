@@ -1100,6 +1100,7 @@ window.DS.sunspots = {
     $('#chart-xlabel').textContent = d.source.label + ' · ' + d.source.file.split(' (')[0];
     $('#chart-note').textContent = state.id === 'temperature' ? 'Baseline 1951–1980 · ' + s.n + ' years' :
       state.id === 'co2' ? s.n + ' years at one observatory' : s.n + ' years of daily counts';
+    var tip0 = $('#chart-tip'); if (tip0) { tip0.classList.remove('on'); tip0.innerHTML = ''; }
     renderExplain();
     renderChips();
     $('#answer').classList.remove('show');
@@ -1111,6 +1112,7 @@ window.DS.sunspots = {
     return state.view === 'yearly' ? s.series : s.dec.map(function (r) { return [r[0], r[1]]; });
   }
   function drawChart() {
+    var tipEl = $('#chart-tip'); if (tipEl) { tipEl.classList.remove('on'); tipEl.innerHTML = ''; }
     var d = DS[state.id], s = state.stats[state.id];
     var pts = chartPoints();
     var span = pts[pts.length - 1][0] - pts[0][0];
