@@ -555,7 +555,7 @@ dialog::backdrop{background:rgba(17,26,36,.42);backdrop-filter:blur(2px)}
     var x0 = pts[0][0], x1 = pts[pts.length - 1][0];
     var slot = IW / pts.length;
     function x(i, year) {
-      return mode === 'yearly' ? M.l + (year - x0) / Math.max(1, x1 - x0) * IW : M.l + slot * (i + 0.5);
+      return mode === 'yearly' ? M.l + 3 + (year - x0) / Math.max(1, x1 - x0) * (IW - 6) : M.l + slot * (i + 0.5);
     }
 
     var svg = [];
@@ -933,7 +933,7 @@ window.DS.sunspots = {
     file: 'SN_y_tot_V2.0.csv (yearly mean total sunspot number)',
     page: 'https://www.sidc.be/SILSO/datafiles',
     data: 'https://www.sidc.be/SILSO/DATA/SN_y_tot_V2.0.csv',
-    note: 'Yearly mean total sunspot number, version 2.0, covering 1700–2025. Counts before the mid-19th century are reconstructed from historical observations and are less certain than modern telescopic counts.'
+    note: 'Yearly mean total sunspot number, version 2.0, covering 1700–2025. Counts before 1749 are reconstructed from historical records and are less certain than later telescopic counts.'
   },
   title: 'Yearly mean total sunspot number',
   sub: 'Sunspots are counted every day by observatories around the world. This is the yearly average, back to 1700.',
