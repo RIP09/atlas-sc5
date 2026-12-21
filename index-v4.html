@@ -1,0 +1,2696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AstroClimate Lens — real climate and space data, explained</title>
+<meta name="description" content="Explore NASA global temperature, NOAA carbon dioxide and solar sunspot data in plain language. Live public data, two reading levels, no login.">
+<meta name="theme-color" content="#05070C">
+<style>
+/* AstroClimate Lens v2 — observatory theme */
+:root{
+  --bg:#05070C; --bg-2:#080C15;
+  --panel:rgba(255,255,255,.035); --panel-2:rgba(255,255,255,.055);
+  --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.16);
+  --ink:#EEF2F8; --ink-2:#AEB9C9; --muted:#71808F;
+  --accent:#FF7A45; --accent-2:#7C8CFF; --good:#37C08B;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --shadow:0 24px 60px -30px rgba(0,0,0,.9);
+}
+body[data-ds="co2"]{--accent:#37C08B;--accent-2:#37C08B}
+body[data-ds="sunspots"]{--accent:#8C9BFF;--accent-2:#8C9BFF}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20% -10%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(38% 42% at 18% 12%, rgba(124,140,255,.16), transparent 60%),
+    radial-gradient(34% 38% at 84% 8%, rgba(255,122,69,.12), transparent 62%),
+    radial-gradient(46% 46% at 62% 96%, rgba(55,192,139,.10), transparent 65%);
+  animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate3d(-1.5%,-1%,0) scale(1)}to{transform:translate3d(1.5%,1.5%,0) scale(1.06)}}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.015em;margin:0}
+p{margin:0}
+a{color:var(--accent)}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px;position:relative;z-index:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+/* ---------- header ---------- */
+.site-head{position:sticky;top:0;z-index:40;background:rgba(5,7,12,.72);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.head-row{display:flex;align-items:center;gap:16px;min-height:66px;padding:10px 0}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink)}
+.brand svg{display:block;flex:none}
+.brand-name{font-family:var(--serif);font-size:18px;line-height:1.1;letter-spacing:-.01em;white-space:nowrap}
+.brand-sub{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.steps{display:flex;gap:4px;margin-left:auto}
+.step{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);padding:7px 11px;border-radius:999px;border:1px solid transparent;transition:color .2s var(--ease),background .2s var(--ease),border-color .2s var(--ease)}
+.step .num{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--line-2);font-size:10.5px;font-family:var(--mono)}
+.step[aria-current="true"]{color:var(--ink);background:var(--panel-2);border-color:var(--line-2)}
+.step[aria-current="true"] .num{background:var(--accent);border-color:var(--accent);color:#08111F}
+.step:hover{color:var(--ink)}
+.head-tools{display:flex;align-items:center;gap:8px}
+.status-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);transition:border-color .2s,color .2s}
+.status-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.status-pill.live{border-color:rgba(55,192,139,.45);color:#BFEBD8}
+.status-pill.live .dot{background:var(--good);box-shadow:0 0 0 0 rgba(55,192,139,.55);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(55,192,139,.5)}70%{box-shadow:0 0 0 7px rgba(55,192,139,0)}100%{box-shadow:0 0 0 0 rgba(55,192,139,0)}}
+.head-btn{border:1px solid var(--line-2);border-radius:999px;padding:8px 13px;font-size:12.5px;background:var(--panel);display:inline-flex;align-items:center;gap:7px;transition:border-color .2s var(--ease),background .2s var(--ease),transform .2s var(--ease)}
+.head-btn:hover{border-color:var(--ink-2);background:var(--panel-2);transform:translateY(-1px)}
+
+/* ---------- screens ---------- */
+main{padding:0 0 80px;position:relative;z-index:1}
+.screen{display:none}
+.screen.active{display:block}
+.screen.enter{animation:screenIn .5s var(--ease) both}
+@keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* reveal on scroll */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--i,0) * 70ms)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- hero ---------- */
+.hero{padding:74px 0 40px;max-width:760px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;gap:9px}
+.eyebrow:before{content:"";width:22px;height:1px;background:var(--accent);opacity:.7}
+.hero h1{font-size:clamp(34px,5.2vw,58px);line-height:1.04;letter-spacing:-.025em}
+.hero h1 em{font-style:normal;color:var(--accent);position:relative}
+.hero p{margin-top:18px;font-size:18px;color:var(--ink-2);max-width:620px}
+.hero .hint{margin-top:12px;font-size:13.5px;color:var(--muted);font-family:var(--mono);letter-spacing:.03em}
+
+/* ---------- dataset cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px}
+.card-ds{position:relative;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:15px;overflow:hidden;transition:transform .35s var(--ease),border-color .35s var(--ease),background .35s var(--ease)}
+.card-ds:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s var(--ease);
+  background:radial-gradient(340px 220px at var(--mx,50%) var(--my,0%), color-mix(in srgb, var(--card-accent) 22%, transparent), transparent 70%)}
+.card-ds:hover,.card-ds:focus-visible{transform:translateY(-4px);border-color:var(--line-2);background:var(--panel-2)}
+.card-ds:hover:before,.card-ds:focus-visible:before{opacity:1}
+.card-top{display:flex;align-items:center;gap:11px;position:relative}
+.card-icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--card-accent);background:color-mix(in srgb, var(--card-accent) 14%, transparent);border:1px solid color-mix(in srgb, var(--card-accent) 26%, transparent);flex:none;transition:transform .35s var(--ease)}
+.card-ds:hover .card-icon{transform:scale(1.06) rotate(-3deg)}
+.card-ds h3{font-size:19px;line-height:1.2}
+.card-ds .src{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:3px;display:block}
+.spark{height:56px;position:relative}
+.spark svg{width:100%;height:100%;display:block;overflow:visible}
+.spark path.line{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 1.6s var(--ease)}
+.card-ds.in .spark path.line,.card-ds:hover .spark path.line{stroke-dashoffset:0}
+.card-stat{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-top:auto}
+.card-stat b{font-family:var(--mono);font-size:25px;font-weight:600;letter-spacing:-.02em;color:var(--card-accent);white-space:nowrap}
+.card-stat span{font-size:12.5px;color:var(--muted);line-height:1.35}
+.card-cta{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:13px;font-size:13px;color:var(--ink-2);letter-spacing:.01em}
+.card-cta .arrow{transition:transform .35s var(--ease)}
+.card-ds:hover .card-cta .arrow{transform:translateX(4px)}
+.card-ds:hover .card-cta{color:var(--ink)}
+
+/* ---------- chart screen ---------- */
+.chart-head{display:flex;align-items:flex-start;gap:18px;padding:40px 0 22px;flex-wrap:wrap}
+.chart-head h2{font-size:clamp(26px,3.6vw,38px);line-height:1.08}
+.chart-head .sub{margin-top:9px;color:var(--ink-2);font-size:15px;max-width:640px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:color-mix(in srgb, var(--accent) 12%, transparent);border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);border-radius:999px;padding:6px 11px}
+.pill-dot{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.back-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-bottom:14px;transition:color .2s,gap .2s var(--ease)}
+.back-link:hover{color:var(--ink);gap:9px}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.panel:after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent)}
+.chart-panel{padding:20px 20px 14px}
+.chart-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.chart-title{font-size:13.5px;color:var(--ink-2)}
+.chart-title b{color:var(--ink);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;padding:3px;background:rgba(0,0,0,.25)}
+.seg button{padding:5px 13px;border-radius:999px;font-size:12px;color:var(--muted);transition:background .25s var(--ease),color .25s var(--ease)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#08111F;font-weight:600}
+#chart-wrap{position:relative;width:100%}
+#chart-wrap svg{width:100%;display:block;touch-action:pan-y}
+#chart-wrap .line-path{filter:drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 45%, transparent))}
+#chart-wrap .bar{transform-box:fill-box;transform-origin:50% 100%;animation:barGrow .7s var(--ease) both}
+@keyframes barGrow{from{transform:scaleY(0);opacity:.2}to{transform:scaleY(1);opacity:.9}}
+.tip{position:absolute;pointer-events:none;background:rgba(8,13,21,.96);border:1px solid var(--line-2);color:var(--ink);border-radius:10px;padding:8px 11px;font-size:12px;line-height:1.35;box-shadow:0 12px 30px -12px rgba(0,0,0,.9);opacity:0;transform:translateY(4px) scale(.98);transition:opacity .16s var(--ease),transform .16s var(--ease);z-index:5;white-space:nowrap}
+.tip.on{opacity:1;transform:none}
+.tip b{font-family:var(--mono);font-size:14px;display:block;color:var(--accent)}
+.tip span{color:var(--ink-2)}
+.chart-foot{margin-top:10px;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--mono);letter-spacing:.02em}
+
+.grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-top:16px}
+.explain-panel{padding:22px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.panel-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.level-seg{display:inline-flex;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.level-seg button{padding:6px 12px;border-radius:999px;font-size:12px;color:var(--ink-2);transition:background .25s var(--ease),color .25s var(--ease)}
+.level-seg button[aria-pressed="true"]{background:var(--panel-2);color:var(--ink);font-weight:500;box-shadow:0 1px 0 rgba(255,255,255,.08) inset}
+.explain-body{font-size:15.5px;line-height:1.65;color:var(--ink-2);min-height:180px}
+.explain-body p+p{margin-top:12px}
+.explain-body strong{color:var(--ink);font-weight:600}
+.explain-body.swap{animation:swapIn .45s var(--ease) both}
+@keyframes swapIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.read-note{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:flex-start}
+.read-note svg{flex:none;margin-top:2px}
+
+.side-panel{padding:22px;display:flex;flex-direction:column;gap:18px}
+.side-block h4{margin:0 0 9px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.takes{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.takes li{display:flex;gap:10px;font-size:13.8px;line-height:1.5;color:var(--ink-2)}
+.takes li .dot{flex:none;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-top:8px;box-shadow:0 0 8px var(--accent)}
+.analogy{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:13px;padding:14px 15px;font-size:13.8px;line-height:1.55;color:var(--ink-2)}
+.analogy b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-weight:500}
+
+.ask-panel{margin-top:16px;padding:22px}
+.ask-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:13px}
+.ask-head h3{font-size:19px}
+.ask-head .small{font-size:12px;color:var(--muted)}
+.chips{display:flex;gap:9px;flex-wrap:wrap}
+.chip{border:1px solid var(--line-2);background:var(--panel);border-radius:999px;padding:9px 15px;font-size:13px;color:var(--ink-2);transition:background .25s var(--ease),border-color .25s var(--ease),color .25s var(--ease),transform .15s var(--ease);text-align:left}
+.chip:hover{border-color:var(--ink-2);color:var(--ink);transform:translateY(-1px)}
+.chip:active{transform:translateY(0) scale(.985)}
+.chip[aria-pressed="true"]{background:color-mix(in srgb, var(--accent) 18%, transparent);border-color:var(--accent);color:var(--ink)}
+.answer{margin-top:15px;border-radius:13px;background:rgba(0,0,0,.25);border:1px solid var(--line);padding:16px 17px;font-size:14.5px;line-height:1.6;color:var(--ink-2);display:none}
+.answer.show{display:block;animation:swapIn .4s var(--ease) both}
+.answer h5{margin:0 0 7px;font-family:var(--sans);font-size:14px;font-weight:600;color:var(--ink)}
+.answer .src{margin-top:11px;font-size:11.5px;color:var(--muted);font-family:var(--mono)}
+.answer .link{margin-top:11px;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--accent);border-bottom:1px solid color-mix(in srgb, var(--accent) 45%, transparent);padding-bottom:1px}
+
+.nav-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:26px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:12px 19px;font-size:14px;font-weight:500;border:1px solid transparent;transition:transform .2s var(--ease),background .25s var(--ease),border-color .25s var(--ease),box-shadow .3s var(--ease)}
+.btn-primary{background:var(--ink);color:#08111F}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px -16px rgba(255,255,255,.5)}
+.btn-ghost{background:var(--panel);border-color:var(--line-2);color:var(--ink-2)}
+.btn-ghost:hover{border-color:var(--ink-2);color:var(--ink);transform:translateY(-2px)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+
+/* ---------- learn ---------- */
+.learn-head{padding:40px 0 22px;max-width:660px}
+.learn-head h2{font-size:clamp(28px,3.8vw,40px)}
+.learn-head p{margin-top:11px;color:var(--ink-2);font-size:15px}
+.learn-grid{display:grid;grid-template-columns:1fr 1.12fr;gap:16px;align-items:start}
+.recap{padding:22px}
+.recap h3{font-size:18px;margin-bottom:14px}
+.learn-source{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);line-height:1.55}
+.learn-source b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px;font-weight:500}
+.learn-source .file{font-family:var(--mono);font-size:11px;word-break:break-all;display:block;margin-top:5px;color:var(--ink-2)}
+.learn-source a{color:var(--accent)}
+.quiz{padding:22px}
+.quiz-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.quiz-top h3{font-size:18px}
+.qcount{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.q{margin-bottom:20px}
+.q p.qtext{font-size:14.8px;font-weight:500;margin-bottom:10px;line-height:1.45}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:11px;text-align:left;border:1px solid var(--line);background:rgba(0,0,0,.18);border-radius:11px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);transition:border-color .2s var(--ease),background .2s var(--ease),transform .15s var(--ease)}
+.opt:hover:not(:disabled){border-color:var(--line-2);background:rgba(255,255,255,.05);transform:translateX(2px)}
+.opt .mark{flex:none;width:19px;height:19px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;font-size:10.5px;font-family:var(--mono);color:var(--muted)}
+.opt.correct{border-color:rgba(55,192,139,.6);background:rgba(55,192,139,.12);color:#CFEFE1}
+.opt.correct .mark{border-color:var(--good);background:var(--good);color:#06130D}
+.opt.wrong{border-color:rgba(255,122,69,.6);background:rgba(255,122,69,.12);color:#FFD9C9}
+.opt.wrong .mark{border-color:var(--accent);background:var(--accent);color:#1B0A04}
+.opt:disabled{cursor:default}
+.qfb{margin-top:9px;font-size:12.8px;color:var(--ink-2);display:none;line-height:1.5}
+.qfb.show{display:block;animation:swapIn .3s var(--ease) both}
+.qfb b{color:var(--ink)}
+.score{margin-top:6px;padding-top:16px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.score .val{font-family:var(--mono);font-size:14px}
+.score .val b{font-size:22px;color:var(--accent)}
+
+/* ---------- dialog ---------- */
+dialog{border:1px solid var(--line-2);border-radius:18px;padding:0;max-width:680px;width:calc(100% - 32px);background:#0A0F18;color:var(--ink);box-shadow:0 40px 100px -40px #000}
+dialog::backdrop{background:rgba(2,4,8,.72);backdrop-filter:blur(6px)}
+.dlg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 24px 16px;border-bottom:1px solid var(--line)}
+.dlg-head h3{font-size:20px}
+.dlg-head p{margin-top:6px;font-size:12.5px;color:var(--muted)}
+.dlg-body{padding:18px 24px 24px;max-height:70vh;overflow:auto}
+.dlg-body h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:20px 0 9px;font-weight:500}
+.dlg-body h4:first-child{margin-top:0}
+.dlg-body p{font-size:13.8px;color:var(--ink-2);line-height:1.6}
+.dlg-body p+p{margin-top:9px}
+.src-item{padding:11px 0;border-bottom:1px solid var(--line)}
+.src-item:last-child{border-bottom:0}
+.src-item b{font-size:13.5px;display:block}
+.src-item span{font-size:12px;color:var(--muted);display:block;margin-top:3px;line-height:1.45}
+.src-item a{font-size:11.5px;word-break:break-all;font-family:var(--mono);color:var(--accent)}
+.close-x{width:34px;height:34px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;flex:none;transition:border-color .2s,transform .2s var(--ease)}
+.close-x:hover{border-color:var(--ink);transform:rotate(90deg)}
+
+/* ---------- footer ---------- */
+.site-foot{border-top:1px solid var(--line);padding:24px 0 40px;font-size:12px;color:var(--muted);position:relative;z-index:1}
+.foot-row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.foot-links{display:flex;gap:16px;flex-wrap:wrap}
+.foot-links button,.foot-links a{font-size:12px;color:var(--ink-2);border-bottom:1px solid var(--line-2);padding-bottom:1px;transition:color .2s,border-color .2s;text-decoration:none;cursor:pointer}
+.foot-links button:hover,.foot-links a:hover{color:var(--ink);border-color:var(--ink)}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .cards{grid-template-columns:1fr}
+  .grid-2,.learn-grid{grid-template-columns:1fr}
+  .steps .lbl{display:none}
+  .step{padding:7px 9px}
+  .hero{padding:46px 0 28px}
+  .explain-body{min-height:0}
+}
+@media (max-width:640px){
+  .head-row{min-height:58px;gap:7px}
+  .wrap{padding:0 14px}
+  .brand{gap:8px}
+  .brand-name{font-size:14.5px}
+  .brand svg{width:26px;height:26px}
+  .steps{gap:2px}
+  .step{padding:6px 7px}
+  .step .num{width:17px;height:17px;font-size:10px}
+  .head-tools{gap:5px}
+  .head-btn{padding:7px 8px}
+  .status-pill{padding:6px 8px}
+  .brand-sub{display:none}
+  .head-btn .lbl{display:none}
+  .status-pill .txt{display:none}
+  .status-pill{padding:7px 9px}
+  .chart-panel{padding:14px 12px 10px}
+  .explain-panel,.side-panel,.ask-panel,.recap,.quiz{padding:18px}
+  .chart-head{padding:26px 0 16px}
+  .nav-row .btn{flex:1;justify-content:center;white-space:nowrap;font-size:13px;padding:11px 12px}
+  .hero p{font-size:16px}
+  .dlg-body,.dlg-head{padding-left:18px;padding-right:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+  body::before{animation:none}
+}
+
+/* ---------- text size, contrast, plain tier ---------- */
+body.ts-1{--ts:1}
+body.ts-2{--ts:1.12}
+body.ts-3{--ts:1.26}
+body.ts-2 .explain-body,body.ts-3 .explain-body{font-size:calc(15.5px * var(--ts))}
+body.ts-2 .takes li,body.ts-3 .takes li{font-size:calc(13.8px * var(--ts))}
+body.ts-2 .answer,body.ts-3 .answer{font-size:calc(14.5px * var(--ts))}
+body.ts-2 .opt,body.ts-3 .opt{font-size:calc(13.8px * var(--ts))}
+body.ts-2 .q p.qtext,body.ts-3 .q p.qtext{font-size:calc(14.8px * var(--ts))}
+body.ts-2 .analogy,body.ts-3 .analogy{font-size:calc(13.8px * var(--ts))}
+body.ts-2 .chip,body.ts-3 .chip{font-size:calc(13px * var(--ts))}
+body.ts-2 .card-stat span,body.ts-3 .card-stat span{font-size:calc(12.5px * var(--ts))}
+body.ts-2 .hero p,body.ts-3 .hero p{font-size:calc(18px * var(--ts))}
+body.ts-2 .learn-source,body.ts-3 .learn-source{font-size:calc(12.5px * var(--ts))}
+
+body.hc{--ink:#FFFFFF;--ink-2:#E8EDF4;--muted:#C2CBD7;--line:rgba(255,255,255,.34);--line-2:rgba(255,255,255,.62);--panel:rgba(0,0,0,.62);--panel-2:rgba(255,255,255,.14)}
+body.hc .card-ds,body.hc .panel,body.hc .analogy,body.hc .answer,body.hc .opt{background:#05070C;border-color:rgba(255,255,255,.5)}
+body.hc .explain-body,body.hc .takes li,body.hc .analogy,body.hc .answer,body.hc .opt,body.hc .learn-source{color:#FFFFFF}
+body.hc .muted,body.hc .src,body.hc .hint{color:#D6DEE8}
+body.hc::before{opacity:.3}
+body.hc .card-ds:hover,body.hc .card-ds:focus-visible{background:#0B1220}
+body.hc .seg button[aria-pressed="true"],body.hc .btn-primary{background:#FFFFFF;color:#000000}
+body.hc .level-seg button[aria-pressed="true"]{background:#FFFFFF;color:#000000}
+body.hc .status-pill,body.hc .head-btn,body.hc .chip{border-color:rgba(255,255,255,.55)}
+body.hc :focus-visible{outline:3px solid #FFD166;outline-offset:3px}
+
+.level-seg{flex-wrap:wrap;justify-content:flex-end}
+.a11y-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.a11y-card{border:1px solid var(--line);border-radius:12px;padding:13px 14px;background:rgba(0,0,0,.22)}
+.a11y-card h5{margin:0 0 4px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink)}
+.a11y-card p{margin:0;font-size:12px;color:var(--muted);line-height:1.45}
+.a11y-ctrl{display:flex;gap:6px;margin-top:9px}
+.a11y-ctrl button{border:1px solid var(--line-2);border-radius:8px;padding:6px 11px;font-size:12.5px;color:var(--ink-2);transition:border-color .2s,background .2s,color .2s}
+.a11y-ctrl button[aria-pressed="true"]{border-color:var(--accent);color:var(--ink);background:color-mix(in srgb, var(--accent) 16%, transparent)}
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--ink);color:#08111F;padding:10px 16px;border-radius:0 0 10px 0;z-index:99;font-size:13px}
+.skip-link:focus{left:0}
+@media (max-width:640px){.a11y-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.card-ds .spark path.line{stroke-dashoffset:0!important}}
+
+/* ---------- language switcher ---------- */
+.lang-menu{position:fixed;z-index:60;top:64px;right:22px;background:#0A0F18;border:1px solid var(--line-2);border-radius:12px;padding:6px;box-shadow:0 24px 60px -20px #000;min-width:168px}
+.lang-menu[hidden]{display:none}
+.lang-menu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:8px;font-size:13.5px;color:var(--ink-2);text-align:left}
+.lang-menu button:hover{background:var(--panel-2);color:var(--ink)}
+.lang-menu button[aria-selected="true"]{color:var(--ink);background:color-mix(in srgb, var(--accent) 16%, transparent)}
+.lang-menu .code{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted)}
+body[dir="rtl"] .lang-menu{right:auto;left:22px}
+@media (max-width:640px){.lang-menu{top:58px;right:12px;min-width:150px}}
+
+/* India-now panel */
+#screen-weather .lede{max-width:62ch}
+.w-controls{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:1.4rem 0 .4rem}
+.w-controls label{font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.w-controls select,.w-controls input{background:var(--surface,#141a20);color:inherit;border:1px solid var(--line,#2a3540);border-radius:8px;padding:.5rem .7rem;font:inherit;font-size:.95rem;min-height:44px}
+.w-controls input{flex:1 1 12rem;min-width:0}
+.w-controls .btn-ghost{min-height:44px}
+.w-note{font-family:var(--mono,monospace);font-size:.78rem;letter-spacing:.02em;opacity:.75;margin:.5rem 0 1.2rem}
+.w-note[data-mode="fail"]{color:#ffb4a2;opacity:1}
+.w-note[data-mode="live"]{color:#8ce99a;opacity:1}
+.pill-live{font-family:var(--mono,monospace);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;border:1px solid currentColor;border-radius:999px;padding:.12rem .5rem;margin-left:.5rem;opacity:.9}
+.pill-live[data-mode="live"]{color:#8ce99a}
+.pill-live[data-mode="snapshot"],.pill-live[data-mode="fail"]{color:#ffd8a8}
+.w-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin:0 0 1.6rem}
+.tile{border:1px solid var(--line,#2a3540);border-radius:12px;padding:.9rem 1rem;background:var(--surface,#141a20)}
+.tile b{display:block;font-family:var(--mono,monospace);font-size:1.7rem;line-height:1.1}
+.tile i{font-style:normal;font-family:var(--mono,monospace);font-size:.78rem;opacity:.7;margin-left:.25rem}
+.tile span{display:block;font-size:.78rem;opacity:.72;margin-top:.3rem}
+.w-fig{margin:0 0 1rem}
+.w-fig figcaption{font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-bottom:.5rem}
+#w-chart svg{width:100%;height:auto;display:block;overflow:visible}
+.w-grid{stroke:currentColor;stroke-opacity:.12;stroke-width:1}
+.w-tick{fill:currentColor;fill-opacity:.6;font-family:var(--mono,monospace);font-size:11px}
+.w-bar{fill:var(--accent,#e8b04b);fill-opacity:.85;transition:fill-opacity .15s}
+.w-bar:hover{fill-opacity:1}
+@media (prefers-reduced-motion:no-preference){.w-bar{animation:wbar .6s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i) * 28ms)}}
+@keyframes wbar{from{transform:scaleY(0);transform-origin:bottom}}
+.w-explain{max-width:66ch;font-size:1rem;line-height:1.65}
+.w-src{font-family:var(--mono,monospace);font-size:.72rem;opacity:.6;margin-top:.8rem}
+.w-nav{margin:1.6rem 0 3rem}
+@media(max-width:520px){.w-tiles{grid-template-columns:repeat(2,1fr)}.tile b{font-size:1.35rem}#w-chart .w-tick{font-size:21px}#w-chart .w-grid{stroke-width:1.4}}
+
+</style>
+</head>
+<body data-ds="temperature" class="ts-1">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="brand" href="#/explore" id="brand-link" aria-label="AstroClimate Lens home">
+      <svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true">
+        <circle cx="17" cy="17" r="15.1" stroke="currentColor" stroke-width="1.3" opacity=".55"/>
+        <circle cx="17" cy="17" r="6" stroke="currentColor" stroke-width="1.7" style="color:var(--accent)"/>
+        <ellipse cx="17" cy="17" rx="15" ry="5.5" stroke="currentColor" stroke-width="1" transform="rotate(-28 17 17)" opacity=".4"/>
+        <circle cx="27.6" cy="9" r="2.2" fill="currentColor" style="color:var(--accent)"/>
+      </svg>
+      <span>
+        <span class="brand-name">AstroClimate Lens</span>
+        <span class="brand-sub">Real data, plain language</span>
+      </span>
+    </a>
+    <nav class="steps" aria-label="Steps">
+      <button class="step" data-goto="explore" aria-current="true"><span class="num">1</span><span class="lbl" data-i18n="explore">Explore</span></button>
+      <button class="step" data-goto="chart" disabled><span class="num">2</span><span class="lbl" data-i18n="chart">Chart</span></button>
+      <button class="step" data-goto="learn" disabled><span class="num">3</span><span class="lbl" data-i18n="learn">Learn</span></button>
+    </nav>
+    <div class="head-tools">
+      <button class="status-pill" id="data-status" title="Where the numbers on this page come from">
+        <span class="dot"></span><span class="txt" id="data-status-text">Loading</span>
+      </button>
+      <button class="head-btn lang-btn" id="lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Change language">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2"/><path d="M1.6 8h12.8M8 1.6c1.9 2 2.9 4.1 2.9 6.4S9.9 12.4 8 14.4C6.1 12.4 5.1 10.3 5.1 8S6.1 3.6 8 1.6Z" stroke="currentColor" stroke-width="1.1"/></svg>
+        <span class="lbl" id="lang-label">EN</span>
+      </button>
+      <button class="head-btn" id="open-a11y" aria-label="Reading and accessibility options">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.4 12.6 6.2 3.4h1.2l3.8 9.2M3.9 9.4h5.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.6 6.2v6.4M10.9 8h3.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        <span class="lbl">Aa</span>
+      </button>
+      <button class="head-btn" id="open-note">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.6" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2v4M8 4.9v.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span class="lbl" data-i18n="dataNote">Data note</span>
+      </button>
+    </div>
+  </div>
+  <div class="lang-menu" id="lang-menu" role="listbox" aria-label="Language" hidden></div>
+</header>
+
+<main id="main">
+  <!-- ============ 1. EXPLORE ============ -->
+  <section class="screen active" id="screen-explore" aria-labelledby="explore-h">
+    <div class="wrap">
+      <div class="hero">
+        <div class="eyebrow reveal" style="--i:0" data-i18n="eyebrow">SC5 · Climate &amp; Space Data Explorer</div>
+        <h1 class="reveal" id="explore-h" style="--i:1"><span data-i18n="h1a">Three global datasets.</span><br><em data-i18n="h1b">No login, no jargon.</em></h1>
+        <p class="reveal" style="--i:2" data-i18n="heroP">Satellite measurements and observatory records, drawn as charts you can read in a minute. Pick one to start. Every number comes from NASA, NOAA and the Royal Observatory of Belgium.</p>
+        <p class="hint reveal" style="--i:3" data-i18n="heroHint">Works on a phone · nothing to install · refreshes from source</p>
+      </div>
+      <div class="cards" id="ds-cards"></div>
+      <div class="explore-foot reveal" style="--i:5;margin-top:26px;display:flex;gap:12px;align-items:flex-start;padding:16px 18px;border:1px dashed var(--line-2);border-radius:14px;color:var(--muted);font-size:13px;max-width:780px">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M8 1.6 14 4.4v4.2c0 3.2-2.6 5.3-6 6-3.4-.7-6-2.8-6-6V4.4L8 1.6Z" stroke="currentColor" stroke-width="1.2"/><path d="m5.6 8 1.7 1.7 3.2-3.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span data-i18n="exploreFoot">The app tries to pull each series live from its publisher when the page opens. If a source cannot be reached from your browser, it falls back to a dated snapshot and says so in the Data note.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2. CHART ============ -->
+  <section class="screen" id="screen-chart" aria-labelledby="chart-h">
+    <div class="wrap">
+      <div class="chart-head">
+        <div style="flex:1 1 340px">
+          <button class="back-link" id="back-explore">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span data-i18n="allDatasets">All datasets</span>
+          </button>
+          <h2 id="chart-h">Global temperature anomaly</h2>
+          <p class="sub" id="chart-sub"></p>
+        </div>
+        <span class="pill" id="chart-pill"><span class="pill-dot"></span><span id="chart-pill-text">NASA GISTEMP v4</span></span>
+      </div>
+
+      <div class="panel chart-panel reveal">
+        <div class="chart-bar">
+          <div class="chart-title" id="chart-title-text"></div>
+          <div class="seg" role="group" aria-label="Chart view">
+            <button data-view="yearly" aria-pressed="true" data-i18n="yearly">Yearly</button>
+            <button data-view="decade" aria-pressed="false" data-i18n="decade">Decade average</button>
+          </div>
+        </div>
+        <div id="chart-wrap"><div class="tip" id="chart-tip" role="status"></div></div>
+        <div class="chart-foot"><span id="chart-xlabel">Year</span><span id="chart-note"></span></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel explain-panel reveal" style="--i:1">
+          <div class="panel-head">
+            <span class="panel-label" data-i18n="whatShows">What this chart shows</span>
+            <div class="level-seg" role="group" aria-label="Reading level">
+              <button data-level="plain" aria-pressed="false" data-i18n="plain">Plain</button>
+              <button data-level="simple" aria-pressed="true" data-i18n="g68">Grade 6–8</button>
+              <button data-level="detailed" aria-pressed="false" data-i18n="g912">Grade 9–12</button>
+            </div>
+          </div>
+          <div class="explain-body" id="explain-text"></div>
+          <div class="read-note">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.4c2.6 0 4.6 1.8 4.6 4.3 0 2.6-2 4.4-4.6 4.4-.6 0-1.1-.1-1.6-.3L3.6 12l.5-2.2C3 9 2.4 8 2.4 6.7c0-2.5 2-4.3 5.6-4.3Z" stroke="currentColor" stroke-width="1.2"/></svg>
+            <span id="read-note-text">Same data, different words. Switch the level any time.</span>
+          </div>
+        </div>
+        <div class="panel side-panel reveal" style="--i:2">
+          <div class="side-block"><h4 data-i18n="notice">Three things to notice</h4><ul class="takes" id="takes-list"></ul></div>
+          <div class="analogy" id="analogy-box"><b data-i18n="thinkLike">Think of it like</b><span id="analogy-text"></span></div>
+        </div>
+      </div>
+
+      <div class="panel ask-panel reveal" style="--i:3">
+        <div class="ask-head"><h3 data-i18n="askTitle">Ask about this chart</h3><span class="small" data-i18n="askHint">Tap a question. Answers use the same data.</span></div>
+        <div class="chips" id="chips"></div>
+        <div class="answer" id="answer" role="region" aria-live="polite"></div>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn btn-ghost" id="btn-chart-back">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="back">Back</span>
+        </button>
+        <button class="btn btn-primary" id="btn-chart-next"><span data-i18n="next">What did you learn?</span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.5 3.5 11 8l-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. LEARN ============ -->
+  <section class="screen" id="screen-learn" aria-labelledby="learn-h">
+    <div class="wrap">
+      <div class="learn-head">
+        <h2 id="learn-h" data-i18n="learnH">What did you learn?</h2>
+        <p id="learn-sub" data-i18n="learnP">A quick recap, then three questions on what the chart showed. Nothing is saved, nothing is graded.</p>
+      </div>
+      <div class="learn-grid">
+        <div class="panel recap reveal">
+          <h3 data-i18n="takeaways">Key takeaways</h3>
+          <ul class="takes" id="recap-list"></ul>
+          <div class="learn-source" id="learn-source"></div>
+        </div>
+        <div class="panel quiz reveal" style="--i:1">
+          <div class="quiz-top"><h3 data-i18n="quizTitle">Three-question check</h3><span class="qcount" id="quiz-count">0 of 3 answered</span></div>
+          <div id="quiz-list"></div>
+          <div class="score">
+            <span class="val" id="score-text">Score: <b>—</b></span>
+            <button class="btn btn-ghost" id="quiz-reset" style="padding:8px 14px;font-size:13px"><span data-i18n="tryAgain">Try again</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="nav-row">
+        <button class="btn btn-ghost" id="btn-learn-back">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="backChart">Back to the chart</span>
+        </button>
+        <button class="btn btn-primary" id="btn-learn-explore" data-i18n="another">Explore another dataset</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-weather" aria-labelledby="w-h">
+    <div class="wrap">
+      <p class="eyebrow reveal"><span id="w-eyebrow">India now</span> <span class="pill-live" id="w-pill" data-mode="snapshot">Snapshot</span></p>
+      <h1 id="w-h" class="reveal">What is the weather doing where you are?</h1>
+      <p class="lede reveal" id="w-p"></p>
+
+      <div class="w-controls reveal">
+        <label for="w-city" id="w-citylab">Town</label>
+        <select id="w-city"></select>
+        <input id="w-search" type="search" aria-label="Search for a town" placeholder="Or type any town">
+        <button id="w-go" class="btn-ghost">Find</button>
+      </div>
+
+      <p class="w-note" id="w-note" role="status" data-mode="busy">Asking Open-Meteo and NASA POWER…</p>
+
+      <div class="w-tiles reveal">
+        <div class="tile" id="w-temp"><b>–</b><i>°C</i><span data-wlab="temp">Temperature now</span></div>
+        <div class="tile" id="w-aqi"><b>–</b><i></i><span data-wlab="aqi">Air quality (US AQI)</span></div>
+        <div class="tile" id="w-pm25"><b>–</b><i>µg/m³</i><span data-wlab="pm25">Fine dust PM2.5</span></div>
+        <div class="tile" id="w-wind"><b>–</b><i>km/h</i><span data-wlab="wind">Wind</span></div>
+        <div class="tile" id="w-hum"><b>–</b><i>%</i><span data-wlab="hum">Humidity</span></div>
+      </div>
+
+      <figure class="w-fig reveal">
+        <figcaption id="w-figcap">Average temperature by month</figcaption>
+        <div id="w-chart"></div>
+      </figure>
+      <p class="w-explain" id="w-explain"></p>
+      <p class="w-src" id="w-src"></p>
+      <div class="w-nav"><button class="step" data-goto="explore" id="w-back">Back to the datasets</button></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-row">
+    <span data-i18n="footer">AstroClimate Lens · built for ATLAS Hackathon 2026, track SC5</span>
+    <div class="foot-links">
+      <button id="foot-note" data-i18n="footNote">Sources &amp; data note</button>
+      <button id="foot-method" data-i18n="footMethod">How explanations are written</button>
+      <button id="refresh-data" data-i18n="refresh">Refresh from source</button>
+      <a href="logo.svg" download="AstroClimate-Lens-logo.svg" data-i18n="logoDl" class="foot-dl">Download logo</a>
+    </div>
+  </div>
+</footer>
+
+<dialog id="a11y-dialog" aria-labelledby="a11y-h">
+  <div class="dlg-head">
+    <div>
+      <h3 id="a11y-h" data-i18n="a11yH">Reading options</h3>
+      <p data-i18n="a11yP">Make the page easier to read. These settings stay on this device.</p>
+    </div>
+    <button class="close-x" id="close-a11y" aria-label="Close reading options">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="dlg-body">
+    <div class="a11y-grid">
+      <div class="a11y-card">
+        <h5 data-i18n="tsTitle">Text size</h5>
+        <p data-i18n="tsP">Bigger text everywhere, without breaking the layout.</p>
+        <div class="a11y-ctrl" role="group" aria-label="Text size">
+          <button data-ts="1" aria-pressed="true" data-i18n="ts1">Normal</button>
+          <button data-ts="2" aria-pressed="false" data-i18n="ts2">Large</button>
+          <button data-ts="3" aria-pressed="false" data-i18n="ts3">Larger</button>
+        </div>
+      </div>
+      <div class="a11y-card">
+        <h5 data-i18n="hcTitle">Contrast</h5>
+        <p data-i18n="hcP">White text on solid black, stronger borders.</p>
+        <div class="a11y-ctrl" role="group" aria-label="Contrast">
+          <button data-hc="off" aria-pressed="true" data-i18n="hcOff">Standard</button>
+          <button data-hc="on" aria-pressed="false" data-i18n="hcOn">High contrast</button>
+        </div>
+      </div>
+      <div class="a11y-card">
+        <h5 data-i18n="lvlTitle">Reading level</h5>
+        <p>Plain uses the shortest sentences. You can also switch it on the chart.</p>
+        <div class="a11y-ctrl" role="group" aria-label="Reading level">
+          <button data-lvl="plain" aria-pressed="false">Plain</button>
+          <button data-lvl="simple" aria-pressed="true">Grade 6–8</button>
+          <button data-lvl="detailed" aria-pressed="false">Grade 9–12</button>
+        </div>
+      </div>
+      <div class="a11y-card">
+        <h5 data-i18n="moTitle">Motion</h5>
+        <p>Animations follow your device's reduce-motion setting.</p>
+        <div class="a11y-ctrl" role="group" aria-label="Motion">
+          <button data-motion="auto" aria-pressed="true" data-i18n="moAuto">Follow device</button>
+          <button data-motion="off" aria-pressed="false" data-i18n="moOff">Reduce motion</button>
+        </div>
+      </div>
+    </div>
+    <p style="margin-top:14px;font-size:12.5px;color:var(--muted)">Everything here is a preference on this browser only. It is not sent anywhere.</p>
+  </div>
+</dialog>
+
+<dialog id="data-note" aria-labelledby="note-h">
+  <div class="dlg-head">
+    <div>
+      <h3 id="note-h" data-i18n="noteH">Data note</h3>
+      <p id="note-sub" data-i18n="noteP">Every figure in this app comes from these public files. Nothing is simulated or estimated.</p>
+    </div>
+    <button class="close-x" id="close-note" aria-label="Close">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="dlg-body">
+    <h4 data-i18n="noteWhere">Where these numbers came from</h4>
+    <div id="note-status" style="font-size:13.5px;color:var(--ink-2);margin-bottom:6px"></div>
+    <div id="note-sources"></div>
+    <h4 data-i18n="noteHow">How the explanations are generated</h4>
+    <p>The app does not call an AI service when you use it. Each dataset carries two hand-written explanations, one for Grades 6–8 and one for Grades 9–12, written against the real data. Where a sentence needs a number, the app calculates it from the same array that draws the chart and drops it into the sentence. That is why the words and the line always agree, and why switching the reading level never changes a number.</p>
+    <p>The three starter-question answers are built the same way: a fixed short answer per question, with the figures computed live from the selected dataset. The AI was used during development to write the code, the explanation templates and these notes, not at runtime.</p>
+    <h4 data-i18n="noteLimits">Limits worth knowing</h4>
+    <p>Temperature values are land–ocean averages compared with the 1951–1980 average, so they differ slightly from other agencies that use a different baseline. Mauna Loa CO₂ is one clean-air site on a volcano in Hawaii, widely used as the global reference series. Sunspot counts are the official SILSO yearly means; counts before 1749 are reconstructed from historical records and are less certain than modern ones. A single year moving up or down is weather; a trend needs decades.</p>
+    <h4 data-i18n="noteBuilt">Built with</h4>
+    <p>Plain HTML, CSS and JavaScript. Charts are drawn as SVG by hand. No frameworks, no trackers, no cookies, no login. A refresh fetches the publisher's file directly where the publisher allows it, and through a public text reader where it does not; if both fail the page keeps working on the bundled snapshot.</p>
+  </div>
+</dialog>
+
+<script>
+window.ACL={"temperature":[[1880,-0.17],[1881,-0.09],[1882,-0.11],[1883,-0.17],[1884,-0.29],[1885,-0.34],[1886,-0.32],[1887,-0.36],[1888,-0.18],[1889,-0.11],[1890,-0.36],[1891,-0.23],[1892,-0.28],[1893,-0.31],[1894,-0.31],[1895,-0.23],[1896,-0.11],[1897,-0.11],[1898,-0.28],[1899,-0.18],[1900,-0.09],[1901,-0.16],[1902,-0.29],[1903,-0.37],[1904,-0.47],[1905,-0.26],[1906,-0.22],[1907,-0.38],[1908,-0.42],[1909,-0.48],[1910,-0.43],[1911,-0.44],[1912,-0.37],[1913,-0.35],[1914,-0.16],[1915,-0.14],[1916,-0.36],[1917,-0.46],[1918,-0.3],[1919,-0.28],[1920,-0.27],[1921,-0.19],[1922,-0.29],[1923,-0.27],[1924,-0.27],[1925,-0.22],[1926,-0.11],[1927,-0.22],[1928,-0.2],[1929,-0.36],[1930,-0.16],[1931,-0.09],[1932,-0.16],[1933,-0.29],[1934,-0.13],[1935,-0.2],[1936,-0.15],[1937,-0.03],[1938,0.0],[1939,-0.02],[1940,0.12],[1941,0.18],[1942,0.06],[1943,0.09],[1944,0.2],[1945,0.09],[1946,-0.07],[1947,-0.03],[1948,-0.11],[1949,-0.11],[1950,-0.17],[1951,-0.07],[1952,0.01],[1953,0.08],[1954,-0.13],[1955,-0.14],[1956,-0.19],[1957,0.05],[1958,0.06],[1959,0.03],[1960,-0.02],[1961,0.06],[1962,0.03],[1963,0.05],[1964,-0.2],[1965,-0.11],[1966,-0.06],[1967,-0.02],[1968,-0.08],[1969,0.05],[1970,0.03],[1971,-0.08],[1972,0.01],[1973,0.16],[1974,-0.07],[1975,-0.01],[1976,-0.1],[1977,0.18],[1978,0.07],[1979,0.16],[1980,0.26],[1981,0.32],[1982,0.14],[1983,0.31],[1984,0.16],[1985,0.12],[1986,0.18],[1987,0.32],[1988,0.39],[1989,0.27],[1990,0.45],[1991,0.41],[1992,0.22],[1993,0.23],[1994,0.31],[1995,0.45],[1996,0.33],[1997,0.47],[1998,0.61],[1999,0.38],[2000,0.39],[2001,0.54],[2002,0.63],[2003,0.62],[2004,0.54],[2005,0.68],[2006,0.64],[2007,0.67],[2008,0.55],[2009,0.66],[2010,0.73],[2011,0.61],[2012,0.65],[2013,0.68],[2014,0.75],[2015,0.9],[2016,1.01],[2017,0.92],[2018,0.85],[2019,0.98],[2020,1.01],[2021,0.85],[2022,0.89],[2023,1.17],[2024,1.28],[2025,1.19]],"co2":[[1959,315.98],[1960,316.91],[1961,317.64],[1962,318.45],[1963,318.99],[1964,319.62],[1965,320.04],[1966,321.37],[1967,322.18],[1968,323.05],[1969,324.62],[1970,325.68],[1971,326.32],[1972,327.46],[1973,329.68],[1974,330.19],[1975,331.13],[1976,332.03],[1977,333.84],[1978,335.41],[1979,336.83],[1980,338.76],[1981,340.12],[1982,341.48],[1983,343.15],[1984,344.87],[1985,346.35],[1986,347.61],[1987,349.31],[1988,351.69],[1989,353.2],[1990,354.45],[1991,355.7],[1992,356.54],[1993,357.21],[1994,358.96],[1995,360.97],[1996,362.74],[1997,363.88],[1998,366.84],[1999,368.54],[2000,369.71],[2001,371.32],[2002,373.45],[2003,375.98],[2004,377.7],[2005,379.98],[2006,382.09],[2007,384.02],[2008,385.83],[2009,387.64],[2010,390.1],[2011,391.85],[2012,394.06],[2013,396.74],[2014,398.81],[2015,401.01],[2016,404.41],[2017,406.76],[2018,408.72],[2019,411.65],[2020,414.21],[2021,416.41],[2022,418.53],[2023,421.08],[2024,424.61],[2025,427.35]],"sunspots":[[1700,8.3],[1701,18.3],[1702,26.7],[1703,38.3],[1704,60.0],[1705,96.7],[1706,48.3],[1707,33.3],[1708,16.7],[1709,13.3],[1710,5.0],[1711,0.0],[1712,0.0],[1713,3.3],[1714,18.3],[1715,45.0],[1716,78.3],[1717,105.0],[1718,100.0],[1719,65.0],[1720,46.7],[1721,43.3],[1722,36.7],[1723,18.3],[1724,35.0],[1725,66.7],[1726,130.0],[1727,203.3],[1728,171.7],[1729,121.7],[1730,78.3],[1731,58.3],[1732,18.3],[1733,8.3],[1734,26.7],[1735,56.7],[1736,116.7],[1737,135.0],[1738,185.0],[1739,168.3],[1740,121.7],[1741,66.7],[1742,33.3],[1743,26.7],[1744,8.3],[1745,18.3],[1746,36.7],[1747,66.7],[1748,100.0],[1749,134.8],[1750,139.0],[1751,79.5],[1752,79.7],[1753,51.2],[1754,20.3],[1755,16.0],[1756,17.0],[1757,54.0],[1758,79.3],[1759,90.0],[1760,104.8],[1761,143.2],[1762,102.0],[1763,75.2],[1764,60.7],[1765,34.8],[1766,19.0],[1767,63.0],[1768,116.3],[1769,176.8],[1770,168.0],[1771,136.0],[1772,110.8],[1773,58.0],[1774,51.0],[1775,11.7],[1776,33.0],[1777,154.2],[1778,257.3],[1779,209.8],[1780,141.3],[1781,113.5],[1782,64.2],[1783,38.0],[1784,17.0],[1785,40.2],[1786,138.2],[1787,220.0],[1788,218.2],[1789,196.8],[1790,149.8],[1791,111.0],[1792,100.0],[1793,78.2],[1794,68.3],[1795,35.5],[1796,26.7],[1797,10.7],[1798,6.8],[1799,11.3],[1800,24.2],[1801,56.7],[1802,75.0],[1803,71.8],[1804,79.2],[1805,70.3],[1806,46.8],[1807,16.8],[1808,13.5],[1809,4.2],[1810,0.0],[1811,2.3],[1812,8.3],[1813,20.3],[1814,23.2],[1815,59.0],[1816,76.3],[1817,68.3],[1818,52.9],[1819,38.5],[1820,24.2],[1821,9.2],[1822,6.3],[1823,2.2],[1824,11.4],[1825,28.2],[1826,59.9],[1827,83.0],[1828,108.5],[1829,115.2],[1830,117.4],[1831,80.8],[1832,44.3],[1833,13.4],[1834,19.5],[1835,85.8],[1836,192.7],[1837,227.3],[1838,168.7],[1839,143.0],[1840,105.5],[1841,63.3],[1842,40.3],[1843,18.1],[1844,25.1],[1845,65.8],[1846,102.7],[1847,166.3],[1848,208.3],[1849,182.5],[1850,126.3],[1851,122.0],[1852,102.7],[1853,74.1],[1854,39.0],[1855,12.7],[1856,8.2],[1857,43.4],[1858,104.4],[1859,178.3],[1860,182.2],[1861,146.6],[1862,112.1],[1863,83.5],[1864,89.2],[1865,57.8],[1866,30.7],[1867,13.9],[1868,62.8],[1869,123.6],[1870,232.0],[1871,185.3],[1872,169.2],[1873,110.1],[1874,74.5],[1875,28.3],[1876,18.9],[1877,20.7],[1878,5.7],[1879,10.0],[1880,53.7],[1881,90.5],[1882,99.0],[1883,106.1],[1884,105.8],[1885,86.3],[1886,42.4],[1887,21.8],[1888,11.2],[1889,10.4],[1890,11.8],[1891,59.5],[1892,121.7],[1893,142.0],[1894,130.0],[1895,106.6],[1896,69.4],[1897,43.8],[1898,44.4],[1899,20.2],[1900,15.7],[1901,4.6],[1902,8.5],[1903,40.8],[1904,70.1],[1905,105.5],[1906,90.1],[1907,102.8],[1908,80.9],[1909,73.2],[1910,30.9],[1911,9.5],[1912,6.0],[1913,2.4],[1914,16.1],[1915,79.0],[1916,95.0],[1917,173.6],[1918,134.6],[1919,105.7],[1920,62.7],[1921,43.5],[1922,23.7],[1923,9.7],[1924,27.9],[1925,74.0],[1926,106.5],[1927,114.7],[1928,129.7],[1929,108.2],[1930,59.4],[1931,35.1],[1932,18.6],[1933,9.2],[1934,14.6],[1935,60.2],[1936,132.8],[1937,190.6],[1938,182.6],[1939,148.0],[1940,113.0],[1941,79.2],[1942,50.8],[1943,27.1],[1944,16.1],[1945,55.3],[1946,154.3],[1947,214.7],[1948,193.0],[1949,190.7],[1950,118.9],[1951,98.3],[1952,45.0],[1953,20.1],[1954,6.6],[1955,54.2],[1956,200.7],[1957,269.3],[1958,261.7],[1959,225.1],[1960,159.0],[1961,76.4],[1962,53.4],[1963,39.9],[1964,15.0],[1965,22.0],[1966,66.8],[1967,132.9],[1968,150.0],[1969,149.4],[1970,148.0],[1971,94.4],[1972,97.6],[1973,54.1],[1974,49.2],[1975,22.5],[1976,18.4],[1977,39.3],[1978,131.0],[1979,220.1],[1980,218.9],[1981,198.9],[1982,162.4],[1983,91.0],[1984,60.5],[1985,20.6],[1986,14.8],[1987,33.9],[1988,123.0],[1989,211.1],[1990,191.8],[1991,203.3],[1992,133.0],[1993,76.1],[1994,44.9],[1995,25.1],[1996,11.6],[1997,28.9],[1998,88.3],[1999,136.3],[2000,173.9],[2001,170.4],[2002,163.6],[2003,99.3],[2004,65.3],[2005,45.8],[2006,24.7],[2007,12.6],[2008,4.2],[2009,4.8],[2010,24.9],[2011,80.8],[2012,84.5],[2013,94.0],[2014,113.3],[2015,69.8],[2016,39.8],[2017,21.7],[2018,7.0],[2019,3.6],[2020,8.8],[2021,29.6],[2022,83.2],[2023,125.5],[2024,154.7],[2025,123.2]]};
+window.ACL_SNAPSHOT_DATE='20 Dec 2026';
+
+</script>
+<script>
+/* AstroClimate Lens — chart engine + dataset model.
+   All numbers come from window.ACL, which is parsed from the published data files. */
+(function () {
+  'use strict';
+
+  var RAW = window.ACL;
+  var temp = RAW.temperature, co2 = RAW.co2, sun = RAW.sunspots;
+
+  /* ---------- small helpers ---------- */
+  function mean(a) { return a.reduce(function (s, v) { return s + v; }, 0) / a.length; }
+  function sum(a) { return a.reduce(function (s, v) { return s + v; }, 0); }
+  function byYear(series) { var o = {}; series.forEach(function (r) { o[r[0]] = r[1]; }); return o; }
+  function sortedByValue(series, dir) {
+    return series.slice().sort(function (a, b) { return dir * (a[1] - b[1]); });
+  }
+  function decades(series) {
+    var b = {}, out = [];
+    series.forEach(function (r) {
+      var d = Math.floor(r[0] / 10) * 10;
+      (b[d] = b[d] || []).push(r[1]);
+    });
+    Object.keys(b).map(Number).sort(function (x, y) { return x - y; }).forEach(function (d) {
+      if (b[d].length >= 8) out.push([d, +mean(b[d]).toFixed(2), b[d].length]);
+    });
+    return out;
+  }
+  function fmt(n, d) {
+    if (d === undefined) d = 2;
+    return (n >= 0 ? '' : '−') + Math.abs(n).toFixed(d);
+  }
+  function signed(n, d) { return (n >= 0 ? '+' : '−') + Math.abs(n).toFixed(d === undefined ? 2 : d); }
+
+  /* ---------- stats ---------- */
+  function statsFor(id) {
+    var s = id === 'temperature' ? temp : id === 'co2' ? co2 : sun;
+    var vals = s.map(function (r) { return r[1]; });
+    var warm = sortedByValue(s, -1), cold = sortedByValue(s, 1);
+    var st = {
+      series: s, n: s.length, first: s[0], last: s[s.length - 1],
+      min: cold[0], max: warm[0], top5: warm.slice(0, 5), bottom5: cold.slice(0, 5),
+      avg: +mean(vals).toFixed(2), dec: decades(s)
+    };
+    st.change = +(st.last[1] - st.first[1]).toFixed(2);
+    st.lastDecade = st.dec[st.dec.length - 1];
+    st.firstDecade = st.dec[0];
+    if (id === 'temperature') {
+      var last10 = s.filter(function (r) { return r[0] >= st.last[0] - 9; }).map(function (r) { return r[1]; });
+      st.last10 = +mean(last10).toFixed(2);
+      st.above1 = s.filter(function (r) { return r[1] >= 1; });
+      st.firstAbove1 = st.above1.length ? st.above1[0][0] : null;
+      st.warmestYear = st.max[0];
+    }
+    if (id === 'co2') {
+      var d = [];
+      for (var i = 1; i < s.length; i++) d.push([s[i][0], +(s[i][1] - s[i - 1][1]).toFixed(2)]);
+      st.deltas = d;
+      st.biggestJump = d.slice().sort(function (a, b) { return b[1] - a[1]; })[0];
+      st.smallestJump = d.slice().sort(function (a, b) { return a[1] - b[1]; })[0];
+      var win = function (a, b) {
+        var x = d.filter(function (r) { return r[0] >= a && r[0] <= b; }).map(function (r) { return r[1]; });
+        return +mean(x).toFixed(2);
+      };
+      st.rate1960s = win(1960, 1969);
+      st.rate1990s = win(1990, 1999);
+      st.rateNow = win(st.last[0] - 9, st.last[0]);
+      st.rateRatio = +(st.rateNow / st.rate1960s).toFixed(1);
+      st.neverFell = d.every(function (r) { return r[1] > 0; });
+      st.fellYears = d.filter(function (r) { return r[1] < 0; }).map(function (r) { return r[0]; });
+      st.totalRise = st.change;
+    }
+    if (id === 'sunspots') {
+      var peaks = [];
+      var val = function (i) { return (i >= 0 && i < s.length) ? s[i][1] : -1; };
+      for (var k = 2; k < s.length - 1; k++) {
+        var v = s[k][1];
+        if (v > 90 && v === Math.max(val(k - 2), val(k - 1), v, val(k + 1), val(k + 2))) {
+          if (peaks.length && s[k][0] - peaks[peaks.length - 1][0] <= 3) {
+            if (v > peaks[peaks.length - 1][1]) peaks[peaks.length - 1] = s[k];
+          } else peaks.push(s[k]);
+        }
+      }
+      st.peaks = peaks;
+      var gaps = [];
+      for (var j = 1; j < peaks.length; j++) gaps.push(peaks[j][0] - peaks[j - 1][0]);
+      st.cycleLen = +(mean(gaps)).toFixed(1);
+      st.lastPeak = peaks[peaks.length - 1];
+      st.deepestMin = st.bottom5[0];
+      st.modernMax = sortedByValue(s.filter(function (r) { return r[0] >= 1900; }), -1)[0];
+    }
+    return st;
+  }
+
+  /* ---------- chart ---------- */
+  function niceTicks(min, max, count) {
+    var span = max - min || 1;
+    var step0 = span / count;
+    var mag = Math.pow(10, Math.floor(Math.log10(step0)));
+    var norm = step0 / mag;
+    var step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 7 ? 5 : 10) * mag;
+    var start = Math.ceil(min / step) * step;
+    var out = [];
+    for (var v = start; v <= max + step * 1e-6; v += step) out.push(+v.toFixed(10));
+    return out;
+  }
+  function yearStep(span, maxTicks) {
+    var cands = [10, 20, 25, 50, 100, 200];
+    for (var i = 0; i < cands.length; i++) if (span / cands[i] <= maxTicks) return cands[i];
+    return 250;
+  }
+
+  function renderChart(cfg) {
+    var wrap = cfg.wrap, tip = cfg.tip;
+    var TH = cfg.theme || {};
+    var C_GRID = TH.grid || '#E9E6DD', C_TICK = TH.tick || '#7A8593', C_BASE = TH.baseline || '#B9B3A4', C_CROSS = TH.cross || '#111A24';
+    var W = Math.max(280, wrap.clientWidth || 640);
+    var narrow = W < 620;
+    var H = narrow ? 320 : 400;
+    var M = { l: narrow ? 46 : 62, r: narrow ? 14 : 20, t: 22, b: narrow ? 58 : 62 };
+    var IW = W - M.l - M.r, IH = H - M.t - M.b;
+    var pts = cfg.points, mode = cfg.mode;
+
+    var vals = pts.map(function (p) { return p[1]; });
+    var vmin = Math.min.apply(null, vals), vmax = Math.max.apply(null, vals);
+    if (cfg.includeZero) { vmin = Math.min(vmin, 0); vmax = Math.max(vmax, 0); }
+    var pad = (vmax - vmin) * 0.1 || 1;
+    vmin -= pad; vmax += pad;
+    var ticks = niceTicks(vmin, vmax, narrow ? 6 : 7);
+    var dmin = Math.min(vmin, ticks[0]), dmax = Math.max(vmax, ticks[ticks.length - 1]);
+    function y(v) { return M.t + IH - (v - dmin) / (dmax - dmin) * IH; }
+
+    var x0 = pts[0][0], x1 = pts[pts.length - 1][0];
+    var slot = IW / pts.length;
+    function x(i, year) {
+      return mode === 'yearly' ? M.l + 3 + (year - x0) / Math.max(1, x1 - x0) * (IW - 6) : M.l + slot * (i + 0.5);
+    }
+
+    var svg = [];
+    svg.push('<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + cfg.aria + '">');
+
+    // grid + y labels
+    ticks.forEach(function (t) {
+      var yy = y(t);
+      svg.push('<line x1="' + M.l + '" y1="' + yy.toFixed(1) + '" x2="' + (M.l + IW) + '" y2="' + yy.toFixed(1) + '" stroke="' + C_GRID + '" stroke-width="1"/>');
+      svg.push('<text x="' + (M.l - 10) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" font-size="' + (narrow ? 10 : 11) + '" font-family="ui-monospace,Menlo,monospace" fill="' + C_TICK + '">' + cfg.tickFmt(t) + '</text>');
+    });
+
+    // zero / baseline line
+    if (cfg.baseline !== undefined) {
+      var yz = y(cfg.baseline);
+      svg.push('<line x1="' + M.l + '" y1="' + yz.toFixed(1) + '" x2="' + (M.l + IW) + '" y2="' + yz.toFixed(1) + '" stroke="' + C_BASE + '" stroke-width="1.2" stroke-dasharray="4 3"/>');
+      svg.push('<text x="' + (M.l + IW) + '" y="' + (yz - 7).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="' + C_TICK + '">' + cfg.baselineLabel + '</text>');
+    }
+
+    // x labels
+    var xTicks = [];
+    if (mode === 'yearly') {
+      var stp = yearStep(x1 - x0, narrow ? 6 : 7);
+      for (var yr = x0; yr <= x1; yr += stp) xTicks.push(yr);
+      if (xTicks[xTicks.length - 1] !== x1) xTicks.push(x1);
+      // drop labels that would collide on narrow charts
+      var minGap = narrow ? 40 : 34;
+      var kept = [];
+      xTicks.forEach(function (yr) {
+        var px = x(0, yr);
+        if (kept.length && (px - kept[kept.length - 1].px) < minGap) return;
+        kept.push({ yr: yr, px: px });
+      });
+      if (kept.length) {
+        var lastPx = x(0, x1);
+        if (lastPx - kept[kept.length - 1].px < minGap && kept[kept.length - 1].yr !== x1) {
+          kept.pop();
+          kept.push({ yr: x1, px: lastPx });
+        }
+      }
+      xTicks = kept.map(function (k) { return k.yr; });
+      xTicks.forEach(function (yr) {
+        var xx = x(0, yr);
+        svg.push('<line x1="' + xx.toFixed(1) + '" y1="' + (M.t + IH) + '" x2="' + xx.toFixed(1) + '" y2="' + (M.t + IH + 5) + '" stroke="' + C_TICK + '" stroke-width="1"/>');
+        svg.push('<text x="' + xx.toFixed(1) + '" y="' + (M.t + IH + 20) + '" text-anchor="middle" font-size="' + (narrow ? 10 : 11) + '" font-family="ui-monospace,Menlo,monospace" fill="' + C_TICK + '">' + yr + '</text>');
+      });
+    } else {
+      var every = pts.length > 18 ? 4 : pts.length > 10 ? 2 : 1;
+      pts.forEach(function (p, i) {
+        if (i % every !== 0 && i !== pts.length - 1) return;
+        var xx = x(i, p[0]);
+        svg.push('<text x="' + xx.toFixed(1) + '" y="' + (M.t + IH + 20) + '" text-anchor="middle" font-size="' + (narrow ? 9.5 : 11) + '" font-family="ui-monospace,Menlo,monospace" fill="' + C_TICK + '">' + p[0] + 's</text>');
+      });
+    }
+
+    // axis titles
+    svg.push('<text x="' + (M.l - 8) + '" y="' + (M.t - 8) + '" text-anchor="start" font-size="10.5" font-family="ui-monospace,Menlo,monospace" fill="' + C_TICK + '">' + cfg.yLabel + '</text>');
+    svg.push('<text x="' + (M.l + IW / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10.5" font-family="ui-monospace,Menlo,monospace" fill="' + C_TICK + '">' + cfg.xLabel + '</text>');
+
+    var hits = [];
+    if (mode === 'yearly') {
+      var dpath = '', apath = '';
+      pts.forEach(function (p, i) {
+        var px = x(i, p[0]), py = y(p[1]);
+        dpath += (i ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1);
+        hits.push({ px: px, py: py, year: p[0], val: p[1] });
+      });
+      apath = dpath + 'L' + (M.l + IW).toFixed(1) + ' ' + (M.t + IH) + 'L' + M.l + ' ' + (M.t + IH) + 'Z';
+      svg.push('<path class="area-path" d="' + apath + '" fill="' + cfg.accent + '" opacity="0.10"/>');
+      svg.push('<path class="line-path" d="' + dpath + '" fill="none" stroke="' + cfg.accent + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>');
+      var lastP = hits[hits.length - 1];
+      svg.push('<circle cx="' + lastP.px.toFixed(1) + '" cy="' + lastP.py.toFixed(1) + '" r="3.4" fill="' + cfg.accent + '"/>');
+    } else {
+      var bw = Math.min(slot * 0.6, 48);
+      pts.forEach(function (p, i) {
+        var px = x(i, p[0]), py = y(p[1]);
+        var hgt = Math.max(1, M.t + IH - py);
+        svg.push('<rect class="bar" x="' + (px - bw / 2).toFixed(1) + '" y="' + py.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hgt.toFixed(1) + '" rx="2" fill="' + cfg.accent + '" opacity="0.85"/>');
+        hits.push({ px: px, py: py, year: p[0], val: p[1], bar: true, bw: bw });
+      });
+    }
+
+    // interactive layer
+    svg.push('<g id="cursor" style="display:none">');
+    svg.push('<line id="cl" y1="' + M.t + '" y2="' + (M.t + IH) + '" stroke="' + C_CROSS + '" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/>');
+    svg.push('<circle id="cd" r="4.5" fill="' + cfg.accent + '" stroke="#fff" stroke-width="2"/>');
+    svg.push('</g>');
+    svg.push('<rect x="' + M.l + '" y="' + M.t + '" width="' + IW + '" height="' + IH + '" fill="transparent" id="hitlayer" style="cursor:crosshair"/>');
+    svg.push('</svg>');
+
+    wrap.querySelectorAll('svg').forEach(function (n) { n.remove(); });
+    wrap.insertAdjacentHTML('afterbegin', svg.join(''));
+
+    var svgEl = wrap.querySelector('svg');
+    var cursor = svgEl.querySelector('#cursor');
+    var cl = svgEl.querySelector('#cl');
+    var cd = svgEl.querySelector('#cd');
+    var layer = svgEl.querySelector('#hitlayer');
+    var active = -1;
+
+    function show(i, clientX) {
+      if (i < 0 || i >= hits.length) return;
+      active = i;
+      var h = hits[i];
+      cursor.style.display = '';
+      cl.setAttribute('x1', h.px); cl.setAttribute('x2', h.px);
+      cd.setAttribute('cx', h.px); cd.setAttribute('cy', h.py);
+      tip.innerHTML = '<b>' + cfg.tipValue(h.val) + '</b><span>' + cfg.tipLabel(h.year) + '</span>';
+      tip.classList.add('on');
+      var wr = wrap.getBoundingClientRect();
+      var tw = tip.offsetWidth, th = tip.offsetHeight;
+      var left = h.px - tw / 2;
+      left = Math.max(4, Math.min(wr.width - tw - 4, left));
+      var top = h.py - th - 14;
+      if (top < 4) top = h.py + 16;
+      tip.style.left = left + 'px';
+      tip.style.top = top + 'px';
+    }
+    function hide() {
+      active = -1;
+      cursor.style.display = 'none';
+      tip.classList.remove('on');
+    }
+    function nearest(clientX) {
+      var r = svgEl.getBoundingClientRect();
+      var sx = (clientX - r.left) / r.width * W;
+      var best = 0, bd = Infinity;
+      hits.forEach(function (h, i) {
+        var d = Math.abs(h.px - sx);
+        if (d < bd) { bd = d; best = i; }
+      });
+      return best;
+    }
+    layer.addEventListener('pointermove', function (e) { show(nearest(e.clientX), e.clientX); });
+    layer.addEventListener('pointerdown', function (e) { show(nearest(e.clientX), e.clientX); });
+    layer.addEventListener('pointerleave', function () { if (window.matchMedia('(hover:hover)').matches) hide(); });
+    svgEl.setAttribute('tabindex', '0');
+    svgEl.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        var i = active < 0 ? hits.length - 1 : active + (e.key === 'ArrowRight' ? 1 : -1);
+        show(Math.max(0, Math.min(hits.length - 1, i)));
+      } else if (e.key === 'Escape') hide();
+    });
+    svgEl.addEventListener('blur', hide);
+    return { hits: hits };
+  }
+
+  /* ---------- sparkline ---------- */
+  function sparkline(series, accent, w, h) {
+    var vals = series.map(function (r) { return r[1]; });
+    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+    var d = '';
+    series.forEach(function (p, i) {
+      var x = (i / (series.length - 1)) * w;
+      var y = h - 3 - ((p[1] - mn) / (mx - mn || 1)) * (h - 6);
+      d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+    });
+    var area = d + 'L' + w + ' ' + h + 'L0 ' + h + 'Z';
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path d="' + area + '" fill="' + accent + '" opacity=".10"/>' +
+      '<path class="line" d="' + d + '" fill="none" stroke="' + accent + '" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+  }
+
+  window.ACLEngine = {
+    temp: temp, co2: co2, sun: sun, statsFor: statsFor, renderChart: renderChart,
+    sparkline: sparkline, fmt: fmt, signed: signed, mean: mean, sum: sum, byYear: byYear,
+    decades: decades, sortedByValue: sortedByValue
+  };
+})();
+
+</script>
+<script>
+window.DS = window.DS || {};
+window.DS = window.DS || {};
+window.DS.temperature = {
+  id: 'temperature',
+  name: 'Global temperature anomaly',
+  cardName: 'Temperature anomaly',
+  accent: '#B4472A',
+  soft: '#F5E5DE',
+  icon: '<svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M8 3.2a2 2 0 1 1 4 0v7.1a3.6 3.6 0 1 1-4 0V3.2Z" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="13.4" r="1.5" fill="currentColor"/><path d="M10 12V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  source: {
+    org: 'NASA Goddard Institute for Space Studies',
+    label: 'NASA GISTEMP v4',
+    file: 'GLB.Ts+dSST.csv (column J-D, annual mean)',
+    page: 'https://data.giss.nasa.gov/gistemp/',
+    data: 'https://data.giss.nasa.gov/gistemp/tabledata_v4/GLB.Ts+dSST.csv',
+    note: 'Land–ocean temperature index, annual mean, expressed as the difference from the 1951–1980 average. Covers 1880–2025; the partial 2026 row was excluded.'
+  },
+  title: 'Land–ocean temperature index, annual mean',
+  sub: 'How much warmer or cooler each year was than the 1951–1980 average, averaged over the whole planet.',
+  unit: '°C',
+  yLabel: '°C vs 1951–1980',
+  xLabel: 'Year',
+  includeZero: true,
+  baseline: 0,
+  baselineLabel: '1951–1980 average',
+  tickFmt: function (v) { return window.ACLEngine.signed(v, 1); },
+  tipValue: function (v) { return window.ACLEngine.signed(v, 2) + ' °C'; },
+  tipLabel: function (y) { return String(y); },
+  cardStat: function (s) {
+    return { value: window.ACLEngine.signed(s.last[1], 2) + ' °C', label: 'in ' + s.last[0] + ', compared with the 1951–1980 average' };
+  },
+  explain: {
+    simple: function (s) {
+      return '<p>Every point on this chart is one year. The dashed line in the middle is the average world temperature between 1951 and 1980 — the baseline. A point above that line means the year was warmer than the baseline; below it means cooler.</p>' +
+        '<p>In ' + s.first[0] + ', the first year here, the world was about <strong>' + Math.abs(s.first[1]).toFixed(2) + ' °C cooler</strong> than the baseline. In ' + s.last[0] + ' it was <strong>' + window.ACLEngine.signed(s.last[1], 2) + ' °C warmer</strong>. That is a change of about ' + Math.abs(s.change).toFixed(1) + ' °C across ' + (s.last[0] - s.first[0]) + ' years.</p>' +
+        '<p>The line is not smooth. Some years jump up, like ' + s.max[0] + ', and some dip. Those wobbles come from things like El Niño, La Niña and big volcanic eruptions. But the long direction is up.</p>';
+    },
+    detailed: function (s) {
+      return '<p>These are annual land–ocean temperature anomalies from NASA\'s GISTEMP v4, measured against the 1951–1980 mean. Instrumental coverage becomes wide enough to average globally from 1880, which is where the series starts.</p>' +
+        '<p>Year-to-year movement is dominated by short-term factors — ENSO, volcanic aerosol loading and changes in snow and sea-ice cover — so a single year is not evidence of a trend. Decadal means are the honest unit: the 1880s averaged ' + window.ACLEngine.signed(s.firstDecade[1], 2) + ' °C, the ' + s.lastDecade[0] + 's ' + window.ACLEngine.signed(s.lastDecade[1], 2) + ' °C, and the ten years to ' + s.last[0] + ' average ' + window.ACLEngine.signed(s.last10, 2) + ' °C.</p>' +
+        '<p>' + s.above1.length + ' years sit at or above +1 °C, the first of them ' + s.firstAbove1 + '. The warmest year in the record is ' + s.max[0] + ' at ' + window.ACLEngine.signed(s.max[1], 2) + ' °C; the coldest is ' + s.min[0] + ' at ' + window.ACLEngine.signed(s.min[1], 2) + ' °C.</p>';
+    }
+  },
+  takes: {
+    simple: function (s) {
+      return [
+        s.max[0] + ' is the warmest year on this chart, at ' + window.ACLEngine.signed(s.max[1], 2) + ' °C above the baseline.',
+        'The five warmest years are all ' + s.top5[4][0] + ' or later.',
+        'The ' + s.lastDecade[0] + 's averaged ' + window.ACLEngine.signed(s.lastDecade[1], 2) + ' °C, against ' + window.ACLEngine.signed(s.firstDecade[1], 2) + ' °C in the ' + s.firstDecade[0] + 's.'
+      ];
+    },
+    detailed: function (s) {
+      return [
+        'Warmest year ' + s.max[0] + ' (' + window.ACLEngine.signed(s.max[1], 2) + ' °C); coldest ' + s.min[0] + ' (' + window.ACLEngine.signed(s.min[1], 2) + ' °C).',
+        'Decadal mean rose from ' + window.ACLEngine.signed(s.firstDecade[1], 2) + ' °C in the ' + s.firstDecade[0] + 's to ' + window.ACLEngine.signed(s.lastDecade[1], 2) + ' °C in the ' + s.lastDecade[0] + 's; the last ten years average ' + window.ACLEngine.signed(s.last10, 2) + ' °C.',
+        'Every year from ' + s.firstAbove1 + ' onward has reached at least +1 °C.'
+      ];
+    }
+  },
+  analogy: {
+    simple: 'Heating an Olympic swimming pool by one degree does not sound like much, but it takes an enormous amount of energy. The planet works the same way: one degree of global average is a very large amount of trapped heat.',
+    detailed: 'A shop\'s takings on one busy Saturday tell you nothing about the business. A decade of Saturdays does. One hot year is weather; thirty hot years in a row is climate.'
+  },
+  ask: [
+    {
+      q: 'Why does the line keep going up?',
+      a: function (s) {
+        return { t: 'Because greenhouse gases have built up in the air.', b: 'Since 1959 the CO₂ measured at Mauna Loa has gone from 316 to 427 ppm, mostly from burning coal, oil and gas (open the CO₂ dataset to see it). Those gases let sunlight in but slow heat from escaping, so energy accumulates and the global average rises. Natural factors like El Niño move individual years up and down, but they do not produce a climb that lasts ' + (s.last[0] - s.first[0]) + ' years.', link: 'co2', linkText: 'Open the CO₂ chart' };
+      }
+    },
+    {
+      q: 'What does this mean for Earth?',
+      a: function (s) {
+        return { t: 'A warmer average changes the odds of extreme weather.', b: 'Heatwaves become more likely, some regions get heavier rain and others get longer droughts, and sea level rises as ice melts and ocean water expands. The rise looks small in degrees, but it is a shift in the whole distribution, not one hot afternoon. On this chart ' + s.above1.length + ' years reach +1 °C, starting in ' + s.firstAbove1 + '.' };
+      }
+    },
+    {
+      q: 'Compare the first and last decade',
+      a: function (s) {
+        return { t: 'The gap is about one degree.', b: 'The ' + s.firstDecade[0] + 's averaged ' + window.ACLEngine.signed(s.firstDecade[1], 2) + ' °C; the ' + s.lastDecade[0] + 's averaged ' + window.ACLEngine.signed(s.lastDecade[1], 2) + ' °C. That is ' + Math.abs(s.lastDecade[1] - s.firstDecade[1]).toFixed(2) + ' °C apart. The ten years to ' + s.last[0] + ' average ' + window.ACLEngine.signed(s.last10, 2) + ' °C, so the gap is still widening.' };
+      }
+    }
+  ],
+  quiz: [
+    {
+      q: 'About how much warmer was 2025 than the 1951–1980 average?',
+      opts: function (s) { return [window.ACLEngine.signed(s.last[1] / 10, 2) + ' °C', window.ACLEngine.signed(s.last[1], 2) + ' °C', window.ACLEngine.signed(s.last[1] * 2, 2) + ' °C', window.ACLEngine.signed(s.last[1] * 10, 1) + ' °C']; },
+      correct: 1,
+      why: function (s) { return 'The last point on the chart is ' + s.last[0] + ' at ' + window.ACLEngine.signed(s.last[1], 2) + ' °C above the 1951–1980 average.'; }
+    },
+    {
+      q: 'Which year is the warmest on this record?',
+      opts: function (s) { return ['1998', String(s.last[0]), String(s.max[0]), '2010']; },
+      correct: 2,
+      why: function (s) { return s.max[0] + ' reaches ' + window.ACLEngine.signed(s.max[1], 2) + ' °C, the highest point on the line.'; }
+    },
+    {
+      q: 'How did the 2010s decade compare with the 1880s?',
+      opts: function (s) {
+        return ['About ' + Math.abs(s.lastDecade[1] - s.firstDecade[1]).toFixed(1) + ' °C warmer', 'About 3 °C warmer', 'About 0.5 °C warmer', 'About 1 °C cooler'];
+      },
+      correct: 0,
+      why: function (s) { return 'The ' + s.firstDecade[0] + 's averaged ' + window.ACLEngine.signed(s.firstDecade[1], 2) + ' °C and the ' + s.lastDecade[0] + 's ' + window.ACLEngine.signed(s.lastDecade[1], 2) + ' °C — a difference of ' + Math.abs(s.lastDecade[1] - s.firstDecade[1]).toFixed(2) + ' °C.'; }
+    }
+  ]
+};
+
+window.DS = window.DS || {};
+window.DS.co2 = {
+  id: 'co2',
+  name: 'Atmospheric carbon dioxide',
+  cardName: 'Carbon dioxide',
+  accent: '#2C6A4E',
+  soft: '#DFEDE5',
+  icon: '<svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.2" stroke="currentColor" stroke-width="1.4"/><path d="M6.4 10h7.2M10 6.4v7.2" stroke="currentColor" stroke-width="1.2" opacity=".45"/><circle cx="10" cy="10" r="2.2" fill="currentColor"/></svg>',
+  source: {
+    org: 'NOAA Global Monitoring Laboratory',
+    label: 'NOAA GML · Mauna Loa',
+    file: 'co2_annmean_mlo.csv (annual mean, ppm)',
+    page: 'https://gml.noaa.gov/ccgg/trends/',
+    data: 'https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_mlo.csv',
+    note: 'Annual mean CO₂ dry-air mole fraction at Mauna Loa Observatory, Hawaii, in parts per million. Covers 1959–2025, the years in the published file.'
+  },
+  title: 'CO₂ in the air at Mauna Loa, annual mean',
+  sub: 'One clean-air site in Hawaii, measured continuously since 1958. The longest direct record of carbon dioxide anywhere.',
+  unit: 'ppm',
+  yLabel: 'ppm CO₂',
+  xLabel: 'Year',
+  includeZero: false,
+  tickFmt: function (v) { return String(Math.round(v)); },
+  tipValue: function (v) { return v.toFixed(2) + ' ppm'; },
+  tipLabel: function (y) { return String(y); },
+  cardStat: function (s) {
+    return { value: s.last[1].toFixed(2) + ' ppm', label: 'in ' + s.last[0] + ', up from ' + s.first[1].toFixed(0) + ' ppm in ' + s.first[0] };
+  },
+  explain: {
+    simple: function (s) {
+      return '<p>Each point is the average amount of carbon dioxide in the air at Mauna Loa, a volcano in Hawaii, for one year. CO₂ is measured in parts per million: 400 ppm means 400 molecules of CO₂ in every million molecules of air.</p>' +
+        '<p>In ' + s.first[0] + ', the first year here, the air held about <strong>' + s.first[1].toFixed(0) + ' ppm</strong>. In ' + s.last[0] + ' it held about <strong>' + s.last[1].toFixed(0) + ' ppm</strong>. That is ' + s.change.toFixed(0) + ' ppm more in ' + (s.last[0] - s.first[0]) + ' years.</p>' +
+        '<p>CO₂ is a greenhouse gas. It lets sunlight through but slows heat from escaping, so more of it means a warmer planet. The line rises every single year on this chart.</p>';
+    },
+    detailed: function (s) {
+      return '<p>These are annual means of the CO₂ dry-air mole fraction measured at NOAA\'s Mauna Loa Observatory, chosen because it samples well-mixed mid-Pacific air far from local sources. The series starts in ' + s.first[0] + ' and is the longest continuous direct measurement of CO₂ anywhere.</p>' +
+        '<p>The rise is monotonic in this record: every year is higher than the one before, and the yearly increase has itself grown. The smallest annual step is +' + s.smallestJump[1].toFixed(2) + ' ppm (' + s.smallestJump[0] + '); the largest is +' + s.biggestJump[1].toFixed(2) + ' ppm (' + s.biggestJump[0] + ').</p>' +
+        '<p>The rate matters more than the level. The 1960s averaged +' + s.rate1960s.toFixed(2) + ' ppm a year, the 1990s +' + s.rate1990s.toFixed(2) + ', and the ten years to ' + s.last[0] + ' +' + s.rateNow.toFixed(2) + ' — roughly ' + Math.round(s.rateRatio) + ' times the 1960s rate.</p>';
+    }
+  },
+  takes: {
+    simple: function (s) {
+      return [
+        'CO₂ went from ' + s.first[1].toFixed(0) + ' ppm in ' + s.first[0] + ' to ' + s.last[1].toFixed(0) + ' ppm in ' + s.last[0] + '.',
+        'The line never goes down. Every year is higher than the year before.',
+        'The yearly increase is bigger now (+' + s.rateNow.toFixed(1) + ' ppm a year) than in the 1960s (+' + s.rate1960s.toFixed(1) + ' ppm a year).'
+      ];
+    },
+    detailed: function (s) {
+      return [
+        'Level: ' + s.first[1].toFixed(2) + ' ppm (' + s.first[0] + ') → ' + s.last[1].toFixed(2) + ' ppm (' + s.last[0] + '), a rise of ' + s.change.toFixed(2) + ' ppm.',
+        'Rate: +' + s.rate1960s.toFixed(2) + ' ppm/yr in the 1960s, +' + s.rate1990s.toFixed(2) + ' in the 1990s, +' + s.rateNow.toFixed(2) + ' over the last ten years.',
+        'Largest single-year jump in the record: +' + s.biggestJump[1].toFixed(2) + ' ppm in ' + s.biggestJump[0] + '.'
+      ];
+    }
+  },
+  analogy: {
+    simple: 'Think of a bathtub with the tap running and the drain half-blocked. Water goes in faster than it leaves, so the level keeps climbing — even if you never open the tap any wider.',
+    detailed: 'The atmosphere behaves like a bathtub with a slow drain. Humans add roughly 10 gigatonnes of carbon a year; the ocean and land absorb about half, so the airborne fraction accumulates. The tap, not the drain, sets the trend.'
+  },
+  ask: [
+    {
+      q: 'Why is CO₂ rising?',
+      a: function (s) {
+        return { t: 'Burning fossil fuels releases carbon that was stored underground.', b: 'Coal, oil and gas are mostly carbon. Burning them joins that carbon to oxygen and releases CO₂. Land-use change, mainly deforestation, adds more. The ocean and plants absorb about half of what humans emit, but not all of it, so the yearly average keeps climbing — ' + s.change.toFixed(0) + ' ppm since ' + s.first[0] + '.' };
+      }
+    },
+    {
+      q: 'Is the rise speeding up?',
+      a: function (s) {
+        return { t: 'Yes — the yearly increase has roughly tripled.', b: 'The average yearly rise was +' + s.rate1960s.toFixed(2) + ' ppm in the 1960s and +' + s.rate1990s.toFixed(2) + ' ppm in the 1990s. Over the ten years to ' + s.last[0] + ' it was +' + s.rateNow.toFixed(2) + ' ppm a year, about ' + Math.round(s.rateRatio) + ' times the 1960s rate. That is why the line bends upward instead of running straight.' };
+      }
+    },
+    {
+      q: 'Which year jumped the most?',
+      a: function (s) {
+        return { t: s.biggestJump[0] + ' — by +' + s.biggestJump[1].toFixed(2) + ' ppm.', b: 'Compared with ' + (s.biggestJump[0] - 1) + ', the annual mean rose ' + s.biggestJump[1].toFixed(2) + ' ppm, the largest one-year step in the record. The smallest step was +' + s.smallestJump[1].toFixed(2) + ' ppm in ' + s.smallestJump[0] + '. El Niño years tend to bring bigger jumps, because hot, dry conditions slow how much CO₂ plants take up.' };
+      }
+    }
+  ],
+  quiz: [
+    {
+      q: 'Roughly how much CO₂ was in the air in ' + '2025' + '?',
+      opts: function (s) { return [s.first[1].toFixed(0) + ' ppm', s.last[1].toFixed(0) + ' ppm', (s.last[1] + 100).toFixed(0) + ' ppm', (s.last[1] / 10).toFixed(0) + ' ppm']; },
+      correct: 1,
+      why: function (s) { return 'The last point is ' + s.last[0] + ' at ' + s.last[1].toFixed(2) + ' ppm. The first point, ' + s.first[0] + ', was ' + s.first[1].toFixed(2) + ' ppm.'; }
+    },
+    {
+      q: 'How much faster is CO₂ rising now than in the 1960s?',
+      opts: function (s) { return ['About the same', 'About ' + Math.round(s.rateRatio) + ' times faster', 'About 10 times faster', 'It is slower now']; },
+      correct: 1,
+      why: function (s) { return '+' + s.rate1960s.toFixed(2) + ' ppm a year in the 1960s against +' + s.rateNow.toFixed(2) + ' over the last ten years.'; }
+    },
+    {
+      q: 'Which year had the largest one-year jump?',
+      opts: function (s) { return ['1998', '2016', String(s.biggestJump[0]), String(s.last[0])]; },
+      correct: 2,
+      why: function (s) { return s.biggestJump[0] + ' rose ' + s.biggestJump[1].toFixed(2) + ' ppm over the year before.'; }
+    }
+  ]
+};
+
+window.DS = window.DS || {};
+window.DS.sunspots = {
+  id: 'sunspots',
+  name: 'Solar activity (sunspots)',
+  cardName: 'Solar activity',
+  accent: '#3B4B93',
+  soft: '#E4E7F4',
+  icon: '<svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M15.8 4.2l-1.4 1.4M5.6 14.4l-1.4 1.4"/></g></svg>',
+  source: {
+    org: 'WDC-SILSO, Royal Observatory of Belgium',
+    label: 'SILSO sunspot number',
+    file: 'SN_y_tot_V2.0.csv (yearly mean total sunspot number)',
+    page: 'https://www.sidc.be/SILSO/datafiles',
+    data: 'https://www.sidc.be/SILSO/DATA/SN_y_tot_V2.0.csv',
+    note: 'Yearly mean total sunspot number, version 2.0, covering 1700–2025. Counts before 1749 are reconstructed from historical records and are less certain than later telescopic counts.'
+  },
+  title: 'Yearly mean total sunspot number',
+  sub: 'Sunspots are counted every day by observatories around the world. This is the yearly average, back to 1700.',
+  unit: 'spots',
+  yLabel: 'sunspot number',
+  xLabel: 'Year',
+  includeZero: true,
+  tickFmt: function (v) { return String(Math.round(v)); },
+  tipValue: function (v) { return v.toFixed(1); },
+  tipLabel: function (y) { return String(y); },
+  cardStat: function (s) {
+    return { value: s.max[1].toFixed(1), label: 'the record high, in ' + s.max[0] + '. ' + s.last[0] + ' measured ' + s.last[1].toFixed(1) };
+  },
+  explain: {
+    simple: function (s) {
+      return '<p>Sunspots are darker, cooler patches on the Sun\'s surface. Astronomers count them every day, and this chart shows the average count for each year.</p>' +
+        '<p>The count rises and falls in a cycle that averages about <strong>' + Math.round(s.cycleLen) + ' years</strong>: the Sun gets busy, then quiet, then busy again. You can see the bumps repeating across the whole chart.</p>' +
+        '<p>The highest year on this record is <strong>' + s.max[0] + '</strong> with ' + s.max[1].toFixed(1) + '. In ' + s.last[0] + ' the count was ' + s.last[1].toFixed(1) + ', coming down from the ' + s.lastPeak[0] + ' peak of ' + s.lastPeak[1].toFixed(1) + '.</p>';
+    },
+    detailed: function (s) {
+      var modern = s.peaks.filter(function (p) { return p[0] >= 1900; });
+      var weakest = modern.slice().sort(function (a, b) { return a[1] - b[1]; })[0];
+      return '<p>The yearly mean total sunspot number from SILSO is a long-used proxy for the Sun\'s magnetic activity. The record starts in 1700, but the earliest part is reconstructed from historical observations and carries larger uncertainty than the telescopic era.</p>' +
+        '<p>The cycle is quasi-periodic, not fixed: peaks in this record sit ' + s.cycleLen.toFixed(1) + ' years apart on average, and amplitudes vary by more than a factor of two. The strongest peak is ' + s.max[1].toFixed(1) + ' in ' + s.max[0] + '; the weakest modern peak is ' + weakest[1].toFixed(1) + ' in ' + weakest[0] + '.</p>' +
+        '<p>Activity peaked again in ' + s.lastPeak[0] + ' at ' + s.lastPeak[1].toFixed(1) + ' and is now declining: ' + s.last[0] + ' averaged ' + s.last[1].toFixed(1) + '. Solar cycle 25 is the current one.</p>';
+    }
+  },
+  takes: {
+    simple: function (s) {
+      return [
+        'The highest yearly count is ' + s.max[1].toFixed(1) + ', in ' + s.max[0] + '.',
+        'Peaks arrive about every ' + s.cycleLen.toFixed(1) + ' years — that is the solar cycle.',
+        'The current cycle reached ' + s.lastPeak[1].toFixed(1) + ' in ' + s.lastPeak[0] + ' so far, and ' + s.last[0] + ' is lower at ' + s.last[1].toFixed(1) + '.'
+      ];
+    },
+    detailed: function (s) {
+      var modern = s.peaks.filter(function (p) { return p[0] >= 1900; });
+      var weakest = modern.slice().sort(function (a, b) { return a[1] - b[1]; })[0];
+      return [
+        'Record maximum ' + s.max[1].toFixed(1) + ' (' + s.max[0] + '); record minimum ' + s.min[1].toFixed(1) + ' (' + s.min[0] + ').',
+        'Mean interval between peaks: ' + s.cycleLen.toFixed(1) + ' years; amplitude varies by more than 2× (' + weakest[1].toFixed(1) + ' in ' + weakest[0] + ' to ' + s.max[1].toFixed(1) + ' in ' + s.max[0] + ').',
+        'Latest peak in the record: ' + s.lastPeak[0] + ' at ' + s.lastPeak[1].toFixed(1) + '; ' + s.last[0] + ' has fallen to ' + s.last[1].toFixed(1) + '.'
+      ];
+    }
+  },
+  analogy: {
+    simple: 'The Sun\'s activity beats like a heart: busy for a few years, quiet for a few, then busy again — about eleven years to a beat.',
+    detailed: 'Think of a radio station that fades in and out. The signal strength swings with the solar cycle, but the broadcast never stops — and the total power reaching Earth changes by a very small fraction across the cycle.'
+  },
+  ask: [
+    {
+      q: 'Why does the line rise and fall in waves?',
+      a: function (s) {
+        return { t: 'Because the Sun\'s magnetic field flips and rebuilds.', b: 'Roughly every ' + Math.round(s.cycleLen) + ' years the Sun\'s magnetic field reverses, and as it gets tangled new sunspots appear. When the field is simple and quiet, the count falls to near zero. That is why the chart shows ' + s.peaks.length + ' peaks rather than a single trend.' };
+      }
+    },
+    {
+      q: 'Does the Sun cause global warming?',
+      a: function (s) {
+        return { t: 'No — the pattern does not match.', b: 'If the Sun were driving the temperature, sunspot activity and global temperature would rise and fall together. Instead sunspots peaked in 1957 and again around ' + s.lastPeak[0] + ', and dropped in between, while the temperature line kept climbing through both the peaks and the quiet years. The Sun\'s total energy output changes by only a small fraction across a cycle, far too little to explain a ' + '1.4' + ' °C rise since 1880.' };
+      }
+    },
+    {
+      q: 'Compare the strongest and weakest cycle',
+      a: function (s) {
+        var modern = s.peaks.filter(function (p) { return p[0] >= 1900; });
+        var weakest = modern.slice().sort(function (a, b) { return a[1] - b[1]; })[0];
+        return { t: 'The strongest peak is more than twice the weakest.', b: 'The highest peak on this record is ' + s.max[1].toFixed(1) + ' in ' + s.max[0] + '. Among modern cycles the lowest peak is ' + weakest[1].toFixed(1) + ' in ' + weakest[0] + '. Both are real solar cycles; amplitude simply varies a lot from one to the next.' };
+      }
+    }
+  ],
+  quiz: [
+    {
+      q: 'How long is one solar cycle, on average?',
+      opts: function (s) { return ['About 1 year', 'About ' + Math.round(s.cycleLen) + ' years', 'About 50 years', 'About 100 years']; },
+      correct: 1,
+      why: function (s) { return 'Peaks in this record are ' + s.cycleLen.toFixed(1) + ' years apart on average.'; }
+    },
+    {
+      q: 'Which year has the most sunspots on this record?',
+      opts: function (s) { return [String(s.max[0]), '1900', String(s.lastPeak[0]), String(s.first[0])]; },
+      correct: 0,
+      why: function (s) { return s.max[0] + ' reaches ' + s.max[1].toFixed(1) + ', the highest yearly value in 326 years.'; }
+    },
+    {
+      q: 'What was the sunspot number in ' + '2025' + '?',
+      opts: function (s) { return [(s.last[1] / 10).toFixed(0), s.last[1].toFixed(0), (s.last[1] * 10).toFixed(0), 'About 1']; },
+      correct: 1,
+      why: function (s) { return 'The last point on the chart is ' + s.last[0] + ' at ' + s.last[1].toFixed(1) + '.'; }
+    }
+  ]
+};
+
+</script>
+<script>
+/* Plain-language tier: shorter sentences than Grade 6-8. Numbers still come from the data. */
+(function () {
+  var DS = window.DS;
+  DS.temperature.explain.plain = function (s) {
+    return '<p>This chart shows how warm the whole planet was each year. The dashed line is the average from 1951 to 1980. A point above the line means a warmer year.</p>' +
+      '<p>In 1880 the world was a little cooler than that average. In ' + s.last[0] + ' it was about ' + Math.abs(s.last[1]).toFixed(1) + ' degrees warmer.</p>' +
+      '<p>Some years go up. Some years go down. Over a long time, the line goes up.</p>';
+  };
+  DS.temperature.takes.plain = function (s) {
+    return ['The warmest year on this chart is ' + s.max[0] + '.',
+      'The last ten years are the warmest ten years here.',
+      'The line has been going up for more than 100 years.'];
+  };
+  DS.temperature.analogy.plain = 'Think of a big pot of water on a stove. It takes a lot of heat to warm it even a little.';
+
+  DS.co2.explain.plain = function (s) {
+    return '<p>This chart shows how much carbon dioxide was in the air each year. It is measured on a volcano in Hawaii. Carbon dioxide is a gas that traps heat.</p>' +
+      '<p>In ' + s.first[0] + ' the air had about ' + s.first[1].toFixed(0) + ' parts per million. In ' + s.last[0] + ' it had about ' + s.last[1].toFixed(0) + '. That is ' + s.change.toFixed(0) + ' more.</p>' +
+      '<p>The line goes up every single year.</p>';
+  };
+  DS.co2.takes.plain = function (s) {
+    return ['The number is higher every year.',
+      'It went from ' + s.first[1].toFixed(0) + ' to ' + s.last[1].toFixed(0) + '.',
+      'It is going up faster now than in the 1960s.'];
+  };
+  DS.co2.analogy.plain = 'Think of a bath with the tap on. The water keeps rising.';
+
+  DS.sunspots.explain.plain = function (s) {
+    return '<p>This chart counts sunspots. Sunspots are dark spots on the Sun. People count them every day.</p>' +
+      '<p>The number goes up for some years, then down, then up again. This is called the solar cycle. One cycle takes about ' + Math.round(s.cycleLen) + ' years.</p>' +
+      '<p>The most sunspots in one year was ' + s.max[1].toFixed(1) + ', in ' + s.max[0] + '.</p>';
+  };
+  DS.sunspots.takes.plain = function (s) {
+    return ['The count goes up and down in a cycle.',
+      'One cycle takes about ' + Math.round(s.cycleLen) + ' years.',
+      'The most was ' + s.max[1].toFixed(1) + ', in ' + s.max[0] + '.'];
+  };
+  DS.sunspots.analogy.plain = 'The Sun is like a heartbeat. It gets busy, then quiet, then busy again.';
+})();
+
+</script>
+<script>
+/* Interface strings. Content (explanations, questions) is translated separately in i18n-content.js. */
+window.I18N = window.I18N || {};
+window.I18N.langs = [
+  { code: 'en', label: 'English', short: 'EN' },
+  { code: 'hi', label: 'हिन्दी', short: 'हि' },
+  { code: 'mr', label: 'मराठी', short: 'मर' },
+  { code: 'bn', label: 'বাংলা', short: 'বাং' },
+  { code: 'ta', label: 'தமிழ்', short: 'தமி' },
+  { code: 'te', label: 'తెలుగు', short: 'తెలు' }
+];
+
+window.I18N.ui = {
+  en: {
+    logoDl: 'Download logo',
+    explore: 'Explore', chart: 'Chart', learn: 'Learn',
+    dataNote: 'Data note', readingOptions: 'Aa', statusLoading: 'Loading',
+    statusBusy: 'Refreshing', statusLive: 'Live', statusSnapshot: 'Snapshot',
+    eyebrow: 'SC5 · Climate & Space Data Explorer',
+    h1a: 'Three global datasets.', h1b: 'No login, no jargon.',
+    heroP: 'Satellite measurements and observatory records, drawn as charts you can read in a minute. Pick one to start. A fourth card shows today\'s weather for your town, live from Open-Meteo. Every number comes from NASA, NOAA, the Royal Observatory of Belgium or Open-Meteo.',
+    heroHint: 'Works on a phone · nothing to install · refreshes from source',
+    exploreFoot: 'The app tries to pull each series live from its publisher when the page opens. If a source cannot be reached from your browser, it falls back to a dated snapshot and says so in the Data note.',
+    cta: 'Explore the chart', allDatasets: 'All datasets',
+    whatShows: 'What this chart shows', plain: 'Plain', g68: 'Grade 6–8', g912: 'Grade 9–12',
+    notice: 'Three things to notice', thinkLike: 'Think of it like',
+    askTitle: 'Ask about this chart', askHint: 'Tap a question. Answers use the same data.',
+    back: 'Back', next: 'What did you learn?',
+    learnH: 'What did you learn?',
+    learnP: 'A quick recap, then three questions on what the chart showed. Nothing is saved, nothing is graded.',
+    takeaways: 'Key takeaways', whereFrom: 'Where this comes from', openData: 'Open the published data file',
+    quizTitle: 'Three-question check', answered: 'answered', score: 'Score', tryAgain: 'Try again',
+    backChart: 'Back to the chart', another: 'Explore another dataset',
+    noteH: 'Data note', noteP: 'Every figure in this app comes from these public files. Nothing is simulated or estimated.',
+    noteWhere: 'Where these numbers came from', noteHow: 'How the explanations are generated',
+    noteLimits: 'Limits worth knowing', noteBuilt: 'Built with',
+    a11yH: 'Reading options', a11yP: 'Make the page easier to read. These settings stay on this device.',
+    tsTitle: 'Text size', tsP: 'Bigger text everywhere, without breaking the layout.',
+    ts1: 'Normal', ts2: 'Large', ts3: 'Larger',
+    hcTitle: 'Contrast', hcP: 'White text on solid black, stronger borders.',
+    hcOff: 'Standard', hcOn: 'High contrast',
+    lvlTitle: 'Reading level', lvlP: 'Plain uses the shortest sentences. You can also switch it on the chart.',
+    moTitle: 'Motion', moP: 'Animations follow your device reduce-motion setting.',
+    moAuto: 'Follow device', moOff: 'Reduce motion',
+    a11yFoot: 'Everything here is a preference on this browser only. It is not sent anywhere.',
+    footNote: 'Sources & data note', footMethod: 'How explanations are written', refresh: 'Refresh from source',
+    footer: 'AstroClimate Lens · built for ATLAS Hackathon 2026, track SC5',
+    liveLine: 'Live from the publisher', snapshotLine: 'Bundled snapshot',
+    langLabel: 'Language', sourcePill: 'Source', decade: 'Decade average', yearly: 'Yearly', decadeTip: 'Average of the {y}s',
+    readNotePlain: 'Shortest sentences, same numbers. Written for the youngest readers.',
+    readNoteSimple: 'Written for Grades 6–8. Every figure is calculated from the same data that draws the chart.',
+    readNoteDetailed: 'Written for Grades 9–12. Same data, more detail on method and uncertainty.'
+  },
+  hi: {
+    logoDl: 'लोगो डाउनलोड करें',
+    explore: 'खोजें', chart: 'चार्ट', learn: 'सीखें',
+    dataNote: 'डेटा नोट', readingOptions: 'Aa', statusLoading: 'लोड हो रहा है',
+    statusBusy: 'अपडेट हो रहा है', statusLive: 'लाइव', statusSnapshot: 'स्नैपशॉट',
+    eyebrow: 'SC5 · जलवायु और अंतरिक्ष डेटा एक्सप्लोरर',
+    h1a: 'तीन असली डेटासेट।', h1b: 'न लॉगिन, न कठिन शब्द।',
+    heroP: 'सैटेलाइट माप और वेधशाला के रिकॉर्ड, ऐसे चार्ट में जिन्हें आप एक मिनट में पढ़ सकते हैं। शुरू करने के लिए एक चुनें। चौथा कार्ड आपके शहर का आज का मौसम दिखाता है, Open-Meteo से सीधे। हर आंकड़ा NASA, NOAA, बेल्जियम की रॉयल वेधशाला या Open-Meteo से आता है।',
+    heroHint: 'फोन पर चलता है · कुछ इंस्टॉल नहीं करना · स्रोत से ताज़ा होता है',
+    exploreFoot: 'पेज खुलने पर ऐप हर सीरीज़ को उसके प्रकाशक से सीधे लाने की कोशिश करता है। अगर कोई स्रोत आपके ब्राउज़र से नहीं खुलता, तो वह तारीख वाले स्नैपशॉट पर चला जाता है और डेटा नोट में यह बता देता है।',
+    cta: 'चार्ट देखें', allDatasets: 'सभी डेटासेट',
+    whatShows: 'यह चार्ट क्या दिखाता है', plain: 'सरल', g68: 'कक्षा 6–8', g912: 'कक्षा 9–12',
+    notice: 'तीन बातें ध्यान दें', thinkLike: 'इसे ऐसे समझें',
+    askTitle: 'इस चार्ट के बारे में पूछें', askHint: 'कोई सवाल दबाएं। जवाब उसी डेटा से बनते हैं।',
+    back: 'पीछे', next: 'आपने क्या सीखा?',
+    learnH: 'आपने क्या सीखा?',
+    learnP: 'पहले छोटा सार, फिर चार्ट पर तीन सवाल। कुछ सेव नहीं होता, कोई नंबर नहीं दिया जाता।',
+    takeaways: 'मुख्य बातें', whereFrom: 'यह कहां से आया', openData: 'प्रकाशित डेटा फ़ाइल खोलें',
+    quizTitle: 'तीन सवाल की जांच', answered: 'जवाब दिए', score: 'स्कोर', tryAgain: 'फिर कोशिश करें',
+    backChart: 'चार्ट पर वापस', another: 'दूसरा डेटासेट देखें',
+    noteH: 'डेटा नोट', noteP: 'इस ऐप का हर आंकड़ा इन सार्वजनिक फ़ाइलों से आया है। कुछ भी बनाया या अनुमानित नहीं है।',
+    noteWhere: 'ये आंकड़े कहां से आए', noteHow: 'व्याख्याएं कैसे बनती हैं',
+    noteLimits: 'जानने योग्य सीमाएं', noteBuilt: 'किससे बना है',
+    a11yH: 'पढ़ने के विकल्प', a11yP: 'पेज को पढ़ना आसान बनाएं। ये सेटिंग्स इसी डिवाइस पर रहती हैं।',
+    tsTitle: 'अक्षर का आकार', tsP: 'हर जगह बड़े अक्षर, लेआउट बिना टूटे।',
+    ts1: 'सामान्य', ts2: 'बड़ा', ts3: 'और बड़ा',
+    hcTitle: 'कंट्रास्ट', hcP: 'काले पर सफेद अक्षर, गहरी सीमाएं।',
+    hcOff: 'सामान्य', hcOn: 'हाई कंट्रास्ट',
+    lvlTitle: 'पढ़ने का स्तर', lvlP: 'सरल में सबसे छोटे वाक्य हैं। इसे चार्ट पर भी बदल सकते हैं।',
+    moTitle: 'मोशन', moP: 'एनिमेशन आपके डिवाइस की मोशन सेटिंग मानते हैं।',
+    moAuto: 'डिवाइस के अनुसार', moOff: 'मोशन कम करें',
+    a11yFoot: 'यहां सब कुछ सिर्फ़ इस ब्राउज़र की पसंद है। कहीं नहीं भेजा जाता।',
+    footNote: 'स्रोत और डेटा नोट', footMethod: 'व्याख्याएं कैसे लिखी गईं', refresh: 'स्रोत से ताज़ा करें',
+    footer: 'AstroClimate Lens · ATLAS हैकाथॉन 2026, ट्रैक SC5',
+    liveLine: 'प्रकाशक से सीधा', snapshotLine: 'साथ रखा स्नैपशॉट',
+    langLabel: 'भाषा', sourcePill: 'स्रोत', decade: 'दशक औसत', yearly: 'हर साल', decadeTip: '{y} का दशक औसत',
+    readNotePlain: 'सबसे छोटे वाक्य, वही आंकड़े। सबसे छोटे पाठकों के लिए।',
+    readNoteSimple: 'कक्षा 6–8 के लिए लिखा। हर आंकड़ा उसी डेटा से निकाला जाता है जो चार्ट बनाता है।',
+    readNoteDetailed: 'कक्षा 9–12 के लिए लिखा। वही डेटा, तरीके और अनिश्चितता पर ज़्यादा विवरण।'
+  },
+  mr: {
+    logoDl: 'लोगो डाउनलोड करा',
+    explore: 'शोधा', chart: 'चार्ट', learn: 'शिका',
+    dataNote: 'डेटा नोंद', readingOptions: 'Aa', statusLoading: 'लोड होत आहे',
+    statusBusy: 'अद्ययावत होत आहे', statusLive: 'थेट', statusSnapshot: 'स्नॅपशॉट',
+    eyebrow: 'SC5 · हवामान आणि अवकाश डेटा एक्सप्लोरर',
+    h1a: 'तीन खरे डेटासेट.', h1b: 'लॉगिन नाही, अवघड शब्द नाहीत.',
+    heroP: 'उपग्रह मोजमापे आणि वेधशाळेच्या नोंदी, एका मिनिटात वाचता येतील अशा चार्टमध्ये. सुरुवातीसाठी एक निवडा. प्रत्येक आकडा NASA, NOAA आणि बेल्जियमच्या रॉयल वेधशाळेतून येतो.',
+    heroHint: 'फोनवर चालते · काहीही इंस्टॉल करायचे नाही · स्रोतावरून ताजे होते',
+    exploreFoot: 'पान उघडताच ॲप प्रत्येक मालिका तिच्या प्रकाशकाकडून थेट आणण्याचा प्रयत्न करते. स्रोत ब्राउझरमधून उघडत नसेल तर तारखेच्या स्नॅपशॉटवर जाते आणि डेटा नोंदीत तसे सांगते.',
+    cta: 'चार्ट पहा', allDatasets: 'सर्व डेटासेट',
+    whatShows: 'हा चार्ट काय दाखवतो', plain: 'सोपे', g68: 'इयत्ता 6–8', g912: 'इयत्ता 9–12',
+    notice: 'तीन गोष्टी लक्षात घ्या', thinkLike: 'असे समजा',
+    askTitle: 'या चार्टबद्दल विचारा', askHint: 'प्रश्न दाबा. उत्तरे त्याच डेटातून येतात.',
+    back: 'मागे', next: 'तुम्ही काय शिकलात?',
+    learnH: 'तुम्ही काय शिकलात?',
+    learnP: 'आधी छोटा सारांश, नंतर चार्टवर तीन प्रश्न. काही सेव्ह होत नाही, गुण दिले जात नाहीत.',
+    takeaways: 'मुख्य मुद्दे', whereFrom: 'हे कुठून आले', openData: 'प्रकाशित डेटा फाइल उघडा',
+    quizTitle: 'तीन प्रश्नांची तपासणी', answered: 'उत्तरे दिली', score: 'गुण', tryAgain: 'पुन्हा प्रयत्न',
+    backChart: 'चार्टवर परत', another: 'दुसरा डेटासेट पहा',
+    noteH: 'डेटा नोंद', noteP: 'या ॲपमधील प्रत्येक आकडा या सार्वजनिक फाइलींतून आला आहे. काहीही बनवलेले किंवा अंदाजित नाही.',
+    noteWhere: 'हे आकडे कुठून आले', noteHow: 'स्पष्टीकरणे कशी तयार होतात',
+    noteLimits: 'जाणून घेण्यासारखी मर्यादा', noteBuilt: 'कशाने बनले',
+    a11yH: 'वाचन पर्याय', a11yP: 'पान वाचायला सोपे करा. या सेटिंग्ज याच डिव्हाइसवर राहतात.',
+    tsTitle: 'अक्षरांचा आकार', tsP: 'सर्वत्र मोठे अक्षर, मांडणी न तुटता.',
+    ts1: 'नेहमी', ts2: 'मोठे', ts3: 'अजून मोठे',
+    hcTitle: 'कॉन्ट्रास्ट', hcP: 'काळ्यावर पांढरे अक्षर, ठळक सीमा.',
+    hcOff: 'नेहमी', hcOn: 'उच्च कॉन्ट्रास्ट',
+    lvlTitle: 'वाचन पातळी', lvlP: 'सोपे मध्ये सर्वात लहान वाक्ये. चार्टवरही बदलू शकता.',
+    moTitle: 'मोशन', moP: 'ॲनिमेशन तुमच्या डिव्हाइसची मोशन सेटिंग पाळतात.',
+    moAuto: 'डिव्हाइसनुसार', moOff: 'मोशन कमी करा',
+    a11yFoot: 'इथले सर्व फक्त या ब्राउझरची निवड आहे. कुठेही पाठवले जात नाही.',
+    footNote: 'स्रोत आणि डेटा नोंद', footMethod: 'स्पष्टीकरणे कशी लिहिली', refresh: 'स्रोतावरून ताजे करा',
+    footer: 'AstroClimate Lens · ATLAS हॅकाथॉन 2026, ट्रॅक SC5',
+    liveLine: 'प्रकाशकाकडून थेट', snapshotLine: 'सोबतचा स्नॅपशॉट',
+    langLabel: 'भाषा', sourcePill: 'स्रोत', decade: 'दशक सरासरी', yearly: 'दरवर्षी', decadeTip: '{y} चा दशक सरासरी',
+    readNotePlain: 'सर्वात लहान वाक्ये, तेच आकडे. लहान वाचकांसाठी.',
+    readNoteSimple: 'इयत्ता 6–8 साठी लिहिले. प्रत्येक आकडा त्याच डेटातून काढला जातो जो चार्ट काढतो.',
+    readNoteDetailed: 'इयत्ता 9–12 साठी लिहिले. तोच डेटा, पद्धत आणि अनिश्चिततेवर अधिक तपशील.'
+  },
+  bn: {
+    logoDl: 'লোগো ডাউনলোড করুন',
+    explore: 'ঘুরে দেখুন', chart: 'চার্ট', learn: 'শিখুন',
+    dataNote: 'ডেটা নোট', readingOptions: 'Aa', statusLoading: 'লোড হচ্ছে',
+    statusBusy: 'আপডেট হচ্ছে', statusLive: 'লাইভ', statusSnapshot: 'স্ন্যাপশট',
+    eyebrow: 'SC5 · জলবায়ু ও মহাকাশ ডেটা এক্সপ্লোরার',
+    h1a: 'তিনটি আসল ডেটাসেট।', h1b: 'লগইন নেই, কঠিন শব্দ নেই।',
+    heroP: 'স্যাটেলাইট মাপ ও মানমন্দিরের রেকর্ড, এমন চার্টে যা এক মিনিটে পড়া যায়। শুরু করতে একটি বেছে নিন। প্রতিটি সংখ্যা NASA, NOAA ও বেলজিয়ামের রয়্যাল অবজারভেটরি থেকে আসে।',
+    heroHint: 'ফোনে চলে · কিছু ইনস্টল করতে হয় না · উৎস থেকে হালনাগাদ হয়',
+    exploreFoot: 'পাতা খোলার সময় অ্যাপটি প্রতিটি সিরিজ প্রকাশকের কাছ থেকে সরাসরি আনার চেষ্টা করে। কোনো উৎস ব্রাউজার থেকে না খুললে তারিখযুক্ত স্ন্যাপশটে চলে যায় এবং ডেটা নোটে তা জানায়।',
+    cta: 'চার্ট দেখুন', allDatasets: 'সব ডেটাসেট',
+    whatShows: 'এই চার্ট কী দেখায়', plain: 'সহজ', g68: 'শ্রেণি ৬–৮', g912: 'শ্রেণি ৯–১২',
+    notice: 'তিনটি বিষয় খেয়াল করুন', thinkLike: 'এভাবে ভাবুন',
+    askTitle: 'এই চার্ট সম্পর্কে জিজ্ঞাসা করুন', askHint: 'প্রশ্নে চাপ দিন। উত্তর একই ডেটা থেকে আসে।',
+    back: 'পিছনে', next: 'আপনি কী শিখলেন?',
+    learnH: 'আপনি কী শিখলেন?',
+    learnP: 'আগে ছোট সারসংক্ষেপ, তারপর চার্ট নিয়ে তিনটি প্রশ্ন। কিছু সংরক্ষণ হয় না, নম্বর দেওয়া হয় না।',
+    takeaways: 'মূল বিষয়', whereFrom: 'এটি কোথা থেকে এসেছে', openData: 'প্রকাশিত ডেটা ফাইল খুলুন',
+    quizTitle: 'তিন প্রশ্নের যাচাই', answered: 'উত্তর দেওয়া হয়েছে', score: 'স্কোর', tryAgain: 'আবার চেষ্টা',
+    backChart: 'চার্টে ফিরুন', another: 'অন্য ডেটাসেট দেখুন',
+    noteH: 'ডেটা নোট', noteP: 'এই অ্যাপের প্রতিটি সংখ্যা এই সর্বজনীন ফাইল থেকে এসেছে। কিছুই বানানো বা অনুমান করা নয়।',
+    noteWhere: 'এই সংখ্যাগুলো কোথা থেকে এল', noteHow: 'ব্যাখ্যা কীভাবে তৈরি হয়',
+    noteLimits: 'জানা দরকার এমন সীমা', noteBuilt: 'যা দিয়ে তৈরি',
+    a11yH: 'পড়ার বিকল্প', a11yP: 'পাতা পড়া সহজ করুন। এই সেটিংস এই ডিভাইসেই থাকে।',
+    tsTitle: 'অক্ষরের আকার', tsP: 'সব জায়গায় বড় অক্ষর, লেআউট না ভেঙে।',
+    ts1: 'স্বাভাবিক', ts2: 'বড়', ts3: 'আরও বড়',
+    hcTitle: 'কনট্রাস্ট', hcP: 'কালোর উপর সাদা অক্ষর, গাঢ় সীমানা।',
+    hcOff: 'স্বাভাবিক', hcOn: 'উচ্চ কনট্রাস্ট',
+    lvlTitle: 'পড়ার স্তর', lvlP: 'সহজে সবচেয়ে ছোট বাক্য। চার্টেও বদলাতে পারেন।',
+    moTitle: 'মোশন', moP: 'অ্যানিমেশন আপনার ডিভাইসের মোশন সেটিং মানে।',
+    moAuto: 'ডিভাইস অনুযায়ী', moOff: 'মোশন কমান',
+    a11yFoot: 'এখানে সব কিছু শুধু এই ব্রাউজারের পছন্দ। কোথাও পাঠানো হয় না।',
+    footNote: 'উৎস ও ডেটা নোট', footMethod: 'ব্যাখ্যা কীভাবে লেখা', refresh: 'উৎস থেকে হালনাগাদ',
+    footer: 'AstroClimate Lens · ATLAS হ্যাকাথন 2026, ট্র্যাক SC5',
+    liveLine: 'প্রকাশক থেকে সরাসরি', snapshotLine: 'সঙ্গে রাখা স্ন্যাপশট',
+    langLabel: 'ভাষা', sourcePill: 'উৎস', decade: 'দশক গড়', yearly: 'প্রতি বছর', decadeTip: '{y} এর দশক গড়',
+    readNotePlain: 'সবচেয়ে ছোট বাক্য, একই সংখ্যা। ছোট পাঠকদের জন্য।',
+    readNoteSimple: 'শ্রেণি ৬–৮ এর জন্য লেখা। প্রতিটি সংখ্যা সেই ডেটা থেকেই নেওয়া যা চার্ট আঁকে।',
+    readNoteDetailed: 'শ্রেণি ৯–১২ এর জন্য লেখা। একই ডেটা, পদ্ধতি ও অনিশ্চয়তা নিয়ে বেশি বিবরণ।'
+  },
+  ta: {
+    logoDl: 'லோகோ பதிவிறக்கு',
+    explore: 'ஆராய்', chart: 'வரைபடம்', learn: 'கற்போம்',
+    dataNote: 'தரவு குறிப்பு', readingOptions: 'Aa', statusLoading: 'ஏற்றுகிறது',
+    statusBusy: 'புதுப்பிக்கிறது', statusLive: 'நேரலை', statusSnapshot: 'ஸ்னாப்ஷாட்',
+    eyebrow: 'SC5 · காலநிலை மற்றும் விண்வெளி தரவு ஆய்வி',
+    h1a: 'மூன்று உண்மையான தரவுத்தொகுப்புகள்.', h1b: 'உள்நுழைவு இல்லை, கடினச் சொற்கள் இல்லை.',
+    heroP: 'செயற்கைக்கோள் அளவீடுகளும் வானிலை ஆய்வுக்கூடப் பதிவுகளும், ஒரு நிமிடத்தில் படிக்கக்கூடிய வரைபடங்களாக. தொடங்க ஒன்றைத் தேர்ந்தெடுங்கள். ஒவ்வொரு எண்ணும் NASA, NOAA மற்றும் பெல்ஜியம் அரச ஆய்வுக்கூடத்திலிருந்து வருகிறது.',
+    heroHint: 'மொபைலில் இயங்கும் · நிறுவல் தேவையில்லை · மூலத்திலிருந்து புதுப்பிக்கும்',
+    exploreFoot: 'பக்கம் திறக்கும்போது ஒவ்வொரு தொடரையும் வெளியிட்டவரிடமிருந்து நேரடியாக எடுக்க முயல்கிறது. ஏதேனும் மூலம் உலாவியில் திறக்காவிட்டால் தேதியிட்ட ஸ்னாப்ஷாட்டுக்கு மாறி, தரவு குறிப்பில் தெரிவிக்கும்.',
+    cta: 'வரைபடத்தைப் பார்', allDatasets: 'எல்லா தரவுத்தொகுப்புகள்',
+    whatShows: 'இந்த வரைபடம் காட்டுவது', plain: 'எளிய', g68: 'வகுப்பு 6–8', g912: 'வகுப்பு 9–12',
+    notice: 'கவனிக்க மூன்று விஷயங்கள்', thinkLike: 'இப்படி நினைத்துப் பாருங்கள்',
+    askTitle: 'இந்த வரைபடம் பற்றிக் கேளுங்கள்', askHint: 'ஒரு கேள்வியைத் தட்டுங்கள். பதில்கள் அதே தரவிலிருந்து.',
+    back: 'பின்', next: 'நீங்கள் என்ன கற்றீர்கள்?',
+    learnH: 'நீங்கள் என்ன கற்றீர்கள்?',
+    learnP: 'முதலில் சுருக்கம், பிறகு வரைபடம் பற்றி மூன்று கேள்விகள். எதுவும் சேமிக்கப்படாது, மதிப்பெண் தரப்படாது.',
+    takeaways: 'முக்கியக் குறிப்புகள்', whereFrom: 'இது எங்கிருந்து வந்தது', openData: 'வெளியிடப்பட்ட தரவுக் கோப்பைத் திற',
+    quizTitle: 'மூன்று கேள்விச் சோதனை', answered: 'பதிலளித்தவை', score: 'மதிப்பெண்', tryAgain: 'மீண்டும் முயற்சி',
+    backChart: 'வரைபடத்துக்குத் திரும்பு', another: 'வேறு தரவுத்தொகுப்பைப் பார்',
+    noteH: 'தரவு குறிப்பு', noteP: 'இந்தப் பயன்பாட்டில் உள்ள ஒவ்வொரு எண்ணும் இந்தப் பொதுக் கோப்புகளிலிருந்து வருகிறது. எதுவும் கற்பனையோ மதிப்பீடோ அல்ல.',
+    noteWhere: 'இந்த எண்கள் எங்கிருந்து வந்தன', noteHow: 'விளக்கங்கள் எப்படி உருவாகின்றன',
+    noteLimits: 'அறிய வேண்டிய வரம்புகள்', noteBuilt: 'எதனால் உருவானது',
+    a11yH: 'படிக்கும் விருப்பங்கள்', a11yP: 'பக்கத்தை எளிதாகப் படிக்கச் செய்யுங்கள். இந்த அமைப்புகள் இந்தச் சாதனத்தில் மட்டும்.',
+    tsTitle: 'எழுத்து அளவு', tsP: 'எல்லா இடங்களிலும் பெரிய எழுத்து, அமைப்பு உடையாமல்.',
+    ts1: 'இயல்பு', ts2: 'பெரிய', ts3: 'மிகப் பெரிய',
+    hcTitle: 'மாறுபாடு', hcP: 'கருப்பில் வெள்ளை எழுத்து, வலுவான எல்லைகள்.',
+    hcOff: 'இயல்பு', hcOn: 'அதிக மாறுபாடு',
+    lvlTitle: 'படிக்கும் நிலை', lvlP: 'எளியில் மிகச் சிறிய வாக்கியங்கள். வரைபடத்திலும் மாற்றலாம்.',
+    moTitle: 'இயக்கம்', moP: 'அனிமேஷன் உங்கள் சாதனத்தின் இயக்க அமைப்பைப் பின்பற்றும்.',
+    moAuto: 'சாதனத்தின்படி', moOff: 'இயக்கத்தைக் குறை',
+    a11yFoot: 'இங்குள்ள அனைத்தும் இந்த உலாவியின் விருப்பம் மட்டுமே. எங்கும் அனுப்பப்படுவதில்லை.',
+    footNote: 'மூலங்கள் & தரவு குறிப்பு', footMethod: 'விளக்கங்கள் எப்படி எழுதப்பட்டன', refresh: 'மூலத்திலிருந்து புதுப்பி',
+    footer: 'AstroClimate Lens · ATLAS ஹேக்கத்தான் 2026, தடம் SC5',
+    liveLine: 'வெளியிட்டவரிடமிருந்து நேரலை', snapshotLine: 'உடன் வைத்த ஸ்னாப்ஷாட்',
+    langLabel: 'மொழி', sourcePill: 'மூலம்', decade: 'தசாப்த சராசரி', yearly: 'ஆண்டுதோறும்', decadeTip: '{y} தசாப்த சராசரி',
+    readNotePlain: 'மிகச் சிறிய வாக்கியங்கள், அதே எண்கள். சிறு வாசகர்களுக்கு.',
+    readNoteSimple: 'வகுப்பு 6–8 க்காக எழுதப்பட்டது. ஒவ்வொரு எண்ணும் வரைபடம் வரையும் அதே தரவிலிருந்து கணக்கிடப்படுகிறது.',
+    readNoteDetailed: 'வகுப்பு 9–12 க்காக எழுதப்பட்டது. அதே தரவு, முறை மற்றும் நிச்சயமற்ற தன்மை பற்றி கூடுதல் விவரம்.'
+  },
+  te: {
+    logoDl: 'లోగో డౌన్‌లోడ్',
+    explore: 'అన్వేషించు', chart: 'చార్ట్', learn: 'నేర్చుకో',
+    dataNote: 'డేటా నోట్', readingOptions: 'Aa', statusLoading: 'లోడ్ అవుతోంది',
+    statusBusy: 'అప్‌డేట్ అవుతోంది', statusLive: 'లైవ్', statusSnapshot: 'స్నాప్‌షాట్',
+    eyebrow: 'SC5 · వాతావరణం మరియు అంతరిక్ష డేటా ఎక్స్‌ప్లోరర్',
+    h1a: 'మూడు నిజమైన డేటాసెట్‌లు.', h1b: 'లాగిన్ లేదు, కఠిన పదాలు లేవు.',
+    heroP: 'ఉపగ్రహ కొలతలు, అబ్జర్వేటరీ రికార్డులు, ఒక నిమిషంలో చదవగల చార్టులుగా. ప్రారంభించడానికి ఒకటి ఎంచుకోండి. ప్రతి సంఖ్య NASA, NOAA మరియు బెల్జియం రాయల్ అబ్జర్వేటరీ నుండి వస్తుంది.',
+    heroHint: 'ఫోన్‌లో పనిచేస్తుంది · ఇన్‌స్టాల్ అవసరం లేదు · మూలం నుండి తాజాగా',
+    exploreFoot: 'పేజీ తెరిచినప్పుడు యాప్ ప్రతి సిరీస్‌ను దాని ప్రచురణకర్త నుండి నేరుగా తెచ్చుకోవడానికి ప్రయత్నిస్తుంది. ఏదైనా మూలం బ్రౌజర్‌లో తెరవకపోతే తేదీ ఉన్న స్నాప్‌షాట్‌కు మారి, డేటా నోట్‌లో చెబుతుంది.',
+    cta: 'చార్ట్ చూడండి', allDatasets: 'అన్ని డేటాసెట్‌లు',
+    whatShows: 'ఈ చార్ట్ ఏమి చూపిస్తుంది', plain: 'సరళం', g68: 'తరగతి 6–8', g912: 'తరగతి 9–12',
+    notice: 'గమనించాల్సిన మూడు విషయాలు', thinkLike: 'ఇలా అనుకోండి',
+    askTitle: 'ఈ చార్ట్ గురించి అడగండి', askHint: 'ప్రశ్నను తట్టండి. సమాధానాలు అదే డేటా నుండి.',
+    back: 'వెనుకకు', next: 'మీరు ఏం నేర్చుకున్నారు?',
+    learnH: 'మీరు ఏం నేర్చుకున్నారు?',
+    learnP: 'మొదట చిన్న సారాంశం, తర్వాత చార్ట్‌పై మూడు ప్రశ్నలు. ఏదీ సేవ్ కాదు, మార్కులు ఇవ్వరు.',
+    takeaways: 'ముఖ్య అంశాలు', whereFrom: 'ఇది ఎక్కడి నుండి వచ్చింది', openData: 'ప్రచురిత డేటా ఫైల్ తెరవండి',
+    quizTitle: 'మూడు ప్రశ్నల పరీక్ష', answered: 'సమాధానాలు', score: 'స్కోరు', tryAgain: 'మళ్లీ ప్రయత్నించు',
+    backChart: 'చార్ట్‌కు తిరిగి', another: 'మరో డేటాసెట్ చూడండి',
+    noteH: 'డేటా నోట్', noteP: 'ఈ యాప్‌లోని ప్రతి సంఖ్య ఈ పబ్లిక్ ఫైల్‌ల నుండి వచ్చింది. ఏదీ కల్పితం లేదా అంచనా కాదు.',
+    noteWhere: 'ఈ సంఖ్యలు ఎక్కడి నుండి వచ్చాయి', noteHow: 'వివరణలు ఎలా తయారవుతాయి',
+    noteLimits: 'తెలుసుకోవాల్సిన పరిమితులు', noteBuilt: 'దేనితో నిర్మించబడింది',
+    a11yH: 'చదివే ఎంపికలు', a11yP: 'పేజీని సులభంగా చదవండి. ఈ సెట్టింగ్‌లు ఈ పరికరంలోనే ఉంటాయి.',
+    tsTitle: 'అక్షర పరిమాణం', tsP: 'అంతటా పెద్ద అక్షరాలు, లేఅవుట్ తెగకుండా.',
+    ts1: 'సాధారణం', ts2: 'పెద్దది', ts3: 'ఇంకా పెద్దది',
+    hcTitle: 'కాంట్రాస్ట్', hcP: 'నలుపుపై తెలుపు అక్షరాలు, బలమైన సరిహద్దులు.',
+    hcOff: 'సాధారణం', hcOn: 'అధిక కాంట్రాస్ట్',
+    lvlTitle: 'చదివే స్థాయి', lvlP: 'సరళంలో చిన్న వాక్యాలు. చార్ట్‌పై కూడా మార్చవచ్చు.',
+    moTitle: 'కదలిక', moP: 'యానిమేషన్ మీ పరికరం మోషన్ సెట్టింగ్‌ను పాటిస్తుంది.',
+    moAuto: 'పరికరం ప్రకారం', moOff: 'కదలిక తగ్గించు',
+    a11yFoot: 'ఇక్కడ ఉన్నదంతా ఈ బ్రౌజర్ ఎంపిక మాత్రమే. ఎక్కడికీ పంపబడదు.',
+    footNote: 'మూలాలు & డేటా నోట్', footMethod: 'వివరణలు ఎలా రాయబడ్డాయి', refresh: 'మూలం నుండి తాజాగా',
+    footer: 'AstroClimate Lens · ATLAS హ్యాకథాన్ 2026, ట్రాక్ SC5',
+    liveLine: 'ప్రచురణకర్త నుండి లైవ్', snapshotLine: 'తోటి స్నాప్‌షాట్',
+    langLabel: 'భాష', sourcePill: 'మూలం', decade: 'దశాబ్ద సగటు', yearly: 'ప్రతి సంవత్సరం', decadeTip: '{y} దశాబ్ద సగటు',
+    readNotePlain: 'అతి చిన్న వాక్యాలు, అదే సంఖ్యలు. చిన్న పాఠకులకు.',
+    readNoteSimple: 'తరగతి 6–8 కోసం రాయబడింది. ప్రతి సంఖ్య చార్ట్ గీసే అదే డేటా నుండి లెక్కించబడుతుంది.',
+    readNoteDetailed: 'తరగతి 9–12 కోసం రాయబడింది. అదే డేటా, పద్ధతి మరియు అనిశ్చితిపై ఎక్కువ వివరాలు.'
+  }
+};
+
+</script>
+<script>
+/* Hindi content. Numbers stay computed: {placeholders} are filled from the live data. */
+window.I18N = window.I18N || {};
+window.I18N.content = {
+  hi: {
+    temperature: {
+      cardName: 'तापमान में बदलाव',
+      name: 'वैश्विक तापमान में बदलाव',
+      sub: 'हर साल पूरी धरती 1951–1980 के औसत से कितनी गर्म या ठंडी थी।',
+      labels: { y: '°C बनाम 1951–1980', x: 'साल', decade: 'दशक' },
+      explain: {
+        plain: 'यह चार्ट दिखाता है कि हर साल पूरी धरती कितनी गर्म थी। बीच की डैश लाइन 1951 से 1980 का औसत है। लाइन से ऊपर का बिंदु मतलब वह साल औसत से गर्म था।\n\n{firstYear} में धरती उस औसत से थोड़ी ठंडी थी। {lastYear} में यह लगभग {lastAbs} डिग्री गर्म थी।\n\nकुछ साल ऊपर जाते हैं, कुछ नीचे। लंबे समय में लाइन ऊपर जाती है।',
+        simple: 'इस चार्ट का हर बिंदु एक साल है। बीच की डैश लाइन 1951 से 1980 का औसत विश्व तापमान है, इसे आधार कहते हैं। आधार से ऊपर का बिंदु मतलब वह साल गर्म था, नीचे का मतलब ठंडा।\n\n{firstYear} में धरती आधार से {firstAbs} °C ठंडी थी। {lastYear} में यह {last} °C थी। यानी {n} सालों में लगभग {changeAbs} °C का बदलाव।\n\nलाइन सीधी नहीं है। कुछ साल ऊपर उछलते हैं, जैसे {maxYear}, कुछ नीचे जाते हैं। ये उछाल अल नीनो, ला नीना और बड़े ज्वालामुखी विस्फोटों से आते हैं। लेकिन लंबी दिशा ऊपर की है।',
+        detailed: 'ये NASA के GISTEMP v4 से सालाना भूमि और समुद्र के तापमान के अंतर हैं, जो 1951–1980 के औसत की तुलना में नापे गए हैं। 1880 से यंत्रों का कवरेज इतना फैल गया कि वैश्विक औसत बनाया जा सके, इसीलिए सीरीज़ वहीं से शुरू होती है।\n\nसाल-दर-साल बदलाव मुख्य रूप से छोटी अवधि के कारकों से आता है: ENSO, ज्वालामुखी की राख और बर्फ के कवर में बदलाव। इसलिए एक साल कोई ट्रेंड नहीं होता; दशक का औसत ईमानदार इकाई है। {lastDecadeYear} का दशक {lastDecade} °C रहा और {lastYear} तक के दस साल {last10} °C।\n\n{above1Count} साल +1 °C या उससे ऊपर हैं, पहला {firstAbove1} में। रिकॉर्ड का सबसे गर्म साल {maxYear} है, {max} °C; सबसे ठंडा {minYear}, {min} °C।'
+      },
+      takes: {
+        plain: ['सबसे गर्म साल {maxYear} है।', 'आखिरी दस साल सबसे गर्म दस साल हैं।', 'लाइन 100 साल से ऊपर जा रही है।'],
+        simple: ['{maxYear} इस चार्ट का सबसे गर्म साल है, {max} °C ऊपर।', 'पांच सबसे गर्म साल सब {top5Year} या उसके बाद के हैं।', '{lastDecadeYear} का दशक {lastDecade} °C रहा, जबकि {firstDecadeYear} का दशक {firstDecade} °C था।'],
+        detailed: ['सबसे गर्म {maxYear} ({max} °C), सबसे ठंडा {minYear} ({min} °C)।', 'दशक का औसत {firstDecadeYear} में {firstDecade} °C से {lastDecadeYear} में {lastDecade} °C तक बढ़ा; आखिरी दस साल {last10} °C।', '{firstAbove1} के बाद हर साल कम से कम +1 °C रहा है।']
+      },
+      analogy: {
+        plain: 'सोचिए स्टोव पर पानी का बड़ा बर्तन रखा है। उसे थोड़ा गर्म करने में भी बहुत ऊर्जा लगती है।',
+        simple: 'ओलिंपिक के तैराकी पूल को एक डिग्री गर्म करने में बहुत ऊर्जा लगती है। धरती भी वैसी ही है: औसत का एक डिग्री बहुत बड़ी मात्रा में फंसी हुई गर्मी है।',
+        detailed: 'दुकान की एक व्यस्त शनिवार की कमाई से कारोबार का अंदाज़ा नहीं लगता, दस साल के शनिवार से लगता है। एक गर्म साल मौसम है; लगातार तीस गर्म साल जलवायु।'
+      },
+      ask: [
+        { q: 'लाइन ऊपर क्यों जाती रहती है?', t: 'क्योंकि हवा में ग्रीनहाउस गैसें बढ़ गई हैं।', b: '1959 से मौना लोआ पर CO₂ 316 से 427 ppm हो गई, ज़्यादातर कोयला, तेल और गैस जलाने से। ये गैसें सूरज की रोशनी अंदर आने देती हैं पर गर्मी बाहर जाने में देरी करती हैं, इसलिए ऊर्जा जमा होती जाती है और औसत तापमान बढ़ता है। अल नीनो जैसे कारक कुछ साल ऊपर-नीचे करते हैं, पर {n} साल का लगातार चढ़ाव वे नहीं बना सकते।' },
+        { q: 'धरती के लिए इसका क्या मतलब है?', t: 'औसत का बढ़ना चरम मौसम की संभावना बदल देता है।', b: 'लू की घटनाएं बढ़ती हैं, कहीं बारिश तेज़ होती है और कहीं सूखा लंबा होता है, बर्फ पिघलने और पानी फैलने से समुद्र का स्तर बढ़ता है। डिग्री में बदलाव छोटा लगता है, पर यह पूरे वितरण का खिसकना है। इस चार्ट पर {above1Count} साल +1 °C तक पहुंचते हैं, पहला {firstAbove1} में।' },
+        { q: 'पहले और आखिरी दशक की तुलना करें', t: 'अंतर लगभग एक डिग्री है।', b: '{firstDecadeYear} का दशक {firstDecade} °C था और {lastDecadeYear} का {lastDecade} °C। यानी {decadeGap} °C का फर्क। {lastYear} तक के दस साल {last10} °C हैं, इसलिए फर्क और बढ़ रहा है।' }
+      ],
+      quiz: [
+        { q: '{lastYear} 1951–1980 के औसत से लगभग कितना गर्म था?' },
+        { q: 'इस रिकॉर्ड का सबसे गर्म साल कौन है?' },
+        { q: '{lastDecadeYear} का दशक {firstDecadeYear} के दशक से कैसा था?' }
+      ]
+    },
+    co2: {
+      cardName: 'हवा में CO₂',
+      name: 'वायुमंडलीय कार्बन डाइऑक्साइड',
+      sub: 'हवाई का एक साफ हवा वाला स्थान, 1958 से लगातार मापा गया। दुनिया में CO₂ का सबसे लंबा सीधा रिकॉर्ड।',
+      labels: { y: 'ppm CO₂', x: 'साल', decade: 'दशक' },
+      explain: {
+        plain: 'यह चार्ट बताता है कि हर साल हवा में कितनी कार्बन डाइऑक्साइड थी। यह हवाई के एक ज्वालामुखी पर नापी जाती है। कार्बन डाइऑक्साइड गर्मी रोकने वाली गैस है।\n\n{firstYear} में हवा में लगभग {firstAbs} हिस्से प्रति मिलियन थे। {lastYear} में लगभग {lastAbs}। यानी {changeAbs} ज़्यादा।\n\nलाइन हर साल ऊपर जाती है।',
+        simple: 'हर बिंदु हवाई के मौना लोआ पर एक साल की औसत कार्बन डाइऑक्साइड है। CO₂ को भाग प्रति मिलियन में नापते हैं: 400 ppm का मतलब हर दस लाख अणुओं में 400 अणु CO₂ के।\n\n{firstYear} में हवा में {firstAbs} ppm थी। {lastYear} में {lastAbs} ppm। यानी {n} सालों में {changeAbs} ppm की बढ़ोतरी।\n\nCO₂ ग्रीनहाउस गैस है। यह सूरज की रोशनी अंदर आने देती है पर गर्मी बाहर जाने में देरी करती है, इसलिए ज़्यादा CO₂ का मतलब गर्म धरती।',
+        detailed: 'ये NOAA की मौना लोआ वेधशाला पर नापी गई CO₂ की सालाना औसत मात्रा हैं, जहां हवा अच्छी तरह मिली हुई और स्थानीय स्रोतों से दूर रहती है। सीरीज़ {firstYear} से शुरू होती है और दुनिया में CO₂ का सबसे लंबा सीधा रिकॉर्ड है।\n\nइस रिकॉर्ड में बढ़ोतरी हर साल होती है, और बढ़ने की रफ्तार भी बढ़ी है। सबसे छोटी सालाना बढ़ोतरी {smallestJump} ppm ({smallestYear}) और सबसे बड़ी {biggestJump} ppm ({biggestYear})।\n\nरफ्तार स्तर से ज़्यादा मायने रखती है: 1960 के दशक में औसत +{rate1960s} ppm सालाना, 1990 के दशक में +{rate1990s}, और {lastYear} तक के दस सालों में +{rateNow}।'
+      },
+      takes: {
+        plain: ['हर साल संख्या बढ़ती है।', 'यह {firstAbs} से {lastAbs} हो गई।', 'अब यह 1960 के दशक से तेज़ बढ़ रही है।'],
+        simple: ['CO₂ {firstYear} में {firstAbs} ppm से {lastYear} में {lastAbs} ppm हो गई।', 'लाइन कभी नीचे नहीं जाती। हर साल पिछले साल से ज़्यादा है।', 'सालाना बढ़ोतरी अब (+{rateNow} ppm) 1960 के दशक (+{rate1960s} ppm) से बड़ी है।'],
+        detailed: ['स्तर: {firstAbs} ppm ({firstYear}) से {lastAbs} ppm ({lastYear}), यानी {changeAbs} ppm की बढ़ोतरी।', 'रफ्तार: 1960 के दशक में +{rate1960s} ppm/साल, 1990 के दशक में +{rate1990s}, आखिरी दस सालों में +{rateNow}।', 'रिकॉर्ड की सबसे बड़ी सालाना छलांग: {biggestYear} में +{biggestJump} ppm।']
+      },
+      analogy: {
+        plain: 'सोचिए नल खुला है और पानी निकलने का रास्ता आधा बंद है। पानी बढ़ता रहता है।',
+        simple: 'नल खुला और निकास आधा बंद वाला बाथटब। पानी अंदर तेज़ी से आता है, बाहर धीरे जाता है, इसलिए स्तर बढ़ता रहता है।',
+        detailed: 'वायुमंडल धीमे निकास वाला बाथटब है। इंसान सालाना लगभग 10 अरब टन कार्बन डालते हैं; महासागर और ज़मीन आधा सोख लेते हैं, बाकी हवा में जमा होता रहता है।'
+      },
+      ask: [
+        { q: 'CO₂ क्यों बढ़ रही है?', t: 'क्योंकि ज़मीन के नीचे जमा कार्बन जलाया जा रहा है।', b: 'कोयला, तेल और गैस ज़्यादातर कार्बन हैं। इन्हें जलाने पर कार्बन ऑक्सीजन से जुड़कर CO₂ बनती है। जंगल कटने से भी बढ़ती है। महासागर और पौधे आधा सोख लेते हैं, बाकी हवा में रहता है, इसलिए {firstYear} से अब तक {changeAbs} ppm बढ़ गई।' },
+        { q: 'क्या बढ़ोतरी तेज़ हो रही है?', t: 'हां, सालाना बढ़ोतरी लगभग तीन गुना हो गई है।', b: '1960 के दशक में औसत बढ़ोतरी +{rate1960s} ppm थी और 1990 के दशक में +{rate1990s}। {lastYear} तक के दस सालों में यह +{rateNow} ppm सालाना रही, लगभग 1960 के दशक से तीन गुना। इसीलिए लाइन सीधी नहीं, ऊपर की ओर मुड़ी है।' },
+        { q: 'किस साल सबसे बड़ी छलांग पड़ी?', t: '{biggestYear}, +{biggestJump} ppm।', b: 'पिछले साल के मुकाबले सालाना औसत {biggestJump} ppm बढ़ा, जो रिकॉर्ड की सबसे बड़ी एक साल की छलांग है। सबसे छोटी बढ़ोतरी {smallestYear} में +{smallestJump} ppm थी। अल नीनो वाले साल आमतौर पर बड़ी छलांग लाते हैं।' }
+      ],
+      quiz: [
+        { q: '{lastYear} में हवा में लगभग कितनी CO₂ थी?' },
+        { q: 'अब CO₂ 1960 के दशक से कितनी तेज़ बढ़ रही है?' },
+        { q: 'किस साल सबसे बड़ी एक साल की छलांग पड़ी?' }
+      ]
+    },
+    sunspots: {
+      cardName: 'सूरज की सक्रियता',
+      name: 'सौर सक्रियता (सनस्पॉट)',
+      sub: 'दुनिया भर की वेधशालाएं रोज़ सूरज के धब्बे गिनती हैं। यह हर साल का औसत है, 1700 से।',
+      labels: { y: 'सनस्पॉट संख्या', x: 'साल', decade: 'दशक' },
+      explain: {
+        plain: 'यह चार्ट सूरज के धब्बे गिनता है। सूरज पर कुछ काल धब्बे होते हैं। लोग रोज़ इन्हें गिनते हैं।\n\nसंख्या कुछ साल बढ़ती है, फिर घटती है, फिर बढ़ती है। इसे सौर चक्र कहते हैं। एक चक्र लगभग {cycleRound} साल का होता है।\n\nएक साल में सबसे ज़्यादा धब्बे {maxYear} में थे, {max}।',
+        simple: 'सूरज के धब्बे सूरज की सतह पर गहरे, ठंडे धब्बे हैं। खगोलशास्त्री रोज़ इन्हें गिनते हैं और यह चार्ट हर साल का औसत दिखाता है।\n\nसंख्या एक चक्र में ऊपर-नीचे होती है जो औसतन लगभग {cycleRound} साल का है: सूरज व्यस्त होता है, फिर शांत, फिर व्यस्त।\n\nरिकॉर्ड का सबसे ऊंचा साल {maxYear} है, {max} के साथ। {lastYear} में संख्या {last} थी, जो {lastPeakYear} के {lastPeak} से नीचे है।',
+        detailed: 'SILSO (बेल्जियम की रॉयल वेधशाला) की सालाना औसत कुल सनस्पॉट संख्या सूरज की चुंबकीय सक्रियता का पुराना सूचक है। रिकॉर्ड 1700 से है, पर शुरुआती हिस्सा ऐतिहासिक अवलोकनों से बनाया गया है और उसमें अनिश्चितता ज़्यादा है।\n\nचक्र लगभग-नियमित है, स्थिर नहीं: इस रिकॉर्ड में शिखर औसतन {cycleLen} साल के अंतर पर आते हैं और ऊंचाई दो गुने से ज़्यादा बदलती है। सबसे मज़बूत शिखर {maxYear} में {max} है; आधुनिक चक्रों में सबसे कमज़ोर {weakPeak} ({weakYear})।\n\nसबसे हाल का शिखर {lastPeakYear} में {lastPeak} था और उसके बाद संख्या घटी: {lastYear} में औसत {last} रही। यह सौर चक्र 25 है।'
+      },
+      takes: {
+        plain: ['गिनती चक्र में ऊपर-नीचे होती है।', 'एक चक्र लगभग {cycleRound} साल का है।', 'सबसे ज़्यादा {maxYear} में थी, {max}।'],
+        simple: ['रिकॉर्ड की सबसे ऊंची संख्या {max} है, {maxYear} में।', 'शिखर लगभग हर {cycleLen} साल पर आते हैं, यही सौर चक्र है।', 'मौजूदा चक्र {lastPeakYear} में {lastPeak} तक पहुंचा, और {lastYear} उससे कम {last} है।'],
+        detailed: ['रिकॉर्ड अधिकतम {max} ({maxYear}); न्यूनतम {min} ({minYear})।', 'शिखरों के बीच औसत अंतर {cycleLen} साल; ऊंचाई दो गुने से ज़्यादा बदलती है ({weakPeak} से {max})।', 'सबसे हाल का शिखर {lastPeakYear} में {lastPeak}; {lastYear} में गिरकर {last}।']
+      },
+      analogy: {
+        plain: 'सूरज धड़कन जैसा है। कुछ साल व्यस्त, कुछ शांत, फिर व्यस्त।',
+        simple: 'सूरज की सक्रियता धड़कन जैसी है: कुछ साल व्यस्त, कुछ शांत, फिर व्यस्त, लगभग ग्यारह साल में एक धड़कन।',
+        detailed: 'ऐसे रेडियो स्टेशन की तरह सोचिए जिसकी आवाज़ आती-जाती रहती है। सिग्नल बदलता है, प्रसारण नहीं रुकता, और धरती तक पहुंचने वाली कुल ऊर्जा बहुत थोड़ी बदलती है।'
+      },
+      ask: [
+        { q: 'लाइन लहरों में ऊपर-नीचे क्यों होती है?', t: 'क्योंकि सूरज का चुंबकीय क्षेत्र पलटता और फिर बनता है।', b: 'लगभग हर {cycleRound} साल में सूरज का चुंबकीय क्षेत्र उलटता है, और जैसे-जैसे वह उलझता है नए धब्बे बनते हैं। जब क्षेत्र सरल और शांत होता है, संख्या शून्य के करीब चली जाती है। इसीलिए चार्ट में एक रेखा नहीं, कई शिखर दिखते हैं।' },
+        { q: 'क्या सूरज ग्लोबल वार्मिंग की वजह है?', t: 'नहीं, पैटर्न मेल नहीं खाता।', b: 'अगर सूरज वजह होता तो धब्बों की संख्या और तापमान साथ-साथ बढ़ते-घटते। पर धब्बे 1957 में और फिर {lastPeakYear} के आसपास चरम पर थे, बीच में घटे, जबकि तापमान की लाइन दोनों शिखरों और शांत सालों में भी चढ़ती रही। एक चक्र में सूरज की कुल ऊर्जा बहुत थोड़ी बदलती है।' },
+        { q: 'सबसे मज़बूत और सबसे कमज़ोर चक्र की तुलना करें', t: 'सबसे मज़बूत शिखर सबसे कमज़ोर से दोगुने से ज़्यादा है।', b: 'रिकॉर्ड का सबसे ऊंचा शिखर {max} ({maxYear}) है। आधुनिक चक्रों में सबसे नीचा शिखर {weakPeak} ({weakYear}) है। दोनों असली सौर चक्र हैं, ऊंचाई एक से दूसरे में बहुत बदलती है।' }
+      ],
+      quiz: [
+        { q: 'एक सौर चक्र औसतन कितने साल का होता है?' },
+        { q: 'इस रिकॉर्ड में सबसे ज़्यादा धब्बे किस साल थे?' },
+        { q: '{lastYear} में सनस्पॉट संख्या कितनी थी?' }
+      ]
+    }
+  }
+};
+
+</script>
+<script>
+/* Content overrides, kept in this browser only. */
+window.ACLStore = (function () {
+  'use strict';
+  var KEY = 'acl.content.v2';
+
+  function read() {
+    try { return JSON.parse(window.localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function write(obj) {
+    try { window.localStorage.setItem(KEY, JSON.stringify(obj)); return true; } catch (e) { return false; }
+  }
+  function clear() {
+    try { window.localStorage.removeItem(KEY); } catch (e) {}
+  }
+  function hasAny() { return Object.keys(read()).length > 0; }
+
+  /* placeholders that survive edits: {last} {first} {change} {max} {maxYear} {min} {minYear}
+     {lastDecade} {lastDecadeYear} {rateNow} {rate1960s} {cycleLen} {n} */
+  function fill(text, s, id) {
+    if (!text) return '';
+    var E = window.ACLEngine;
+    var map = {
+      first: E.signed(s.first[1], 2), firstYear: s.first[0],
+      last: E.signed(s.last[1], 2), lastYear: s.last[0],
+      change: Math.abs(s.change).toFixed(2),
+      max: id === 'co2' ? s.max[1].toFixed(2) : s.max[1].toFixed(1), maxYear: s.max[0],
+      min: id === 'co2' ? s.min[1].toFixed(2) : s.min[1].toFixed(1), minYear: s.min[0],
+      lastDecade: E.signed(s.lastDecade[1], 2), lastDecadeYear: s.lastDecade[0],
+      rateNow: s.rateNow !== undefined ? s.rateNow.toFixed(2) : '',
+      rate1960s: s.rate1960s !== undefined ? s.rate1960s.toFixed(2) : '',
+      cycleLen: s.cycleLen !== undefined ? s.cycleLen.toFixed(1) : '',
+      cycleRound: s.cycleLen !== undefined ? Math.round(s.cycleLen) : '',
+      n: s.n,
+      firstAbs: Math.abs(s.first[1]).toFixed(id === 'co2' ? 0 : 2),
+      lastAbs: Math.abs(s.last[1]).toFixed(id === 'co2' ? 0 : 2),
+      changeAbs: Math.abs(s.change).toFixed(id === 'co2' ? 0 : 2),
+      maxAbs: Math.abs(s.max[1]).toFixed(1), minAbs: Math.abs(s.min[1]).toFixed(1),
+      last10: s.last10 !== undefined ? E.signed(s.last10, 2) : '',
+      above1Count: s.above1 ? s.above1.length : '', firstAbove1: s.firstAbove1 || '',
+      top5Year: s.top5 ? s.top5[4][0] : '',
+      firstDecade: E.signed(s.firstDecade[1], 2), firstDecadeYear: s.firstDecade[0],
+      lastDecadeYear: s.lastDecade[0],
+      decadeGap: Math.abs(s.lastDecade[1] - s.firstDecade[1]).toFixed(2),
+      smallestJump: s.smallestJump ? s.smallestJump[1].toFixed(2) : '',
+      smallestYear: s.smallestJump ? s.smallestJump[0] : '',
+      biggestJump: s.biggestJump ? s.biggestJump[1].toFixed(2) : '',
+      biggestYear: s.biggestJump ? s.biggestJump[0] : '',
+      rate1990s: s.rate1990s !== undefined ? s.rate1990s.toFixed(2) : '',
+      lastPeak: s.lastPeak ? s.lastPeak[1].toFixed(1) : '',
+      lastPeakYear: s.lastPeak ? s.lastPeak[0] : '',
+      weakPeak: (function () {
+        if (!s.peaks) return '';
+        var m = s.peaks.filter(function (x) { return x[0] >= 1900; });
+        if (!m.length) return '';
+        return m.slice().sort(function (a, b) { return a[1] - b[1]; })[0][1].toFixed(1);
+      })(),
+      weakYear: (function () {
+        if (!s.peaks) return '';
+        var m = s.peaks.filter(function (x) { return x[0] >= 1900; });
+        if (!m.length) return '';
+        return m.slice().sort(function (a, b) { return a[1] - b[1]; })[0][0];
+      })()
+    };
+    return String(text).replace(/\{(\w+)\}/g, function (m, k) {
+      return map[k] !== undefined ? map[k] : m;
+    });
+  }
+
+  function paragraphs(text) {
+    return String(text).split(/\n{2,}/).map(function (p) {
+      return '<p>' + p.trim().replace(/\n/g, '<br>') + '</p>';
+    }).join('');
+  }
+
+  /* Patch window.DS with whatever this browser has saved. Safe to call repeatedly. */
+  function apply() {
+    var all = read(), DS = window.DS;
+    Object.keys(DS).forEach(function (id) {
+      var d = DS[id], o = all[id];
+      if (!o) return;
+      if (o.cardName) d.cardName = o.cardName;
+      if (o.tagline) d.tagline = o.tagline;
+      if (o.explainPlain) {
+        d.explain.plain = function (s) { return paragraphs(fill(o.explainPlain, s, id)); };
+      }
+      if (o.explainSimple) {
+        d.explain.simple = function (s) { return paragraphs(fill(o.explainSimple, s, id)); };
+      }
+      if (o.explainDetailed) {
+        d.explain.detailed = function (s) { return paragraphs(fill(o.explainDetailed, s, id)); };
+      }
+      if (o.analogySimple) d.analogy.simple = fill(o.analogySimple, window.ACLEngine.statsFor(id), id);
+      if (o.analogyDetailed) d.analogy.detailed = fill(o.analogyDetailed, window.ACLEngine.statsFor(id), id);
+      if (o.ask) {
+        o.ask.forEach(function (a, i) {
+          if (!d.ask[i]) return;
+          if (a.q) d.ask[i].q = a.q;
+          if (a.t || a.b) {
+            var t = a.t, b = a.b;
+            d.ask[i].a = function (s) { return { t: fill(t, s, id), b: fill(b, s, id) }; };
+          }
+        });
+      }
+      if (o.quiz) {
+        o.quiz.forEach(function (q, i) {
+          if (d.quiz[i] && q.q) d.quiz[i].q = q.q;
+        });
+      }
+    });
+  }
+
+  return { read: read, write: write, clear: clear, hasAny: hasAny, apply: apply, fill: fill, KEY: KEY };
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var E = window.ACLEngine, DS = window.DS, Store = window.ACLStore;
+  var ORDER = ['temperature', 'co2', 'sunspots'];
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  var PREF_KEY = 'acl.prefs.v2';
+  var prefs = { ts: 1, hc: 'off', motion: 'auto', level: 'simple', lang: 'en' };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) {}
+  function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
+
+  var state = { id: null, level: prefs.level || 'simple', view: 'yearly', stats: {}, quiz: { answers: {} } };
+  var dataInfo = {};      // id -> {mode, at, sourceUpdated, why}
+  var refreshing = false;
+
+  var SRC = {
+    temperature: {
+      url: 'https://data.giss.nasa.gov/gistemp/tabledata_v4/GLB.Ts+dSST.csv',
+      parse: function (text) {
+        var lines = text.split(/\r?\n/);
+        var hdr = lines[1].split(','), idx = hdr.indexOf('J-D');
+        if (idx < 0) throw new Error('J-D column missing');
+        var out = [];
+        for (var i = 2; i < lines.length; i++) {
+          var p = lines[i].split(',');
+          if (p.length < idx) continue;
+          var y = parseInt(p[0], 10), v = p[idx];
+          if (!y || v === '***' || v === '') continue;
+          var f = parseFloat(v);
+          if (isFinite(f)) out.push([y, Math.round(f * 100) / 100]);
+        }
+        return out;
+      }
+    },
+    co2: {
+      url: 'https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_mlo.csv',
+      parse: function (text) {
+        var out = [];
+        text.split(/\r?\n/).forEach(function (line) {
+          line = line.trim();
+          if (!line || line.charAt(0) === '#' || /^year/i.test(line)) return;
+          var p = line.split(',');
+          if (p.length < 2) return;
+          var y = parseInt(p[0], 10), v = parseFloat(p[1]);
+          if (isFinite(y) && isFinite(v)) out.push([y, Math.round(v * 100) / 100]);
+        });
+        return out;
+      }
+    },
+    sunspots: {
+      url: 'https://www.sidc.be/SILSO/DATA/SN_y_tot_V2.0.csv',
+      parse: function (text) {
+        var out = [];
+        text.split(/\r?\n/).forEach(function (line) {
+          var p = line.split(';');
+          if (p.length < 2) return;
+          var y = parseInt(parseFloat(p[0]), 10), v = parseFloat(p[1]);
+          if (isFinite(y) && isFinite(v) && v >= 0) out.push([y, Math.round(v * 10) / 10]);
+        });
+        return out;
+      }
+    }
+  };
+
+  /* ---------- live data ---------- */
+  function withTimeout(url, ms, opts) {
+    var ctl = new AbortController();
+    var t = setTimeout(function () { ctl.abort(); }, ms);
+    var o = Object.assign({ signal: ctl.signal, cache: 'no-store' }, opts || {});
+    return fetch(url, o).then(function (r) {
+      clearTimeout(t);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    }, function (e) { clearTimeout(t); throw e; });
+  }
+  function stripReader(text) {
+    var i = text.indexOf('Markdown Content:');
+    return i >= 0 ? text.slice(i + 'Markdown Content:'.length) : text;
+  }
+  function readerMeta(text) {
+    var m = /Published Time:\s*([^\n]+)/.exec(text);
+    return m ? m[1].trim() : '';
+  }
+  function attempt(id) {
+    var src = SRC[id];
+    return withTimeout(src.url, 8000).then(function (t) {
+      var rows = src.parse(t);
+      if (rows.length < 10) throw new Error('too few rows');
+      return { rows: rows, via: 'direct', sourceUpdated: '' };
+    }).catch(function () {
+      return withTimeout('https://r.jina.ai/' + src.url, 14000).then(function (raw) {
+        var rows = src.parse(stripReader(raw));
+        if (rows.length < 10) throw new Error('too few rows');
+        return { rows: rows, via: 'reader', sourceUpdated: readerMeta(raw) };
+      });
+    });
+  }
+  function fetchOne(id) {
+    /* two bounded attempts, short backoff, then give up and keep the snapshot */
+    return attempt(id).catch(function (e1) {
+      return new Promise(function (res) { setTimeout(res, 1200); })
+        .then(function () { return attempt(id); })
+        .catch(function () { throw e1; });
+    });
+  }
+  function nowIST() {
+    try { return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }); }
+    catch (e) { return new Date().toLocaleTimeString(); }
+  }
+
+  function refresh(manual) {
+    if (refreshing) return;
+    refreshing = true;
+    setStatus('busy');
+    var done = false;
+    var watchdog = setTimeout(function () { if (!done) finish(false); }, 34000);
+
+    function finish(anyLive) {
+      if (done) return;
+      done = true;
+      clearTimeout(watchdog);
+      refreshing = false;
+      rebuildAll();
+      setStatus(anyLive ? 'live' : 'snapshot');
+    }
+
+    Promise.all(ORDER.map(function (id) {
+      return fetchOne(id).then(function (res) {
+        var current = (id === 'temperature' ? E.temp : id === 'co2' ? E.co2 : E.sun);
+        var lastYear = current[current.length - 1][0];
+        var newLast = res.rows[res.rows.length - 1][0];
+        if (newLast < lastYear) throw new Error('older than snapshot');
+        return { id: id, ok: true, res: res };
+      }).catch(function (err) {
+        return { id: id, ok: false, err: err };
+      });
+    })).then(function (results) {
+      var anyLive = false;
+      results.forEach(function (r) {
+        if (r.ok) {
+          anyLive = true;
+          var rows = r.res.rows;
+          if (r.id === 'temperature') E.temp = rows;
+          if (r.id === 'co2') E.co2 = rows;
+          if (r.id === 'sunspots') E.sun = rows;
+          dataInfo[r.id] = { mode: 'live', at: nowIST(), via: r.res.via, sourceUpdated: r.res.sourceUpdated, rows: rows.length };
+        } else {
+          dataInfo[r.id] = dataInfo[r.id] && dataInfo[r.id].mode === 'live' ? dataInfo[r.id]
+            : { mode: 'snapshot', at: window.ACL_SNAPSHOT_DATE || '20 Dec 2026', why: (r.err && r.err.message) || 'unreachable' };
+        }
+      });
+      finish(anyLive);
+    });
+  }
+
+  function setStatus(kind) {
+    var pill = $('#data-status'), txt = $('#data-status-text');
+    if (!pill) return;
+    var liveCount = ORDER.filter(function (id) { return dataInfo[id] && dataInfo[id].mode === 'live'; }).length;
+    pill.classList.remove('live');
+    if (kind === 'busy') {
+      txt.textContent = 'Refreshing';
+      pill.title = 'Trying the publisher files now';
+    } else if (liveCount > 0) {
+      pill.classList.add('live');
+      txt.textContent = 'Live ' + liveCount + '/3 · ' + (dataInfo[ORDER.filter(function (i) { return dataInfo[i] && dataInfo[i].mode === 'live'; })[0]].at);
+      pill.title = liveCount + ' of 3 series fetched from source. Click for details.';
+    } else {
+      txt.textContent = 'Snapshot · ' + (window.ACL_SNAPSHOT_DATE || '20 Dec 2026');
+      pill.title = 'The publisher files could not be reached from this browser. The bundled snapshot is in use. Click for details.';
+    }
+  }
+
+  /* ---------- motion + prefs ---------- */
+  function motionOn() {
+    if (prefs.motion === 'off') return false;
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  function applyPrefs() {
+    document.body.classList.remove('ts-1', 'ts-2', 'ts-3');
+    document.body.classList.add('ts-' + (prefs.ts || 1));
+    document.body.classList.toggle('hc', prefs.hc === 'on');
+    document.body.classList.toggle('no-motion', !motionOn());
+    $$('[data-ts]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-ts') === (prefs.ts || 1))); });
+    $$('[data-hc]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-hc') === (prefs.hc || 'off'))); });
+    $$('[data-motion]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-motion') === (prefs.motion || 'auto'))); });
+    $$('[data-lvl]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lvl') === state.level)); });
+    $$('.level-seg button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-level') === state.level)); });
+  }
+  var revealObs = null;
+  function observeReveals() {
+    if (!('IntersectionObserver' in window) || !motionOn()) {
+      $$('.reveal').forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    if (revealObs) revealObs.disconnect();
+    revealObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); revealObs.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    $$('.reveal').forEach(function (el) { if (!el.classList.contains('in')) revealObs.observe(el); });
+  }
+
+  /* ---------- navigation ---------- */
+  function showScreen(name) {
+    var go = function () {
+      $$('.screen').forEach(function (s) { s.classList.remove('active', 'enter'); });
+      var el = $('#screen-' + name);
+      if (el) { el.classList.add('active'); el.classList.add('enter'); }
+      $$('.step').forEach(function (b) {
+        var t = b.getAttribute('data-goto');
+        b.setAttribute('aria-current', t === name ? 'true' : 'false');
+      });
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      observeReveals();
+      if (name === 'chart' && state.id) requestAnimationFrame(function () { requestAnimationFrame(drawChart); });
+    };
+    if (motionOn() && document.startViewTransition) document.startViewTransition(go);
+    else go();
+  }
+  function go(hash) { if (location.hash !== hash) location.hash = hash; else route(); }
+  function route() {
+    var parts = location.hash.replace(/^#\/?/, '').split('/');
+    var scr = parts[0] || 'explore';
+    if ((scr === 'chart' || scr === 'learn') && parts[1] && DS[parts[1]]) {
+      if (state.id !== parts[1]) { state.id = parts[1]; buildChartScreen(); buildLearnScreen(); }
+      showScreen(scr); return;
+    }
+    if (scr === 'weather') { showScreen('weather'); if (window.ACLWeather) window.ACLWeather.mount(); return; }
+    if (scr === 'chart' && state.id) { showScreen('chart'); return; }
+    if (scr === 'learn' && state.id) { showScreen('learn'); return; }
+    showScreen('explore');
+  }
+
+  /* ---------- screen 1 ---------- */
+  function renderCards() {
+    var host = $('#ds-cards');
+    host.innerHTML = ORDER.map(function (id, i) {
+      var d = DS[id], s = state.stats[id], st = d.cardStat(s);
+      var accent = d.accent;
+      return '<button class="card-ds reveal" data-open="' + id + '" style="--i:' + i + ';--card-accent:' + accent + '" aria-label="Open the ' + d.name + ' chart">' +
+        '<div class="card-top"><span class="card-icon">' + d.icon + '</span>' +
+        '<span><h3>' + d.cardName + '</h3><span class="src">' + d.source.label + '</span></span></div>' +
+        '<div class="spark">' + E.sparkline(id === 'temperature' ? E.temp : id === 'co2' ? E.co2 : E.sun, accent, 300, 56) + '</div>' +
+        '<div class="card-stat"><b>' + st.value + '</b><span>' + st.label + '</span></div>' +
+        '<div class="card-cta"><span>Explore the chart</span><span class="arrow" aria-hidden="true">→</span></div>' +
+        '</button>';
+    }).join('') + '<button class="card-ds reveal" data-open="weather" style="--i:3;--card-accent:#7fd1c1" aria-label="Open the live weather panel">' +
+      '<div class="card-top"><span class="card-icon">◎</span>' +
+      '<span><h3>' + (prefs.lang === 'hi' ? 'अभी भारत में' : 'India now') + '</h3><span class="src">Open-Meteo · NASA POWER</span></span></div>' +
+      '<div class="card-stat"><b>' + (prefs.lang === 'hi' ? 'लाइव मौसम' : 'Live weather') + '</b><span>' + (prefs.lang === 'hi' ? 'आपके शहर का तापमान, हवा और दस साल का महीने-वार औसत' : 'Your town\'s temperature, air and ten years of monthly averages') + '</span></div>' +
+      '<div class="card-cta"><span>' + (prefs.lang === 'hi' ? 'पैनल खोलें' : 'Open the panel') + '</span><span class="arrow" aria-hidden="true">→</span></div>' +
+      '</button>';
+    $$('.card-ds', host).forEach(function (b) {
+      b.addEventListener('click', function () { var id = b.getAttribute('data-open'); go(id === 'weather' ? '#/weather' : '#/chart/' + id); });
+      b.addEventListener('pointermove', function (e) {
+        var r = b.getBoundingClientRect();
+        b.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+        b.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+      });
+    });
+    // animate sparklines
+    $$('.spark path.line').forEach(function (p) {
+      try { var len = p.getTotalLength(); p.style.setProperty('--len', len); p.style.strokeDasharray = len; p.style.strokeDashoffset = motionOn() ? len : 0; } catch (e) {}
+    });
+    requestAnimationFrame(function () {
+      $$('.spark path.line').forEach(function (p) { p.style.strokeDashoffset = 0; });
+    });
+  }
+
+  /* ---------- screen 2 ---------- */
+  function buildChartScreen() {
+    var d = DS[state.id], s = state.stats[state.id];
+    document.body.setAttribute('data-ds', state.id);
+    $('#chart-h').textContent = d.name;
+    $('#chart-sub').textContent = d.sub;
+    $('#chart-pill-text').textContent = d.source.label;
+    $('#chart-title-text').innerHTML = '<b>' + d.title + '</b>';
+    $('#chart-xlabel').textContent = d.source.label + ' · ' + d.source.file.split(' (')[0];
+    $('#chart-note').textContent = state.id === 'temperature' ? 'Baseline 1951–1980 · ' + s.n + ' years' :
+      state.id === 'co2' ? s.n + ' years at one observatory' : s.n + ' years of daily counts';
+    renderExplain(); renderChips();
+    $('#answer').classList.remove('show');
+    $$('.chip').forEach(function (c) { c.setAttribute('aria-pressed', 'false'); });
+  }
+  function chartPoints() {
+    var s = state.stats[state.id];
+    return state.view === 'yearly' ? s.series : s.dec.map(function (r) { return [r[0], r[1]]; });
+  }
+  function drawChart() {
+    var tipEl = $('#chart-tip');
+    if (tipEl) { tipEl.classList.remove('on'); tipEl.innerHTML = ''; }
+    var d = DS[state.id];
+    var pts = chartPoints();
+    var hc = prefs.hc === 'on';
+    E.renderChart({
+      wrap: $('#chart-wrap'), tip: tipEl, points: pts, mode: state.view,
+      accent: d.accent, includeZero: d.includeZero, baseline: d.baseline, baselineLabel: d.baselineLabel,
+      yLabel: d.yLabel, xLabel: state.view === 'yearly' ? (d.xLabelYear || d.xLabel) : (d.xLabelDecade || 'Decade'),
+      tickFmt: d.tickFmt, tipValue: d.tipValue,
+      tipLabel: function (y) { return state.view === 'yearly' ? String(y) : t('decadeTip').replace('{y}', y); },
+      theme: { grid: hc ? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.10)', tick: hc ? '#E8EDF4' : '#7E8C9C', baseline: hc ? '#FFFFFF' : 'rgba(255,255,255,.45)', cross: hc ? '#FFFFFF' : 'rgba(255,255,255,.55)' },
+      aria: d.name + ' from ' + pts[0][0] + ' to ' + pts[pts.length - 1][0] + ', ' + (state.view === 'yearly' ? 'one point per year' : 'decade averages') + '. Use the arrow keys to read values.'
+    });
+    // animated draw
+    var svg = $('#chart-wrap svg');
+    if (svg) {
+      var line = svg.querySelector('.line-path');
+      if (line && motionOn()) {
+        try {
+          var len = line.getTotalLength();
+          line.style.strokeDasharray = len;
+          line.style.strokeDashoffset = len;
+          line.style.transition = 'stroke-dashoffset 1.1s cubic-bezier(.2,.7,.2,1)';
+          requestAnimationFrame(function () { requestAnimationFrame(function () { line.style.strokeDashoffset = 0; }); });
+        } catch (e) {}
+      }
+      $$('.bar', svg).forEach(function (b, i) {
+        b.style.animationDelay = motionOn() ? (i * 45) + 'ms' : '0ms';
+      });
+    }
+  }
+  function renderExplain() {
+    var d = DS[state.id], s = state.stats[state.id];
+    var box = $('#explain-text');
+    var fn = d.explain[state.level] || d.explain.simple;
+    box.innerHTML = fn(s);
+    box.classList.remove('swap');
+    void box.offsetWidth;
+    if (motionOn()) box.classList.add('swap');
+    var takesFn = d.takes[state.level] || d.takes.simple;
+    $('#takes-list').innerHTML = takesFn(s).map(function (t) { return '<li><span class="dot"></span><span>' + t + '</span></li>'; }).join('');
+    $('#analogy-text').textContent = d.analogy[state.level] || d.analogy.simple;
+    $('#read-note-text').textContent = state.level === 'plain'
+      ? t('readNotePlain')
+      : state.level === 'simple' ? t('readNoteSimple') : t('readNoteDetailed');
+    applyPrefs();
+  }
+  function renderChips() {
+    var d = DS[state.id];
+    $('#chips').innerHTML = d.ask.map(function (a, i) { return '<button class="chip" data-ask="' + i + '">' + a.q + '</button>'; }).join('');
+    $$('.chip').forEach(function (c) {
+      c.addEventListener('click', function () {
+        $$('.chip').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        c.setAttribute('aria-pressed', 'true');
+        var r = d.ask[+c.getAttribute('data-ask')].a(state.stats[state.id]);
+        var box = $('#answer');
+        box.innerHTML = '<h5>' + r.t + '</h5><p>' + r.b + '</p>' +
+          (r.link ? '<a class="link" href="#/chart/' + r.link + '">' + r.linkText + ' →</a>' : '') +
+          '<div class="src">Figures computed from the ' + d.source.label + ' data shown above.</div>';
+        box.classList.add('show');
+      });
+    });
+  }
+
+  /* ---------- screen 3 ---------- */
+  function buildLearnScreen() {
+    var d = DS[state.id], s = state.stats[state.id];
+    $('#learn-sub').textContent = 'A quick recap of the ' + d.cardName.toLowerCase() + ' chart, then three questions on what it showed. Nothing is saved and nothing is graded.';
+    var takesFn = d.takes[state.level] || d.takes.simple;
+    $('#recap-list').innerHTML = takesFn(s).map(function (t) { return '<li><span class="dot"></span><span>' + t + '</span></li>'; }).join('');
+    var src = $('#learn-source');
+    if (src) {
+      src.innerHTML = '<b>Where this comes from</b>' + d.source.org + ' — ' + d.source.note.split('. ')[0] + '.' +
+        '<span class="file">' + d.source.file + '</span>' +
+        '<a href="' + d.source.data + '" target="_blank" rel="noopener">Open the published data file</a>';
+    }
+    state.quiz = { answers: {} };
+    renderQuiz();
+  }
+  function renderQuiz() {
+    var d = DS[state.id], s = state.stats[state.id];
+    $('#quiz-list').innerHTML = d.quiz.map(function (q, qi) {
+      var opts = q.opts(s);
+      return '<div class="q" data-q="' + qi + '"><p class="qtext">' + (qi + 1) + '. ' + q.q + '</p><div class="opts" role="group" aria-label="Question ' + (qi + 1) + '">' +
+        opts.map(function (o, oi) {
+          return '<button class="opt" data-q="' + qi + '" data-o="' + oi + '"><span class="mark" aria-hidden="true">' + 'ABCD'[oi] + '</span><span>' + o + '</span></button>';
+        }).join('') + '</div><div class="qfb" data-fb="' + qi + '"></div></div>';
+    }).join('');
+    $$('.opt').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var qi = +b.getAttribute('data-q'), oi = +b.getAttribute('data-o');
+        if (state.quiz.answers[qi] !== undefined) return;
+        var q = d.quiz[qi], right = oi === q.correct;
+        state.quiz.answers[qi] = right;
+        var wrap = b.closest('.q');
+        $$('.opt', wrap).forEach(function (x, i) {
+          x.disabled = true;
+          if (i === q.correct) x.classList.add('correct');
+          else if (i === oi) x.classList.add('wrong');
+        });
+        var fb = $('[data-fb="' + qi + '"]', wrap);
+        fb.innerHTML = '<b>' + (right ? 'Correct.' : 'Not quite.') + '</b> ' + q.why(s);
+        fb.classList.add('show');
+        updateScore();
+      });
+    });
+    updateScore();
+  }
+  function updateScore() {
+    var d = DS[state.id], n = Object.keys(state.quiz.answers).length;
+    var right = Object.keys(state.quiz.answers).filter(function (k) { return state.quiz.answers[k]; }).length;
+    $('#quiz-count').textContent = n + ' of ' + d.quiz.length + ' answered';
+    $('#score-text').innerHTML = n === 0 ? 'Score: <b>—</b>' : 'Score: <b>' + right + '/' + d.quiz.length + '</b>';
+  }
+
+  /* ---------- data note ---------- */
+  function fillNote() {
+    var rows = ORDER.map(function (id) {
+      var d = DS[id], s = state.stats[id], info = dataInfo[id] || { mode: 'snapshot', at: window.ACL_SNAPSHOT_DATE };
+      var stateLine = info.mode === 'live'
+        ? 'Live from the publisher · fetched ' + info.at + (info.sourceUpdated ? ' · file dated ' + info.sourceUpdated : '') + ' · ' + info.rows + ' rows'
+        : 'Bundled snapshot from ' + info.at + ' · publisher could not be reached from this browser' + (info.why ? ' (' + info.why + ')' : '');
+      return '<div class="src-item"><b>' + d.name + ' — ' + d.source.org + '</b>' +
+        '<span style="color:' + (info.mode === 'live' ? 'var(--good)' : 'var(--muted)') + '">' + stateLine + '</span>' +
+        '<span>' + d.source.note + '</span>' +
+        '<span>File: ' + d.source.file + ' · ' + s.n + ' rows, ' + s.first[0] + '–' + s.last[0] + '</span>' +
+        '<a href="' + d.source.data + '" target="_blank" rel="noopener">' + d.source.data + '</a></div>';
+    }).join('');
+    $('#note-sources').innerHTML = rows;
+    var live = ORDER.filter(function (id) { return dataInfo[id] && dataInfo[id].mode === 'live'; }).length;
+    $('#note-status').innerHTML = live === 0
+      ? 'Right now: <b>all three series are the bundled snapshot</b> (retrieved ' + (window.ACL_SNAPSHOT_DATE || '20 Dec 2026') + '). Nothing on screen is blank or guessed; the snapshot is the same file content, just dated.'
+      : 'Right now: <b>' + live + ' of 3 series fetched live</b> from the publisher. The rest use the bundled snapshot.';
+  }
+
+  function rebuildAll() {
+    ORDER.forEach(function (id) { state.stats[id] = E.statsFor(id); });
+    renderCards();
+    if (state.id) { buildChartScreen(); buildLearnScreen(); }
+    fillNote();
+    observeReveals();
+  }
+
+
+  /* ---------- language ---------- */
+  var DEFAULTS = null;
+  function snapshotDefaults() {
+    if (DEFAULTS) return;
+    DEFAULTS = {};
+    ORDER.forEach(function (id) {
+      var d = DS[id];
+      DEFAULTS[id] = {
+        cardName: d.cardName, name: d.name, sub: d.sub, yLabel: d.yLabel, xLabelYear: d.xLabel, xLabelDecade: 'Decade',
+        explain: Object.assign({}, d.explain),
+        takes: Object.assign({}, d.takes),
+        analogy: Object.assign({}, d.analogy),
+        ask: d.ask.map(function (a) { return { q: a.q, a: a.a }; }),
+        quiz: d.quiz.map(function (q) { return q.q; })
+      };
+    });
+  }
+  function t(key) {
+    var ui = (window.I18N && window.I18N.ui) || {};
+    var pack = ui[prefs.lang] || ui.en || {};
+    return pack[key] !== undefined ? pack[key] : (ui.en && ui.en[key] !== undefined ? ui.en[key] : key);
+  }
+  function applyStaticStrings() {
+    $$('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      var v = t(k);
+      if (v !== undefined && v !== null) el.textContent = v;
+    });
+    var lb = $('#lang-label');
+    if (lb) {
+      var cur = (window.I18N.langs || []).filter(function (l) { return l.code === prefs.lang; })[0];
+      lb.textContent = cur ? cur.short : 'EN';
+    }
+  }
+  function applyContent() {
+    var c = (window.I18N && window.I18N.content || {})[prefs.lang];
+    ORDER.forEach(function (id) {
+      var d = DS[id], def = DEFAULTS[id], tr = c && c[id];
+      if (!tr) {
+        d.cardName = def.cardName;
+        d.name = def.name; d.sub = def.sub;
+        d.yLabel = def.yLabel; d.xLabelYear = def.xLabelYear; d.xLabelDecade = def.xLabelDecade;
+        d.explain = Object.assign({}, def.explain);
+        d.takes = Object.assign({}, def.takes);
+        d.analogy = Object.assign({}, def.analogy);
+        d.ask = def.ask.map(function (a) { return { q: a.q, a: a.a }; });
+        d.quiz.forEach(function (q, i) { q.q = def.quiz[i]; });
+        return;
+      }
+      if (tr.cardName) d.cardName = tr.cardName;
+      d.name = tr.name || def.name;
+      d.sub = tr.sub || def.sub;
+      if (tr.labels) { d.yLabel = tr.labels.y; d.xLabelYear = tr.labels.x; d.xLabelDecade = tr.labels.decade; }
+      d.explain = {
+        plain: function (s) { return paragraphs(Store.fill(tr.explain.plain, s, id)); },
+        simple: function (s) { return paragraphs(Store.fill(tr.explain.simple, s, id)); },
+        detailed: function (s) { return paragraphs(Store.fill(tr.explain.detailed, s, id)); }
+      };
+      d.takes = {
+        plain: function (s) { return tr.takes.plain.map(function (x) { return Store.fill(x, s, id); }); },
+        simple: function (s) { return tr.takes.simple.map(function (x) { return Store.fill(x, s, id); }); },
+        detailed: function (s) { return tr.takes.detailed.map(function (x) { return Store.fill(x, s, id); }); }
+      };
+      d.analogy = {
+        plain: Store.fill(tr.analogy.plain, state.stats[id], id),
+        simple: Store.fill(tr.analogy.simple, state.stats[id], id),
+        detailed: Store.fill(tr.analogy.detailed, state.stats[id], id)
+      };
+      d.ask = tr.ask.map(function (a) {
+        return {
+          q: a.q,
+          a: function (s) { return { t: Store.fill(a.t, s, id), b: Store.fill(a.b, s, id) }; }
+        };
+      });
+      d.quiz.forEach(function (q, i) { q.q = Store.fill(tr.quiz[i].q, state.stats[id], id); });
+    });
+  }
+  function paragraphs(text) {
+    return String(text).split(/\n{2,}/).map(function (p) { return '<p>' + p.trim().replace(/\n/g, '<br>') + '</p>'; }).join('');
+  }
+  function applyLanguage(lang) {
+    prefs.lang = lang; savePrefs();
+    document.documentElement.lang = lang;
+    applyStaticStrings();
+    applyContent();
+    rebuildAll();
+    if (state.id) { buildChartScreen(); buildLearnScreen(); }
+    if (state.id && $('#screen-chart').classList.contains('active')) requestAnimationFrame(drawChart);
+    window.ACL_LANG = prefs.lang;
+    try { document.dispatchEvent(new CustomEvent('acl:lang')); } catch (e) {}
+    if (window.ACLWeather && $('#screen-weather').classList.contains('active')) window.ACLWeather.paint();
+    setStatus(ORDER.filter(function (id) { return dataInfo[id] && dataInfo[id].mode === 'live'; }).length ? 'live' : 'snapshot');
+  }
+  function buildLangMenu() {
+    var menu = $('#lang-menu');
+    if (!menu) return;
+    menu.innerHTML = (window.I18N.langs || []).map(function (l) {
+      return '<button role="option" data-lang="' + l.code + '" aria-selected="' + (l.code === prefs.lang) + '">' +
+        '<span>' + l.label + '</span><span class="code">' + l.short + '</span></button>';
+    }).join('');
+    $$('[data-lang]', menu).forEach(function (b) {
+      b.addEventListener('click', function () {
+        applyLanguage(b.getAttribute('data-lang'));
+        menu.hidden = true;
+        $('#lang-btn').setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('DOMContentLoaded', function () {
+    if (Store) Store.apply();
+    ORDER.forEach(function (id) { state.stats[id] = E.statsFor(id); });
+    snapshotDefaults();
+    window.ACL_LANG = prefs.lang || 'en';
+    if (prefs.lang && prefs.lang !== 'en') { applyContent(); document.documentElement.lang = prefs.lang; }
+    applyStaticStrings();
+    buildLangMenu();
+    renderCards();
+    fillNote();
+    applyPrefs();
+    observeReveals();
+    setStatus('snapshot');
+
+    $$('.step').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = b.getAttribute('data-goto');
+        if (t === 'explore') go('#/explore');
+        else if (state.id) go('#/' + t + '/' + state.id);
+      });
+    });
+    $('#brand-link').addEventListener('click', function (e) { e.preventDefault(); go('#/explore'); });
+    $('#back-explore').addEventListener('click', function () { go('#/explore'); });
+    $('#btn-chart-back').addEventListener('click', function () { go('#/explore'); });
+    $('#btn-chart-next').addEventListener('click', function () { go('#/learn/' + state.id); });
+    $('#btn-learn-back').addEventListener('click', function () { go('#/chart/' + state.id); });
+    $('#btn-learn-explore').addEventListener('click', function () { go('#/explore'); });
+
+    $$('.seg button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.view = b.getAttribute('data-view');
+        $$('.seg button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        drawChart();
+      });
+    });
+    $$('.level-seg button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.level = b.getAttribute('data-level');
+        prefs.level = state.level; savePrefs();
+        renderExplain();
+        if (state.id) buildLearnScreen();
+        applyPrefs();
+      });
+    });
+    $$('[data-lvl]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.level = b.getAttribute('data-lvl');
+        prefs.level = state.level; savePrefs();
+        renderExplain();
+        if (state.id) buildLearnScreen();
+        applyPrefs();
+      });
+    });
+    $$('[data-ts]').forEach(function (b) {
+      b.addEventListener('click', function () { prefs.ts = +b.getAttribute('data-ts'); savePrefs(); applyPrefs(); });
+    });
+    $$('[data-hc]').forEach(function (b) {
+      b.addEventListener('click', function () { prefs.hc = b.getAttribute('data-hc'); savePrefs(); applyPrefs(); if (state.id) drawChart(); });
+    });
+    $$('[data-motion]').forEach(function (b) {
+      b.addEventListener('click', function () { prefs.motion = b.getAttribute('data-motion'); savePrefs(); applyPrefs(); observeReveals(); });
+    });
+    var langBtn = $('#lang-btn'), langMenu = $('#lang-menu');
+    if (langBtn && langMenu) {
+      langBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        langMenu.hidden = !langMenu.hidden;
+        langBtn.setAttribute('aria-expanded', String(!langMenu.hidden));
+      });
+      document.addEventListener('click', function (e) {
+        if (!langMenu.hidden && !langMenu.contains(e.target) && e.target !== langBtn) {
+          langMenu.hidden = true;
+          langBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !langMenu.hidden) { langMenu.hidden = true; langBtn.setAttribute('aria-expanded', 'false'); }
+      });
+    }
+    $('#quiz-reset').addEventListener('click', function () { state.quiz = { answers: {} }; renderQuiz(); });
+
+    var note = $('#data-note'), a11y = $('#a11y-dialog');
+    function open(d) { if (d && typeof d.showModal === 'function') d.showModal(); }
+    $('#open-note').addEventListener('click', function () { fillNote(); open(note); });
+    $('#foot-note').addEventListener('click', function () { fillNote(); open(note); });
+    $('#foot-method').addEventListener('click', function () { fillNote(); open(note); });
+    $('#close-note').addEventListener('click', function () { note.close(); });
+    note.addEventListener('click', function (e) { if (e.target === note) note.close(); });
+    $('#open-a11y').addEventListener('click', function () { applyPrefs(); open(a11y); });
+    $('#close-a11y').addEventListener('click', function () { a11y.close(); });
+    a11y.addEventListener('click', function (e) { if (e.target === a11y) a11y.close(); });
+    $('#data-status').addEventListener('click', function () { fillNote(); open(note); });
+    $('#refresh-data').addEventListener('click', function () { refresh(true); });
+
+    var rt;
+    window.addEventListener('resize', function () {
+      clearTimeout(rt);
+      rt = setTimeout(function () { if (state.id && $('#screen-chart').classList.contains('active')) drawChart(); }, 160);
+    });
+    window.addEventListener('hashchange', route);
+    route();
+    // background refresh, never blocking the first paint
+    setTimeout(function () { refresh(false); }, 700);
+  });
+})();
+
+</script>
+<script>
+/* India-now panel: live weather + air quality + NASA POWER climatology, with an embedded snapshot fallback. */
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var CITIES = [
+    { n: 'Bhagalpur', s: 'Bihar', lat: 25.24, lon: 86.99 },
+    { n: 'Patna', s: 'Bihar', lat: 25.59, lon: 85.14 },
+    { n: 'Kolkata', s: 'West Bengal', lat: 22.57, lon: 88.36 },
+    { n: 'Delhi', s: 'Delhi', lat: 28.61, lon: 77.21 },
+    { n: 'Mumbai', s: 'Maharashtra', lat: 19.08, lon: 72.88 },
+    { n: 'Pune', s: 'Maharashtra', lat: 18.52, lon: 73.86 },
+    { n: 'Bengaluru', s: 'Karnataka', lat: 12.97, lon: 77.59 },
+    { n: 'Chennai', s: 'Tamil Nadu', lat: 13.08, lon: 80.27 },
+    { n: 'Hyderabad', s: 'Telangana', lat: 17.39, lon: 78.49 },
+    { n: 'Guwahati', s: 'Assam', lat: 26.14, lon: 91.74 },
+    { n: 'Bhubaneswar', s: 'Odisha', lat: 20.30, lon: 85.82 },
+    { n: 'Lucknow', s: 'Uttar Pradesh', lat: 26.85, lon: 80.95 },
+    { n: 'Jaipur', s: 'Rajasthan', lat: 26.91, lon: 75.79 },
+    { n: 'Kochi', s: 'Kerala', lat: 9.93, lon: 76.27 },
+    { n: 'Shimla', s: 'Himachal Pradesh', lat: 31.10, lon: 77.17 },
+    { n: 'Srinagar', s: 'Jammu & Kashmir', lat: 34.08, lon: 74.80 }
+  ];
+  var SNAP = {"city": "Bhagalpur", "temp": 11.8, "rh": 94, "wind": 6.5, "aqi": 201, "pm25": 136.0, "months": [16.0, 20.5, 26.4, 31.4, 32.3, 32.3, 29.3, 28.7, 27.9, 25.5, 21.0, 16.7], "at": "2026-12-21 07:20 IST"};
+  var T = {
+    en: {
+      eyebrow: 'India now', h: 'What is the weather doing where you are?',
+      p: 'Pick a town. The tiles are today, pulled live from Open-Meteo when you open this page. The bars are ten years of monthly averages from NASA POWER for the same coordinates.',
+      cityLab: 'Town', searchPh: 'Or type any town', find: 'Find', temp: 'Temperature now', aqi: 'Air quality (US AQI)', pm25: 'Fine dust PM2.5', wind: 'Wind', hum: 'Humidity',
+      noteLive: 'Live from Open-Meteo and NASA POWER, read at', noteSnap: 'Showing the embedded snapshot, last refreshed', noteBusy: 'Asking Open-Meteo and NASA POWER…',
+      noteFail: 'Could not reach the live sources from this browser. Showing the embedded snapshot for Bhagalpur from',
+      figCap: 'Average temperature by month', src: 'Sources: Open-Meteo forecast and air-quality APIs, and NASA POWER monthly T2M (2015–2024). No key, no login.', back: 'Back to the datasets',
+      ylab: '°C', explainH: 'How to read this', live: 'Live', snapshot: 'Snapshot'
+    },
+    hi: {
+      eyebrow: 'अभी भारत में', h: 'आपके शहर का मौसम कैसा है?',
+      p: 'कोई शहर चुनिए। ऊपर के बॉक्स आज के हैं, जो Open-Meteo से सीधे आते हैं। नीचे के स्तंभ NASA POWER से दस साल के महीने-वार औसत हैं, उन्हीं निर्देशांकों के।',
+      cityLab: 'शहर', searchPh: 'या कोई भी शहर लिखिए', find: 'खोजें', temp: 'अभी तापमान', aqi: 'हवा की गुणवत्ता (US AQI)', pm25: 'बारीक धूल PM2.5', wind: 'हवा', hum: 'नमी',
+      noteLive: 'Open-Meteo और NASA POWER से लाइव, पढ़ा गया', noteSnap: 'एम्बेडेड स्नैपशॉट दिख रहा है, आखिरी बार भरा गया', noteBusy: 'Open-Meteo और NASA POWER से पूछा जा रहा है…',
+      noteFail: 'इस ब्राउज़र से लाइव स्रोत तक नहीं पहुंच पाए। भागलपुर का एम्बेडेड स्नैपशॉट दिख रहा है, इस समय का',
+      figCap: 'हर महीने का औसत तापमान', src: 'स्रोत: Open-Meteo का पूर्वानुमान और वायु-गुणवत्ता API, और NASA POWER का महीने-वार T2M (2015–2024)। कोई कुंजी नहीं, कोई लॉगिन नहीं।', back: 'डेटासेट पर वापस',
+      ylab: '°C', explainH: 'इसे कैसे पढ़ें', live: 'लाइव', snapshot: 'स्नैपशॉट'
+    },
+    mr: { eyebrow: 'आता भारतात', h: 'तुमच्या शहरात हवामान कसे आहे?', cityLab: 'शहर', temp: 'आता तापमान', aqi: 'हवेची गुणवत्ता (US AQI)', pm25: 'बारीक धूळ PM2.5', wind: 'वारा', hum: 'आर्द्रता', find: 'शोधा', searchPh: 'किंवा कोणतेही शहर लिहा', back: 'डेटासेटकडे परत', figCap: 'महिन्यानुसार सरासरी तापमान' },
+    bn: { eyebrow: 'এখন ভারত', h: 'আপনার শহরের আবহাওয়া কেমন?', cityLab: 'শহর', temp: 'এখন তাপমাত্রা', aqi: 'বাতাসের গুণমান (US AQI)', pm25: 'সূক্ষ্ম ধুলো PM2.5', wind: 'বাতাস', hum: 'আর্দ্রতা', find: 'খুঁজুন', searchPh: 'বা যেকোনো শহর লিখুন', back: 'ডেটাসেটে ফিরে যান', figCap: 'মাস অনুযায়ী গড় তাপমাত্রা' },
+    ta: { eyebrow: 'இப்போது இந்தியா', h: 'உங்கள் ஊரில் வானிலை எப்படி?', cityLab: 'நகரம்', temp: 'இப்போது வெப்பநிலை', aqi: 'காற்றுத் தரம் (US AQI)', pm25: 'நுண் தூசு PM2.5', wind: 'காற்று', hum: 'ஈரப்பதம்', find: 'தேடு', searchPh: 'அல்லது ஏதேனும் நகரம் தட்டச்சு செய்யவும்', back: 'தரவுத்தொகுப்புகளுக்குத் திரும்பு', figCap: 'மாதவாரி சராசரி வெப்பநிலை' },
+    te: { eyebrow: 'ఇప్పుడు భారత్', h: 'మీ ఊరిలో వాతావరణం ఎలా ఉంది?', cityLab: 'నగరం', temp: 'ఇప్పుడు ఉష్ణోగ్రత', aqi: 'గాలి నాణ్యత (US AQI)', pm25: 'సూక్ష్మ ధూళి PM2.5', wind: 'గాలి', hum: 'తేమ', find: 'వెతుకు', searchPh: 'లేదా ఏదైనా నగరం టైప్ చేయండి', back: 'డేటాసెట్‌లకు తిరిగి', figCap: 'నెలవారీ సగటు ఉష్ణోగ్రత' }
+  };
+  var cur = { city: CITIES[0], live: null, mode: 'snapshot', at: SNAP.at };
+
+  function lang() { var L = window.ACL_LANG || 'en'; return T[L] ? L : 'en'; }
+  function t(k) { var L = T[lang()]; return (L && L[k]) || T.en[k] || k; }
+
+  function fetchJSON(url, ms) {
+    var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, ms);
+    return fetch(url, { signal: ctl.signal, mode: 'cors', cache: 'no-store' }).then(function (r) {
+      clearTimeout(timer);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }, function (e) { clearTimeout(timer); throw e; });
+  }
+
+  function monthlyMean(pw) {
+    var p = pw && pw.properties && pw.properties.parameter && pw.properties.parameter.T2M;
+    if (!p) return null;
+    var acc = {}, i;
+    for (i = 1; i <= 12; i++) acc[i] = [];
+    Object.keys(p).forEach(function (k) {
+      var m = +k.slice(4, 6), v = p[k];
+      if (k.length === 6 && typeof v === 'number' && m >= 1 && m <= 12) acc[m].push(v);
+    });
+    var out = [];
+    for (i = 1; i <= 12; i++) {
+      if (!acc[i].length) return null;
+      out.push(acc[i].reduce(function (a, b) { return a + b; }, 0) / acc[i].length);
+    }
+    return out;
+  }
+
+  function fmt(n, d) { return (Math.round(n * Math.pow(10, d || 1)) / Math.pow(10, d || 1)).toFixed(d || 1); }
+
+  function monthName(i) {
+    try {
+      return new Intl.DateTimeFormat(lang(), { month: 'short' }).format(new Date(2026, i, 1));
+    } catch (e) { return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][i]; }
+  }
+
+  function drawBars(months, cityName) {
+    var host = $('#w-chart');
+    if (!host) return;
+    var W = 720, H = 250, pad = { l: 44, r: 12, t: 16, b: 30 };
+    var min = Math.min.apply(null, months), max = Math.max.apply(null, months);
+    var lo = Math.floor(min - 2), hi = Math.ceil(max + 2);
+    var iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+    var bw = iw / 12;
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(t('figCap')) + ' ' + esc(cityName) + '">';
+    var step = (hi - lo) <= 12 ? 5 : 10, g;
+    for (g = lo; g <= hi; g += step) {
+      var y = pad.t + ih - (g - lo) / (hi - lo) * ih;
+      svg += '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" class="w-grid"/>';
+      svg += '<text x="' + (pad.l - 8) + '" y="' + (y + 4).toFixed(1) + '" class="w-tick" text-anchor="end">' + g + '</text>';
+    }
+    months.forEach(function (v, i) {
+      var h = (v - lo) / (hi - lo) * ih;
+      var x = pad.l + i * bw + bw * 0.16, w = bw * 0.68;
+      var y = pad.t + ih - h;
+      svg += '<rect class="w-bar" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" style="--i:' + i + '"><title>' + esc(monthName(i)) + ': ' + fmt(v) + ' °C</title></rect>';
+      svg += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 10) + '" class="w-tick" text-anchor="middle">' + esc(monthName(i)) + '</text>';
+    });
+    svg += '<text x="' + pad.l + '" y="' + (pad.t - 2) + '" class="w-tick">' + esc(t('ylab')) + '</text>';
+    svg += '</svg>';
+    host.innerHTML = svg;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function tile(id, val, unit) {
+    var el = $(id);
+    if (!el) return;
+    el.querySelector('b').textContent = val;
+    var u = el.querySelector('i');
+    if (u) u.textContent = unit || '';
+  }
+
+  function paint() {
+    var c = cur.city, live = cur.live;
+    $('#w-eyebrow').textContent = t('eyebrow');
+    $('#w-h').textContent = t('h');
+    $('#w-p').textContent = t('p');
+    $('#w-citylab').textContent = t('cityLab');
+    $('#w-search').setAttribute('placeholder', t('searchPh'));
+    $('#w-go').textContent = t('find');
+    $('#w-back').textContent = t('back');
+    $('#w-figcap').textContent = t('figCap') + ' · ' + c.n;
+    $('#w-src').textContent = t('src');
+    document.querySelectorAll('[data-wlab]').forEach(function (e) { e.textContent = t(e.getAttribute('data-wlab')); });
+    var pill = $('#w-pill');
+    pill.textContent = cur.mode === 'live' ? t('live') : t('snapshot');
+    pill.setAttribute('data-mode', cur.mode);
+
+    var t1 = live ? live.temp : (c.n === SNAP.city ? SNAP.temp : null);
+    var aq = live ? live.aqi : (c.n === SNAP.city ? SNAP.aqi : null);
+    var pm = live ? live.pm25 : (c.n === SNAP.city ? SNAP.pm25 : null);
+    var wd = live ? live.wind : (c.n === SNAP.city ? SNAP.wind : null);
+    var hu = live ? live.rh : (c.n === SNAP.city ? SNAP.rh : null);
+    tile('#w-temp', t1 === null ? '–' : fmt(t1), '°C');
+    tile('#w-aqi', aq === null ? '–' : String(Math.round(aq)), '');
+    tile('#w-pm25', pm === null ? '–' : fmt(pm), 'µg/m³');
+    tile('#w-wind', wd === null ? '–' : fmt(wd), 'km/h');
+    tile('#w-hum', hu === null ? '–' : String(Math.round(hu)), '%');
+
+    var months = (live && live.months) || (c.n === SNAP.city ? SNAP.months : null);
+    if (months) drawBars(months, c.n);
+    var note = $('#w-note');
+    if (cur.mode === 'live') note.textContent = t('noteLive') + ' ' + cur.at + ' IST.';
+    else if (cur.mode === 'fail') note.textContent = t('noteFail') + ' ' + SNAP.at + '.';
+    else note.textContent = t('noteSnap') + ' ' + SNAP.at + '.';
+    note.setAttribute('data-mode', cur.mode);
+
+    var ex = $('#w-explain');
+    if (months) {
+      var imax = months.indexOf(Math.max.apply(null, months)), imin = months.indexOf(Math.min.apply(null, months));
+      var range = fmt(months[imax] - months[imin]);
+      ex.textContent = lang() === 'hi'
+        ? c.n + ' में साल का सबसे ठंडा महीना ' + monthName(imin) + ' है, औसत ' + fmt(months[imin]) + ' °C, और सबसे गर्म ' + monthName(imax) + ', ' + fmt(months[imax]) + ' °C। यह ' + range + ' °C का फासला उस जगह के साल का आकार है। ऊपर के बॉक्स आज की रीडिंग हैं, नीचे के स्तंभ दस साल का महीने-वार औसत।'
+        : 'At ' + c.n + ' the coldest month is ' + monthName(imin) + ' at ' + fmt(months[imin]) + ' °C and the warmest is ' + monthName(imax) + ' at ' + fmt(months[imax]) + ' °C. That ' + range + ' °C swing is the shape of the year here. The tiles are today\'s reading; the bars are ten years of monthly averages.';
+    } else ex.textContent = '';
+  }
+
+  function setNoteBusy() { var n = $('#w-note'); if (n) { n.textContent = t('noteBusy'); n.setAttribute('data-mode', 'busy'); } }
+
+  function load(city) {
+    cur.city = city;
+    cur.mode = 'busy';
+    setNoteBusy();
+    var q = 'latitude=' + city.lat + '&longitude=' + city.lon + '&timezone=Asia%2FKolkata';
+    var jobs = [
+      fetchJSON('https://api.open-meteo.com/v1/forecast?' + q + '&current=temperature_2m,relative_humidity_2m,wind_speed_10m', 9000),
+      fetchJSON('https://air-quality-api.open-meteo.com/v1/air-quality?' + q + '&current=pm2_5,us_aqi', 9000),
+      fetchJSON('https://power.larc.nasa.gov/api/temporal/monthly/point?parameters=T2M&community=RE&longitude=' + city.lon + '&latitude=' + city.lat + '&format=JSON&start=2015&end=2024', 14000)
+    ];
+    Promise.all(jobs).then(function (r) {
+      var months = monthlyMean(r[2]);
+      cur.live = {
+        temp: r[0].current.temperature_2m, rh: r[0].current.relative_humidity_2m, wind: r[0].current.wind_speed_10m,
+        aqi: r[1].current.us_aqi, pm25: r[1].current.pm2_5, months: months
+      };
+      cur.mode = 'live';
+      cur.at = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      paint();
+    }).catch(function () {
+      cur.live = null;
+      cur.mode = 'fail';
+      paint();
+    });
+  }
+
+  function fillCities() {
+    var sel = $('#w-city');
+    if (!sel) return;
+    sel.innerHTML = CITIES.map(function (c) { return '<option value="' + c.n + '">' + esc(c.n) + ', ' + esc(c.s) + '</option>'; }).join('');
+    sel.value = cur.city.n;
+  }
+
+  function mount() {
+    if (!window.__wMounted) {
+      window.__wMounted = true;
+      fillCities();
+      $('#w-city').addEventListener('change', function () {
+        var c = CITIES.filter(function (x) { return x.n === this.value; }.bind(this))[0];
+        if (c) load(c);
+      });
+      $('#w-go').addEventListener('click', doSearch);
+      $('#w-search').addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });
+      document.addEventListener('acl:lang', function () { paint(); });
+      paint();
+      load(CITIES[0]);
+    } else {
+      paint();
+    }
+  }
+
+  function doSearch() {
+    var q = ($('#w-search').value || '').trim();
+    if (!q) return;
+    setNoteBusy();
+    fetchJSON('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=1&language=' + lang() + '&format=json', 9000)
+      .then(function (r) {
+        var hit = r.results && r.results[0];
+        if (!hit) { var n = $('#w-note'); n.textContent = lang() === 'hi' ? 'यह शहर नहीं मिला। नाम दोबारा लिखिए।' : 'No place found by that name. Try another spelling.'; n.setAttribute('data-mode', 'fail'); return; }
+        var city = { n: hit.name, s: (hit.admin1 || hit.country || ''), lat: hit.latitude, lon: hit.longitude };
+        var sel = $('#w-city');
+        if (!CITIES.some(function (c) { return c.n === city.n; })) {
+          CITIES.push(city);
+          sel.insertAdjacentHTML('beforeend', '<option value="' + esc(city.n) + '">' + esc(city.n) + ', ' + esc(city.s) + '</option>');
+        }
+        sel.value = city.n;
+        load(city);
+      }).catch(function () {
+        var n = $('#w-note');
+        n.textContent = t('noteFail') + ' ' + SNAP.at + '.';
+        n.setAttribute('data-mode', 'fail');
+      });
+  }
+
+  window.ACLWeather = { mount: mount, paint: paint };
+})();
+
+</script>
+</body>
+</html>
