@@ -56,7 +56,7 @@ button{font-family:inherit;font-size:inherit;color:inherit;background:none;borde
 .head-tools{display:flex;align-items:center;gap:8px}
 .status-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);transition:border-color .2s,color .2s}
 .status-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--muted)}
-.status-pill.live{border-color:rgba(55,192,139,.45);color:#BFEBD8}
+.status-pill.live{border-color:color-mix(in srgb, var(--good) 55%, transparent);color:var(--good)}
 .status-pill.live .dot{background:var(--good);box-shadow:0 0 0 0 rgba(55,192,139,.55);animation:pulse 2.4s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(55,192,139,.5)}70%{box-shadow:0 0 0 7px rgba(55,192,139,0)}100%{box-shadow:0 0 0 0 rgba(55,192,139,0)}}
 .head-btn{border:1px solid var(--line-2);border-radius:999px;padding:8px 13px;font-size:12.5px;background:var(--panel);display:inline-flex;align-items:center;gap:7px;transition:border-color .2s var(--ease),background .2s var(--ease),transform .2s var(--ease)}
@@ -123,7 +123,7 @@ main{padding:0 0 80px;position:relative;z-index:1}
 .chart-title b{color:var(--ink);font-weight:600}
 .seg{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;padding:3px;background:rgba(0,0,0,.25)}
 .seg button{padding:5px 13px;border-radius:999px;font-size:12px;color:var(--muted);transition:background .25s var(--ease),color .25s var(--ease)}
-.seg button[aria-pressed="true"]{background:var(--ink);color:#08111F;font-weight:600}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
 #chart-wrap{position:relative;width:100%}
 #chart-wrap svg{width:100%;display:block;touch-action:pan-y}
 #chart-wrap .line-path{filter:drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 45%, transparent))}
@@ -237,8 +237,8 @@ dialog::backdrop{background:rgba(2,4,8,.72);backdrop-filter:blur(6px)}
 .site-foot{border-top:1px solid var(--line);padding:24px 0 40px;font-size:12px;color:var(--muted);position:relative;z-index:1}
 .foot-row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .foot-links{display:flex;gap:16px;flex-wrap:wrap}
-.foot-links button{font-size:12px;color:var(--ink-2);border-bottom:1px solid var(--line-2);padding-bottom:1px;transition:color .2s,border-color .2s}
-.foot-links button:hover{color:var(--ink);border-color:var(--ink)}
+.foot-links button,.foot-links a{font-size:12px;color:var(--ink-2);border-bottom:1px solid var(--line-2);padding-bottom:1px;transition:color .2s,border-color .2s;text-decoration:none;cursor:pointer}
+.foot-links button:hover,.foot-links a:hover{color:var(--ink);border-color:var(--ink)}
 
 /* ---------- responsive ---------- */
 @media (max-width:900px){
@@ -332,17 +332,18 @@ body[dir="rtl"] .lang-menu{right:auto;left:22px}
 #screen-weather .lede{max-width:62ch}
 .w-controls{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:1.4rem 0 .4rem}
 .w-controls label{font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
-.w-controls select,.w-controls input{background:var(--surface,#141a20);color:inherit;border:1px solid var(--line,#2a3540);border-radius:8px;padding:.5rem .7rem;font:inherit;font-size:.95rem;min-height:44px}
+.w-controls select,.w-controls input{background:var(--panel-2);color:inherit;border:1px solid var(--line-2);border-radius:8px;padding:.5rem .7rem;font:inherit;font-size:.95rem;min-height:44px}
 .w-controls input{flex:1 1 12rem;min-width:0}
-.w-controls .btn-ghost{min-height:44px}
+.w-controls .btn-ghost{min-height:44px;flex:0 0 auto;white-space:nowrap;padding:.5rem .95rem;border:1px solid var(--line-2);border-radius:8px;background:var(--panel);color:var(--ink)}
+.w-controls .btn-ghost:hover{border-color:var(--ink)}
 .w-note{font-family:var(--mono,monospace);font-size:.78rem;letter-spacing:.02em;opacity:.75;margin:.5rem 0 1.2rem}
-.w-note[data-mode="fail"]{color:#ffb4a2;opacity:1}
-.w-note[data-mode="live"]{color:#8ce99a;opacity:1}
+.w-note[data-mode="fail"]{color:var(--accent);opacity:1}
+.w-note[data-mode="live"]{color:var(--good);opacity:1}
 .pill-live{font-family:var(--mono,monospace);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;border:1px solid currentColor;border-radius:999px;padding:.12rem .5rem;margin-left:.5rem;opacity:.9}
-.pill-live[data-mode="live"]{color:#8ce99a}
-.pill-live[data-mode="snapshot"],.pill-live[data-mode="fail"]{color:#ffd8a8}
+.pill-live[data-mode="live"]{color:var(--good)}
+.pill-live[data-mode="snapshot"],.pill-live[data-mode="fail"]{color:var(--accent)}
 .w-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin:0 0 1.6rem}
-.tile{border:1px solid var(--line,#2a3540);border-radius:12px;padding:.9rem 1rem;background:var(--surface,#141a20)}
+.tile{border:1px solid var(--line-2);border-radius:12px;padding:.9rem 1rem;background:var(--panel)}
 .tile b{display:block;font-family:var(--mono,monospace);font-size:1.7rem;line-height:1.1}
 .tile i{font-style:normal;font-family:var(--mono,monospace);font-size:.78rem;opacity:.7;margin-left:.25rem}
 .tile span{display:block;font-size:.78rem;opacity:.72;margin-top:.3rem}
@@ -358,9 +359,51 @@ body[dir="rtl"] .lang-menu{right:auto;left:22px}
 .w-explain{max-width:66ch;font-size:1rem;line-height:1.65}
 .w-src{font-family:var(--mono,monospace);font-size:.72rem;opacity:.6;margin-top:.8rem}
 .w-nav{margin:1.6rem 0 3rem}
+@media(max-width:560px){.steps{display:none}.head-tools{margin-left:auto;gap:6px}.head-row{gap:8px}}
 @media(max-width:520px){.w-tiles{grid-template-columns:repeat(2,1fr)}.tile b{font-size:1.35rem}#w-chart .w-tick{font-size:21px}#w-chart .w-grid{stroke-width:1.4}}
 
+/* ---------- light theme ---------- */
+html[data-theme="light"]{
+  --bg:#F7F5EF; --bg-2:#FFFFFF;
+  --panel:#FFFFFF; --panel-2:#F0ECE2;
+  --line:rgba(17,24,32,.12); --line-2:rgba(17,24,32,.24);
+  --ink:#111820; --ink-2:#3D4855; --muted:#67717D;
+  --accent:#C2491F; --accent-2:#3B4B9A; --good:#1B7A4E;
+  --shadow:0 20px 48px -32px rgba(17,24,32,.4);
+}
+html[data-theme="light"] body[data-ds="co2"]{--accent:#1B7A4E;--accent-2:#1B7A4E}
+html[data-theme="light"] body[data-ds="sunspots"]{--accent:#3B4B9A;--accent-2:#3B4B9A}
+html[data-theme="light"] body::before{
+  background:
+    radial-gradient(38% 42% at 18% 12%, rgba(59,75,154,.10), transparent 60%),
+    radial-gradient(34% 38% at 84% 8%, rgba(194,73,31,.10), transparent 62%),
+    radial-gradient(46% 46% at 62% 96%, rgba(27,122,78,.08), transparent 65%);
+  opacity:.9;
+}
+html[data-theme="light"] .site-head{background:rgba(247,245,239,.84)}
+html[data-theme="light"] .panel:after{background:linear-gradient(90deg,transparent,rgba(17,24,32,.14),transparent)}
+html[data-theme="light"] .opt:hover:not(:disabled){background:rgba(17,24,32,.045)}
+html[data-theme="light"] .level-seg button[aria-pressed="true"]{box-shadow:0 1px 0 rgba(255,255,255,.7) inset}
+html[data-theme="light"] .btn-primary{background:var(--ink);color:#fff}
+html[data-theme="light"] .status-pill.live{color:#1B7A4E;border-color:rgba(27,122,78,.45)}
+html[data-theme="light"] .btn-primary:hover{box-shadow:0 14px 30px -18px rgba(17,24,32,.5)}
+html[data-theme="light"] .card-ds{background:var(--panel)}
+html[data-theme="light"] .seg{background:rgba(17,24,32,.07)}
+html[data-theme="light"] .seg button[aria-pressed="true"]{background:var(--ink);color:#FFFFFF}
+html[data-theme="light"] body.hc{--ink:#000000;--ink-2:#111820;--muted:#243040;--line:rgba(0,0,0,.5);--line-2:rgba(0,0,0,.8);--panel:#FFFFFF;--panel-2:#FFFFFF}
+html[data-theme="light"] body.hc .card-ds,html[data-theme="light"] body.hc .panel,html[data-theme="light"] body.hc .analogy,html[data-theme="light"] body.hc .answer,html[data-theme="light"] body.hc .opt{background:#FFFFFF;border-color:rgba(0,0,0,.75)}
+/* theme toggle button */
+.theme-btn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border:1px solid var(--line-2);border-radius:999px;background:var(--panel);color:var(--ink);transition:border-color .2s,background .2s}
+.theme-btn:hover{border-color:var(--ink)}
+.theme-btn svg{display:block}
+
 </style>
+<script>
+/* set the theme before first paint so a light-theme visitor never sees a dark flash */
+(function(){try{var p=JSON.parse(localStorage.getItem('acl.prefs.v2')||'{}'),t=p.theme;
+if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';}
+document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})();
+</script>
 </head>
 <body data-ds="temperature" class="ts-1">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -391,6 +434,9 @@ body[dir="rtl"] .lang-menu{right:auto;left:22px}
       <button class="head-btn lang-btn" id="lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Change language">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2"/><path d="M1.6 8h12.8M8 1.6c1.9 2 2.9 4.1 2.9 6.4S9.9 12.4 8 14.4C6.1 12.4 5.1 10.3 5.1 8S6.1 3.6 8 1.6Z" stroke="currentColor" stroke-width="1.1"/></svg>
         <span class="lbl" id="lang-label">EN</span>
+      </button>
+      <button id="theme-btn" class="theme-btn" type="button" aria-label="Switch to light theme" title="Light or dark">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.6" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.4v2.6M12 19v2.6M2.4 12h2.6M19 12h2.6M5.2 5.2l1.9 1.9M16.9 16.9l1.9 1.9M18.8 5.2l-1.9 1.9M7.1 16.9l-1.9 1.9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
       </button>
       <button class="head-btn" id="open-a11y" aria-label="Reading and accessibility options">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.4 12.6 6.2 3.4h1.2l3.8 9.2M3.9 9.4h5.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.6 6.2v6.4M10.9 8h3.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
@@ -532,7 +578,8 @@ body[dir="rtl"] .lang-menu{right:auto;left:22px}
         <label for="w-city" id="w-citylab">Town</label>
         <select id="w-city"></select>
         <input id="w-search" type="search" aria-label="Search for a town" placeholder="Or type any town">
-        <button id="w-go" class="btn-ghost">Find</button>
+        <button id="w-go" class="btn-ghost" type="button">Find</button>
+        <button id="w-geo" class="btn-ghost" type="button" data-wlab2="geo">Use my location</button>
       </div>
 
       <p class="w-note" id="w-note" role="status" data-mode="busy">Asking Open-Meteo and NASA POWER…</p>
@@ -563,6 +610,7 @@ body[dir="rtl"] .lang-menu{right:auto;left:22px}
       <button id="foot-note" data-i18n="footNote">Sources &amp; data note</button>
       <button id="foot-method" data-i18n="footMethod">How explanations are written</button>
       <button id="refresh-data" data-i18n="refresh">Refresh from source</button>
+      <a href="logo.svg" download="AstroClimate-Lens-logo.svg" data-i18n="logoDl" class="foot-dl">Download logo</a>
     </div>
   </div>
 </footer>
@@ -1329,6 +1377,7 @@ window.I18N.langs = [
 
 window.I18N.ui = {
   en: {
+    logoDl: 'Download logo',
     explore: 'Explore', chart: 'Chart', learn: 'Learn',
     dataNote: 'Data note', readingOptions: 'Aa', statusLoading: 'Loading',
     statusBusy: 'Refreshing', statusLive: 'Live', statusSnapshot: 'Snapshot',
@@ -1368,6 +1417,7 @@ window.I18N.ui = {
     readNoteDetailed: 'Written for Grades 9–12. Same data, more detail on method and uncertainty.'
   },
   hi: {
+    logoDl: 'लोगो डाउनलोड करें',
     explore: 'खोजें', chart: 'चार्ट', learn: 'सीखें',
     dataNote: 'डेटा नोट', readingOptions: 'Aa', statusLoading: 'लोड हो रहा है',
     statusBusy: 'अपडेट हो रहा है', statusLive: 'लाइव', statusSnapshot: 'स्नैपशॉट',
@@ -1407,6 +1457,7 @@ window.I18N.ui = {
     readNoteDetailed: 'कक्षा 9–12 के लिए लिखा। वही डेटा, तरीके और अनिश्चितता पर ज़्यादा विवरण।'
   },
   mr: {
+    logoDl: 'लोगो डाउनलोड करा',
     explore: 'शोधा', chart: 'चार्ट', learn: 'शिका',
     dataNote: 'डेटा नोंद', readingOptions: 'Aa', statusLoading: 'लोड होत आहे',
     statusBusy: 'अद्ययावत होत आहे', statusLive: 'थेट', statusSnapshot: 'स्नॅपशॉट',
@@ -1446,6 +1497,7 @@ window.I18N.ui = {
     readNoteDetailed: 'इयत्ता 9–12 साठी लिहिले. तोच डेटा, पद्धत आणि अनिश्चिततेवर अधिक तपशील.'
   },
   bn: {
+    logoDl: 'লোগো ডাউনলোড করুন',
     explore: 'ঘুরে দেখুন', chart: 'চার্ট', learn: 'শিখুন',
     dataNote: 'ডেটা নোট', readingOptions: 'Aa', statusLoading: 'লোড হচ্ছে',
     statusBusy: 'আপডেট হচ্ছে', statusLive: 'লাইভ', statusSnapshot: 'স্ন্যাপশট',
@@ -1485,6 +1537,7 @@ window.I18N.ui = {
     readNoteDetailed: 'শ্রেণি ৯–১২ এর জন্য লেখা। একই ডেটা, পদ্ধতি ও অনিশ্চয়তা নিয়ে বেশি বিবরণ।'
   },
   ta: {
+    logoDl: 'லோகோ பதிவிறக்கு',
     explore: 'ஆராய்', chart: 'வரைபடம்', learn: 'கற்போம்',
     dataNote: 'தரவு குறிப்பு', readingOptions: 'Aa', statusLoading: 'ஏற்றுகிறது',
     statusBusy: 'புதுப்பிக்கிறது', statusLive: 'நேரலை', statusSnapshot: 'ஸ்னாப்ஷாட்',
@@ -1524,6 +1577,7 @@ window.I18N.ui = {
     readNoteDetailed: 'வகுப்பு 9–12 க்காக எழுதப்பட்டது. அதே தரவு, முறை மற்றும் நிச்சயமற்ற தன்மை பற்றி கூடுதல் விவரம்.'
   },
   te: {
+    logoDl: 'లోగో డౌన్‌లోడ్',
     explore: 'అన్వేషించు', chart: 'చార్ట్', learn: 'నేర్చుకో',
     dataNote: 'డేటా నోట్', readingOptions: 'Aa', statusLoading: 'లోడ్ అవుతోంది',
     statusBusy: 'అప్‌డేట్ అవుతోంది', statusLive: 'లైవ్', statusSnapshot: 'స్నాప్‌షాట్',
@@ -1792,7 +1846,7 @@ window.ACLStore = (function () {
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   var PREF_KEY = 'acl.prefs.v2';
-  var prefs = { ts: 1, hc: 'off', motion: 'auto', level: 'simple', lang: 'en' };
+  var prefs = { ts: 1, hc: 'off', motion: 'auto', level: 'simple', lang: 'en', theme: '' };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) {}
   function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
 
@@ -1959,6 +2013,30 @@ window.ACLStore = (function () {
   }
 
   /* ---------- motion + prefs ---------- */
+  function applyTheme() {
+    var t = prefs.theme;
+    if (t !== 'light' && t !== 'dark') {
+      t = 'dark';
+      try { if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) t = 'light'; } catch (e) {}
+    }
+    document.documentElement.setAttribute('data-theme', t);
+    var b = $('#theme-btn');
+    if (b) {
+      b.setAttribute('aria-label', t === 'light' ? 'Switch to dark theme' : 'Switch to light theme');
+      b.setAttribute('aria-pressed', String(t === 'light'));
+    }
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', t === 'light' ? '#F7F5EF' : '#05070C');
+  }
+  function toggleTheme() {
+    var now = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    prefs.theme = now === 'light' ? 'dark' : 'light';
+    savePrefs();
+    applyTheme();
+    if (state.id && $('#screen-chart').classList.contains('active')) drawChart();
+    if (window.ACLWeather) window.ACLWeather.paint();
+  }
+
   function motionOn() {
     if (prefs.motion === 'off') return false;
     return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2033,7 +2111,7 @@ window.ACLStore = (function () {
         '<div class="card-stat"><b>' + st.value + '</b><span>' + st.label + '</span></div>' +
         '<div class="card-cta"><span>Explore the chart</span><span class="arrow" aria-hidden="true">→</span></div>' +
         '</button>';
-    }).join('') + '<button class="card-ds reveal" data-open="weather" style="--i:3;--card-accent:#7fd1c1" aria-label="Open the live weather panel">' +
+    }).join('') + '<button class="card-ds reveal" data-open="weather" style="--i:3;--card-accent:var(--good)" aria-label="Open the live weather panel">' +
       '<div class="card-top"><span class="card-icon">◎</span>' +
       '<span><h3>' + (prefs.lang === 'hi' ? 'अभी भारत में' : 'India now') + '</h3><span class="src">Open-Meteo · NASA POWER</span></span></div>' +
       '<div class="card-stat"><b>' + (prefs.lang === 'hi' ? 'लाइव मौसम' : 'Live weather') + '</b><span>' + (prefs.lang === 'hi' ? 'आपके शहर का तापमान, हवा और दस साल का महीने-वार औसत' : 'Your town\'s temperature, air and ten years of monthly averages') + '</span></div>' +
@@ -2087,7 +2165,13 @@ window.ACLStore = (function () {
       yLabel: d.yLabel, xLabel: state.view === 'yearly' ? (d.xLabelYear || d.xLabel) : (d.xLabelDecade || 'Decade'),
       tickFmt: d.tickFmt, tipValue: d.tipValue,
       tipLabel: function (y) { return state.view === 'yearly' ? String(y) : t('decadeTip').replace('{y}', y); },
-      theme: { grid: hc ? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.10)', tick: hc ? '#E8EDF4' : '#7E8C9C', baseline: hc ? '#FFFFFF' : 'rgba(255,255,255,.45)', cross: hc ? '#FFFFFF' : 'rgba(255,255,255,.55)' },
+      theme: (function () {
+        var light = document.documentElement.getAttribute('data-theme') === 'light';
+        if (hc) return { grid: 'rgba(255,255,255,.28)', tick: '#E8EDF4', baseline: '#FFFFFF', cross: '#FFFFFF' };
+        return light
+          ? { grid: 'rgba(17,24,32,.14)', tick: '#5C6672', baseline: 'rgba(17,24,32,.38)', cross: 'rgba(17,24,32,.5)' }
+          : { grid: 'rgba(255,255,255,.10)', tick: '#7E8C9C', baseline: 'rgba(255,255,255,.45)', cross: 'rgba(255,255,255,.55)' };
+      })(),
       aria: d.name + ' from ' + pts[0][0] + ' to ' + pts[pts.length - 1][0] + ', ' + (state.view === 'yearly' ? 'one point per year' : 'decade averages') + '. Use the arrow keys to read values.'
     });
     // animated draw
@@ -2336,6 +2420,9 @@ window.ACLStore = (function () {
     ORDER.forEach(function (id) { state.stats[id] = E.statsFor(id); });
     snapshotDefaults();
     window.ACL_LANG = prefs.lang || 'en';
+    applyTheme();
+    var tb = $('#theme-btn');
+    if (tb) tb.addEventListener('click', toggleTheme);
     if (prefs.lang && prefs.lang !== 'en') { applyContent(); document.documentElement.lang = prefs.lang; }
     applyStaticStrings();
     buildLangMenu();
@@ -2469,7 +2556,12 @@ window.ACLStore = (function () {
       noteLive: 'Live from Open-Meteo and NASA POWER, read at', noteSnap: 'Showing the embedded snapshot, last refreshed', noteBusy: 'Asking Open-Meteo and NASA POWER…',
       noteFail: 'Could not reach the live sources from this browser. Showing the embedded snapshot for Bhagalpur from',
       figCap: 'Average temperature by month', src: 'Sources: Open-Meteo forecast and air-quality APIs, and NASA POWER monthly T2M (2015–2024). No key, no login.', back: 'Back to the datasets',
-      ylab: '°C', explainH: 'How to read this', live: 'Live', snapshot: 'Snapshot'
+      ylab: '°C', explainH: 'How to read this', live: 'Live', snapshot: 'Snapshot',
+      geo: 'Use my location', geoBusy: 'Asking your browser for a location…',
+      geoDenied: 'Location permission was declined, so the town above is unchanged. Pick a town or type one instead.',
+      geoTimeout: 'The browser could not get a fix in time, so the town above is unchanged.',
+      geoNoMatch: 'Your browser gave a position but no place name could be matched, so the town above is unchanged.',
+      geoOk: 'Location from your browser', geoNear: 'near'
     },
     hi: {
       eyebrow: 'अभी भारत में', h: 'आपके शहर का मौसम कैसा है?',
@@ -2478,7 +2570,12 @@ window.ACLStore = (function () {
       noteLive: 'Open-Meteo और NASA POWER से लाइव, पढ़ा गया', noteSnap: 'एम्बेडेड स्नैपशॉट दिख रहा है, आखिरी बार भरा गया', noteBusy: 'Open-Meteo और NASA POWER से पूछा जा रहा है…',
       noteFail: 'इस ब्राउज़र से लाइव स्रोत तक नहीं पहुंच पाए। भागलपुर का एम्बेडेड स्नैपशॉट दिख रहा है, इस समय का',
       figCap: 'हर महीने का औसत तापमान', src: 'स्रोत: Open-Meteo का पूर्वानुमान और वायु-गुणवत्ता API, और NASA POWER का महीने-वार T2M (2015–2024)। कोई कुंजी नहीं, कोई लॉगिन नहीं।', back: 'डेटासेट पर वापस',
-      ylab: '°C', explainH: 'इसे कैसे पढ़ें', live: 'लाइव', snapshot: 'स्नैपशॉट'
+      ylab: '°C', explainH: 'इसे कैसे पढ़ें', live: 'लाइव', snapshot: 'स्नैपशॉट',
+      geo: 'मेरी जगह इस्तेमाल करें', geoBusy: 'ब्राउज़र से जगह पूछी जा रही है…',
+      geoDenied: 'जगह की अनुमति नहीं मिली, इसलिए ऊपर का शहर वही है। कोई शहर चुनिए या नाम लिखिए।',
+      geoTimeout: 'ब्राउज़र समय पर जगह नहीं दे सका, इसलिए ऊपर का शहर वही है।',
+      geoNoMatch: 'ब्राउज़र ने जगह दी, पर उसका नाम नहीं मिला, इसलिए ऊपर का शहर वही है।',
+      geoOk: 'आपके ब्राउज़र से जगह', geoNear: 'के पास'
     },
     mr: { eyebrow: 'आता भारतात', h: 'तुमच्या शहरात हवामान कसे आहे?', cityLab: 'शहर', temp: 'आता तापमान', aqi: 'हवेची गुणवत्ता (US AQI)', pm25: 'बारीक धूळ PM2.5', wind: 'वारा', hum: 'आर्द्रता', find: 'शोधा', searchPh: 'किंवा कोणतेही शहर लिहा', back: 'डेटासेटकडे परत', figCap: 'महिन्यानुसार सरासरी तापमान' },
     bn: { eyebrow: 'এখন ভারত', h: 'আপনার শহরের আবহাওয়া কেমন?', cityLab: 'শহর', temp: 'এখন তাপমাত্রা', aqi: 'বাতাসের গুণমান (US AQI)', pm25: 'সূক্ষ্ম ধুলো PM2.5', wind: 'বাতাস', hum: 'আর্দ্রতা', find: 'খুঁজুন', searchPh: 'বা যেকোনো শহর লিখুন', back: 'ডেটাসেটে ফিরে যান', figCap: 'মাস অনুযায়ী গড় তাপমাত্রা' },
@@ -2568,6 +2665,7 @@ window.ACLStore = (function () {
     $('#w-citylab').textContent = t('cityLab');
     $('#w-search').setAttribute('placeholder', t('searchPh'));
     $('#w-go').textContent = t('find');
+    var gb = $('#w-geo'); if (gb) gb.textContent = t('geo');
     $('#w-back').textContent = t('back');
     $('#w-figcap').textContent = t('figCap') + ' · ' + c.n;
     $('#w-src').textContent = t('src');
@@ -2649,6 +2747,8 @@ window.ACLStore = (function () {
         if (c) load(c);
       });
       $('#w-go').addEventListener('click', doSearch);
+      var g = $('#w-geo');
+      if (g) { g.textContent = t('geo'); g.addEventListener('click', useMyLocation); }
       $('#w-search').addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });
       document.addEventListener('acl:lang', function () { paint(); });
       paint();
@@ -2656,6 +2756,60 @@ window.ACLStore = (function () {
     } else {
       paint();
     }
+  }
+
+  function geoNote(msg, kind) {
+    var n = $('#w-note'); if (!n) return;
+    n.textContent = msg;
+    n.setAttribute('data-mode', kind || 'fail');
+  }
+
+  function nearestKnown(lat, lon) {
+    var best = null, bd = 1e9;
+    CITIES.forEach(function (c) {
+      var dLat = (c.lat - lat) * 111, dLon = (c.lon - lon) * 111 * Math.cos(lat * Math.PI / 180);
+      var d = Math.sqrt(dLat * dLat + dLon * dLon);
+      if (d < bd) { bd = d; best = c; }
+    });
+    return bd <= 150 ? best : null;
+  }
+
+  function useMyLocation() {
+    if (!navigator.geolocation) { geoNote(t('geoDenied')); return; }
+    geoNote(t('geoBusy'), 'busy');
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var lat = pos.coords.latitude, lon = pos.coords.longitude;
+      var fallback = nearestKnown(lat, lon);
+      fetchJSON('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lon + '&localityLanguage=' + lang(), 8000)
+        .then(function (r) {
+          var name = (r && (r.city || r.locality || r.principalSubdivision)) || '';
+          var sub = (r && (r.principalSubdivision || r.countryName)) || '';
+          if (!name) {
+            if (!fallback) { geoNote(t('geoNoMatch')); return; }
+            name = t('geoNear') + ' ' + fallback.n; sub = fallback.s;
+          }
+          addAndLoad({ n: name, s: sub, lat: lat, lon: lon }, true);
+        })
+        .catch(function () {
+          if (!fallback) { geoNote(t('geoNoMatch')); return; }
+          addAndLoad({ n: t('geoNear') + ' ' + fallback.n, s: fallback.s, lat: lat, lon: lon }, true);
+        });
+    }, function (err) {
+      var code = err && err.code;
+      geoNote(code === 1 ? t('geoDenied') : code === 3 ? t('geoTimeout') : t('geoNoMatch'));
+    }, { enableHighAccuracy: false, timeout: 9000, maximumAge: 300000 });
+  }
+
+  function addAndLoad(city, fromGeo) {
+    var sel = $('#w-city');
+    var existing = CITIES.filter(function (c) { return c.n === city.n; })[0];
+    if (!existing) {
+      CITIES.push(city);
+      sel.insertAdjacentHTML('beforeend', '<option value="' + esc(city.n) + '">' + esc(city.n) + (city.s ? ', ' + esc(city.s) : '') + '</option>');
+    }
+    sel.value = city.n;
+    cur.fromGeo = !!fromGeo;
+    load(city);
   }
 
   function doSearch() {
