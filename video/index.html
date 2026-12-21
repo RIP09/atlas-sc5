@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AstroClimate Lens: 75-second pitch</title>
+<meta name="description" content="The 75-second narrated walkthrough of AstroClimate Lens, the SC5 Climate and Space Data Explorer.">
+<style>
+  :root{--bg:#05070C;--panel:#0B1018;--line:rgba(255,255,255,.14);--ink:#EEF2F8;--ink-2:#A7B2C0;--accent:#E4552A}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:1000px;margin:0 auto;padding:32px 20px 56px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+  .brand svg{display:block}
+  .name{font:600 17px/1.2 Georgia,"Times New Roman",serif}
+  .sub{font:500 10px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2)}
+  a.back{font-size:13px;color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--line);padding-bottom:1px}
+  a.back:hover{color:var(--ink);border-color:var(--ink)}
+  h1{font:600 clamp(22px,3vw,32px)/1.15 Georgia,"Times New Roman",serif;margin:0 0 6px}
+  .meta{color:var(--ink-2);font-size:13px;margin:0 0 18px}
+  .player{background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  video{display:block;width:100%;height:auto;background:#000}
+  .row{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:16px;font-size:13px;color:var(--ink-2)}
+  .row a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line-2,rgba(255,255,255,.3));padding-bottom:1px}
+  .row a:hover{color:var(--accent);border-color:var(--accent)}
+  footer{margin-top:34px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="./">
+      <img src="../logo.svg" width="30" height="30" alt="">
+      <span><span class="name">AstroClimate Lens</span><br><span class="sub">SC5 · climate &amp; space data explorer</span></span>
+    </a>
+    <a class="back" href="./">Open the live app</a>
+  </div>
+
+  <h1>The 75-second pitch</h1>
+  <p class="meta">Narrated walkthrough of the live build · English · 75 seconds · 1280 × 800</p>
+
+  <div class="player">
+    <video id="v" controls preload="metadata" playsinline width="1280" height="800" poster="poster.jpg">
+      <source src="pitch.mp4" type="video/mp4">
+      Your browser cannot play this video. <a href="pitch.mp4">Download it instead</a>.
+    </video>
+  </div>
+
+  <div class="row">
+    <a href="pitch.mp4">Download the file (MP4, 4.3 MB)</a>
+    <span>·</span>
+    <a href="./">Live app</a>
+    <span>·</span>
+    <a href="https://github.com/RIP09/atlas-sc5">Source repository</a>
+  </div>
+
+  <footer>AstroClimate Lens · ATLAS Hackathon 2026 · Track SC5 · Climate and Space Data Explorer · built by Deepanshu Murmu.</footer>
+</div>
+</body>
+</html>
