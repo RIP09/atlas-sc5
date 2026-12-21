@@ -401,6 +401,19 @@ html[data-theme="light"] body.hc .card-ds,html[data-theme="light"] body.hc .pane
 html[data-theme="dark"] .theme-btn .i-sun{display:block}
 html[data-theme="dark"] .theme-btn .i-moon{display:none}
 
+/* official sources block */
+.official{margin-top:1.5rem;border:1px solid var(--line);border-radius:16px;background:var(--panel);padding:18px 20px}
+.official h3{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2);margin:0 0 8px}
+.official p{font-size:.86rem;line-height:1.5;color:var(--ink-2);margin:0 0 14px;max-width:62ch}
+.off-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.off-list a{display:flex;flex-direction:column;gap:3px;padding:11px 13px;border:1px solid var(--line);border-radius:11px;font-size:.9rem;color:var(--ink);text-decoration:none;transition:border-color .2s var(--ease),background .2s var(--ease),transform .2s var(--ease)}
+.off-list a:hover,.off-list a:focus-visible{border-color:var(--line-2);background:var(--panel-2);transform:translateY(-1px)}
+.off-list a span{font-family:var(--mono);font-size:.66rem;letter-spacing:.03em;color:var(--muted)}
+.note-official{font-size:13.5px;color:var(--ink-2);line-height:1.55}
+.note-official a{color:var(--accent)}
+@media(max-width:640px){.off-list{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.off-list a,.off-list a:hover,.off-list a:focus-visible{transition:none;transform:none}}
+
 </style>
 <script>
 /* set the theme before first paint so a light-theme visitor never sees a dark flash */
@@ -602,6 +615,18 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){document.documen
       </figure>
       <p class="w-explain" id="w-explain"></p>
       <p class="w-src" id="w-src"></p>
+      <div class="official reveal" id="w-official">
+        <h3 data-i18n="offH">Official sources</h3>
+        <p data-i18n="offP">The tiles above come from Open-Meteo and NASA POWER because the official Indian portals need an API key or a registration before they will answer a browser. These links open the official bulletins directly.</p>
+        <ul class="off-list">
+          <li><a href="https://mausam.imd.gov.in/ranchi/" target="_blank" rel="noopener">Met Centre Ranchi<span>Jharkhand district forecasts and nowcasts</span></a></li>
+          <li><a href="https://mausam.imd.gov.in/" target="_blank" rel="noopener">IMD Mausam portal<span>National forecasts, warnings and bulletins</span></a></li>
+          <li><a href="https://airquality.cpcb.gov.in/ccr/#/caaqm-dashboard-all/caaqm-landing" target="_blank" rel="noopener">CPCB national AQI dashboard<span>City air quality, updated hourly</span></a></li>
+          <li><a href="https://ews.tropmet.res.in/" target="_blank" rel="noopener">IITM air-quality early warning<span>SAFAR-India's successor, Ministry of Earth Sciences</span></a></li>
+          <li><a href="https://sachet.ndma.gov.in/" target="_blank" rel="noopener">SACHET<span>NDMA disaster alerts, including lightning and heat</span></a></li>
+          <li><a href="https://bhuvan-app1.nrsc.gov.in/imd/" target="_blank" rel="noopener">Bhuvan-IMD geoportal<span>ISRO maps of rainfall and district weather</span></a></li>
+        </ul>
+      </div>
       <div class="w-nav"><button class="step" data-goto="explore" id="w-back">Back to the datasets</button></div>
     </div>
   </section>
@@ -684,6 +709,7 @@ document.documentElement.setAttribute('data-theme',t);}catch(e){document.documen
     <h4 data-i18n="noteWhere">Where these numbers came from</h4>
     <div id="note-status" style="font-size:13.5px;color:var(--ink-2);margin-bottom:6px"></div>
     <div id="note-sources"></div>
+    <p class="note-official">The live weather tiles use Open-Meteo and NASA POWER because the official Indian portals need an API key or a registration and refuse requests made directly from a web page. The app links to them instead: <a href="https://mausam.imd.gov.in/ranchi/" target="_blank" rel="noopener">Met Centre Ranchi</a>, <a href="https://mausam.imd.gov.in/" target="_blank" rel="noopener">IMD</a>, <a href="https://airquality.cpcb.gov.in/ccr/#/caaqm-dashboard-all/caaqm-landing" target="_blank" rel="noopener">CPCB</a>, <a href="https://ews.tropmet.res.in/" target="_blank" rel="noopener">IITM early warning</a>, <a href="https://sachet.ndma.gov.in/" target="_blank" rel="noopener">SACHET</a>, <a href="https://bhuvan-app1.nrsc.gov.in/imd/" target="_blank" rel="noopener">Bhuvan-IMD</a>.</p>
     <h4 data-i18n="noteHow">How the explanations are generated</h4>
     <p>The app does not call an AI service when you use it. Each dataset carries two hand-written explanations, one for Grades 6–8 and one for Grades 9–12, written against the real data. Where a sentence needs a number, the app calculates it from the same array that draws the chart and drops it into the sentence. That is why the words and the line always agree, and why switching the reading level never changes a number.</p>
     <p>The three starter-question answers are built the same way: a fixed short answer per question, with the figures computed live from the selected dataset. The AI was used during development to write the code, the explanation templates and these notes, not at runtime.</p>
@@ -1412,6 +1438,7 @@ window.I18N.ui = {
     moTitle: 'Motion', moP: 'Animations follow your device reduce-motion setting.',
     moAuto: 'Follow device', moOff: 'Reduce motion',
     a11yFoot: 'Everything here is a preference on this browser only. It is not sent anywhere.',
+    offH: 'Official sources', offP: 'The tiles above come from Open-Meteo and NASA POWER because the official Indian portals need an API key or a registration before they will answer a browser. These links open the official bulletins directly.',
     footNote: 'Sources & data note', footMethod: 'How explanations are written', refresh: 'Refresh from source',
     footer: 'AstroClimate Lens · built for ATLAS Hackathon 2026, track SC5',
     liveLine: 'Live from the publisher', snapshotLine: 'Bundled snapshot',
@@ -1452,6 +1479,7 @@ window.I18N.ui = {
     moTitle: 'मोशन', moP: 'एनिमेशन आपके डिवाइस की मोशन सेटिंग मानते हैं।',
     moAuto: 'डिवाइस के अनुसार', moOff: 'मोशन कम करें',
     a11yFoot: 'यहां सब कुछ सिर्फ़ इस ब्राउज़र की पसंद है। कहीं नहीं भेजा जाता।',
+    offH: 'सरकारी स्रोत', offP: 'ऊपर के आंकड़े Open-Meteo और NASA POWER से आते हैं, क्योंकि सरकारी भारतीय पोर्टल ब्राउज़र से जवाब देने से पहले API कुंजी या पंजीकरण मांगते हैं। ये कड़ियाँ सीधे सरकारी बुलेटिन खोलती हैं।',
     footNote: 'स्रोत और डेटा नोट', footMethod: 'व्याख्याएं कैसे लिखी गईं', refresh: 'स्रोत से ताज़ा करें',
     footer: 'AstroClimate Lens · ATLAS हैकाथॉन 2026, ट्रैक SC5',
     liveLine: 'प्रकाशक से सीधा', snapshotLine: 'साथ रखा स्नैपशॉट',
