@@ -318,6 +318,48 @@ body.hc :focus-visible{outline:3px solid #FFD166;outline-offset:3px}
 @media (max-width:640px){.a11y-grid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.card-ds .spark path.line{stroke-dashoffset:0!important}}
 
+/* ---------- language switcher ---------- */
+.lang-menu{position:fixed;z-index:60;top:64px;right:22px;background:#0A0F18;border:1px solid var(--line-2);border-radius:12px;padding:6px;box-shadow:0 24px 60px -20px #000;min-width:168px}
+.lang-menu[hidden]{display:none}
+.lang-menu button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border-radius:8px;font-size:13.5px;color:var(--ink-2);text-align:left}
+.lang-menu button:hover{background:var(--panel-2);color:var(--ink)}
+.lang-menu button[aria-selected="true"]{color:var(--ink);background:color-mix(in srgb, var(--accent) 16%, transparent)}
+.lang-menu .code{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted)}
+body[dir="rtl"] .lang-menu{right:auto;left:22px}
+@media (max-width:640px){.lang-menu{top:58px;right:12px;min-width:150px}}
+
+/* India-now panel */
+#screen-weather .lede{max-width:62ch}
+.w-controls{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:1.4rem 0 .4rem}
+.w-controls label{font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.w-controls select,.w-controls input{background:var(--surface,#141a20);color:inherit;border:1px solid var(--line,#2a3540);border-radius:8px;padding:.5rem .7rem;font:inherit;font-size:.95rem;min-height:44px}
+.w-controls input{flex:1 1 12rem;min-width:0}
+.w-controls .btn-ghost{min-height:44px}
+.w-note{font-family:var(--mono,monospace);font-size:.78rem;letter-spacing:.02em;opacity:.75;margin:.5rem 0 1.2rem}
+.w-note[data-mode="fail"]{color:#ffb4a2;opacity:1}
+.w-note[data-mode="live"]{color:#8ce99a;opacity:1}
+.pill-live{font-family:var(--mono,monospace);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;border:1px solid currentColor;border-radius:999px;padding:.12rem .5rem;margin-left:.5rem;opacity:.9}
+.pill-live[data-mode="live"]{color:#8ce99a}
+.pill-live[data-mode="snapshot"],.pill-live[data-mode="fail"]{color:#ffd8a8}
+.w-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.7rem;margin:0 0 1.6rem}
+.tile{border:1px solid var(--line,#2a3540);border-radius:12px;padding:.9rem 1rem;background:var(--surface,#141a20)}
+.tile b{display:block;font-family:var(--mono,monospace);font-size:1.7rem;line-height:1.1}
+.tile i{font-style:normal;font-family:var(--mono,monospace);font-size:.78rem;opacity:.7;margin-left:.25rem}
+.tile span{display:block;font-size:.78rem;opacity:.72;margin-top:.3rem}
+.w-fig{margin:0 0 1rem}
+.w-fig figcaption{font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-bottom:.5rem}
+#w-chart svg{width:100%;height:auto;display:block;overflow:visible}
+.w-grid{stroke:currentColor;stroke-opacity:.12;stroke-width:1}
+.w-tick{fill:currentColor;fill-opacity:.6;font-family:var(--mono,monospace);font-size:11px}
+.w-bar{fill:var(--accent,#e8b04b);fill-opacity:.85;transition:fill-opacity .15s}
+.w-bar:hover{fill-opacity:1}
+@media (prefers-reduced-motion:no-preference){.w-bar{animation:wbar .6s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i) * 28ms)}}
+@keyframes wbar{from{transform:scaleY(0);transform-origin:bottom}}
+.w-explain{max-width:66ch;font-size:1rem;line-height:1.65}
+.w-src{font-family:var(--mono,monospace);font-size:.72rem;opacity:.6;margin-top:.8rem}
+.w-nav{margin:1.6rem 0 3rem}
+@media(max-width:520px){.w-tiles{grid-template-columns:repeat(2,1fr)}.tile b{font-size:1.35rem}#w-chart .w-tick{font-size:21px}#w-chart .w-grid{stroke-width:1.4}}
+
 </style>
 </head>
 <body data-ds="temperature" class="ts-1">
@@ -338,13 +380,17 @@ body.hc :focus-visible{outline:3px solid #FFD166;outline-offset:3px}
       </span>
     </a>
     <nav class="steps" aria-label="Steps">
-      <button class="step" data-goto="explore" aria-current="true"><span class="num">1</span><span class="lbl">Explore</span></button>
-      <button class="step" data-goto="chart" disabled><span class="num">2</span><span class="lbl">Chart</span></button>
-      <button class="step" data-goto="learn" disabled><span class="num">3</span><span class="lbl">Learn</span></button>
+      <button class="step" data-goto="explore" aria-current="true"><span class="num">1</span><span class="lbl" data-i18n="explore">Explore</span></button>
+      <button class="step" data-goto="chart" disabled><span class="num">2</span><span class="lbl" data-i18n="chart">Chart</span></button>
+      <button class="step" data-goto="learn" disabled><span class="num">3</span><span class="lbl" data-i18n="learn">Learn</span></button>
     </nav>
     <div class="head-tools">
       <button class="status-pill" id="data-status" title="Where the numbers on this page come from">
         <span class="dot"></span><span class="txt" id="data-status-text">Loading</span>
+      </button>
+      <button class="head-btn lang-btn" id="lang-btn" aria-haspopup="listbox" aria-expanded="false" aria-label="Change language">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.2"/><path d="M1.6 8h12.8M8 1.6c1.9 2 2.9 4.1 2.9 6.4S9.9 12.4 8 14.4C6.1 12.4 5.1 10.3 5.1 8S6.1 3.6 8 1.6Z" stroke="currentColor" stroke-width="1.1"/></svg>
+        <span class="lbl" id="lang-label">EN</span>
       </button>
       <button class="head-btn" id="open-a11y" aria-label="Reading and accessibility options">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.4 12.6 6.2 3.4h1.2l3.8 9.2M3.9 9.4h5.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.6 6.2v6.4M10.9 8h3.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
@@ -352,10 +398,11 @@ body.hc :focus-visible{outline:3px solid #FFD166;outline-offset:3px}
       </button>
       <button class="head-btn" id="open-note">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.6" stroke="currentColor" stroke-width="1.3"/><path d="M8 7.2v4M8 4.9v.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-        <span class="lbl">Data note</span>
+        <span class="lbl" data-i18n="dataNote">Data note</span>
       </button>
     </div>
   </div>
+  <div class="lang-menu" id="lang-menu" role="listbox" aria-label="Language" hidden></div>
 </header>
 
 <main id="main">
@@ -363,15 +410,15 @@ body.hc :focus-visible{outline:3px solid #FFD166;outline-offset:3px}
   <section class="screen active" id="screen-explore" aria-labelledby="explore-h">
     <div class="wrap">
       <div class="hero">
-        <div class="eyebrow reveal" style="--i:0">SC5 · Climate &amp; Space Data Explorer</div>
-        <h1 class="reveal" id="explore-h" style="--i:1">Three real datasets.<br><em>No login, no jargon.</em></h1>
-        <p class="reveal" style="--i:2">Satellite measurements and observatory records, drawn as charts you can read in a minute. Pick one to start. Every number comes from NASA, NOAA and the Royal Observatory of Belgium.</p>
-        <p class="hint reveal" style="--i:3">Works on a phone · nothing to install · refreshes from source</p>
+        <div class="eyebrow reveal" style="--i:0" data-i18n="eyebrow">SC5 · Climate &amp; Space Data Explorer</div>
+        <h1 class="reveal" id="explore-h" style="--i:1"><span data-i18n="h1a">Three real datasets.</span><br><em data-i18n="h1b">No login, no jargon.</em></h1>
+        <p class="reveal" style="--i:2" data-i18n="heroP">Satellite measurements and observatory records, drawn as charts you can read in a minute. Pick one to start. Every number comes from NASA, NOAA and the Royal Observatory of Belgium.</p>
+        <p class="hint reveal" style="--i:3" data-i18n="heroHint">Works on a phone · nothing to install · refreshes from source</p>
       </div>
       <div class="cards" id="ds-cards"></div>
       <div class="explore-foot reveal" style="--i:5;margin-top:26px;display:flex;gap:12px;align-items:flex-start;padding:16px 18px;border:1px dashed var(--line-2);border-radius:14px;color:var(--muted);font-size:13px;max-width:780px">
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M8 1.6 14 4.4v4.2c0 3.2-2.6 5.3-6 6-3.4-.7-6-2.8-6-6V4.4L8 1.6Z" stroke="currentColor" stroke-width="1.2"/><path d="m5.6 8 1.7 1.7 3.2-3.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>The app tries to pull each series live from its publisher when the page opens. If a source cannot be reached from your browser, it falls back to a dated snapshot and says so in the Data note.</span>
+        <span data-i18n="exploreFoot">The app tries to pull each series live from its publisher when the page opens. If a source cannot be reached from your browser, it falls back to a dated snapshot and says so in the Data note.</span>
       </div>
     </div>
   </section>
@@ -383,7 +430,7 @@ body.hc :focus-visible{outline:3px solid #FFD166;outline-offset:3px}
         <div style="flex:1 1 340px">
           <button class="back-link" id="back-explore">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            All datasets
+            <span data-i18n="allDatasets">All datasets</span>
           </button>
           <h2 id="chart-h">Global temperature anomaly</h2>
           <p class="sub" id="chart-sub"></p>
@@ -395,8 +442,8 @@ body.hc :focus-visible{outline:3px solid #FFD166;outline-offset:3px}
         <div class="chart-bar">
           <div class="chart-title" id="chart-title-text"></div>
           <div class="seg" role="group" aria-label="Chart view">
-            <button data-view="yearly" aria-pressed="true">Yearly</button>
-            <button data-view="decade" aria-pressed="false">Decade average</button>
+            <button data-view="yearly" aria-pressed="true" data-i18n="yearly">Yearly</button>
+            <button data-view="decade" aria-pressed="false" data-i18n="decade">Decade average</button>
           </div>
         </div>
         <div id="chart-wrap"><div class="tip" id="chart-tip" role="status"></div></div>
@@ -406,11 +453,11 @@ body.hc :focus-visible{outline:3px solid #FFD166;outline-offset:3px}
       <div class="grid-2">
         <div class="panel explain-panel reveal" style="--i:1">
           <div class="panel-head">
-            <span class="panel-label">What this chart shows</span>
+            <span class="panel-label" data-i18n="whatShows">What this chart shows</span>
             <div class="level-seg" role="group" aria-label="Reading level">
-              <button data-level="plain" aria-pressed="false">Plain</button>
-              <button data-level="simple" aria-pressed="true">Grade 6–8</button>
-              <button data-level="detailed" aria-pressed="false">Grade 9–12</button>
+              <button data-level="plain" aria-pressed="false" data-i18n="plain">Plain</button>
+              <button data-level="simple" aria-pressed="true" data-i18n="g68">Grade 6–8</button>
+              <button data-level="detailed" aria-pressed="false" data-i18n="g912">Grade 9–12</button>
             </div>
           </div>
           <div class="explain-body" id="explain-text"></div>
@@ -420,13 +467,13 @@ body.hc :focus-visible{outline:3px solid #FFD166;outline-offset:3px}
           </div>
         </div>
         <div class="panel side-panel reveal" style="--i:2">
-          <div class="side-block"><h4>Three things to notice</h4><ul class="takes" id="takes-list"></ul></div>
-          <div class="analogy" id="analogy-box"><b>Think of it like</b><span id="analogy-text"></span></div>
+          <div class="side-block"><h4 data-i18n="notice">Three things to notice</h4><ul class="takes" id="takes-list"></ul></div>
+          <div class="analogy" id="analogy-box"><b data-i18n="thinkLike">Think of it like</b><span id="analogy-text"></span></div>
         </div>
       </div>
 
       <div class="panel ask-panel reveal" style="--i:3">
-        <div class="ask-head"><h3>Ask about this chart</h3><span class="small">Tap a question. Answers use the same data.</span></div>
+        <div class="ask-head"><h3 data-i18n="askTitle">Ask about this chart</h3><span class="small" data-i18n="askHint">Tap a question. Answers use the same data.</span></div>
         <div class="chips" id="chips"></div>
         <div class="answer" id="answer" role="region" aria-live="polite"></div>
       </div>
@@ -434,9 +481,9 @@ body.hc :focus-visible{outline:3px solid #FFD166;outline-offset:3px}
       <div class="nav-row">
         <button class="btn btn-ghost" id="btn-chart-back">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Back
+          <span data-i18n="back">Back</span>
         </button>
-        <button class="btn btn-primary" id="btn-chart-next">What did you learn?
+        <button class="btn btn-primary" id="btn-chart-next"><span data-i18n="next">What did you learn?</span>
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.5 3.5 11 8l-4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
@@ -447,42 +494,75 @@ body.hc :focus-visible{outline:3px solid #FFD166;outline-offset:3px}
   <section class="screen" id="screen-learn" aria-labelledby="learn-h">
     <div class="wrap">
       <div class="learn-head">
-        <h2 id="learn-h">What did you learn?</h2>
-        <p id="learn-sub">A quick recap, then three questions on what the chart showed. Nothing is saved, nothing is graded.</p>
+        <h2 id="learn-h" data-i18n="learnH">What did you learn?</h2>
+        <p id="learn-sub" data-i18n="learnP">A quick recap, then three questions on what the chart showed. Nothing is saved, nothing is graded.</p>
       </div>
       <div class="learn-grid">
         <div class="panel recap reveal">
-          <h3>Key takeaways</h3>
+          <h3 data-i18n="takeaways">Key takeaways</h3>
           <ul class="takes" id="recap-list"></ul>
           <div class="learn-source" id="learn-source"></div>
         </div>
         <div class="panel quiz reveal" style="--i:1">
-          <div class="quiz-top"><h3>Three-question check</h3><span class="qcount" id="quiz-count">0 of 3 answered</span></div>
+          <div class="quiz-top"><h3 data-i18n="quizTitle">Three-question check</h3><span class="qcount" id="quiz-count">0 of 3 answered</span></div>
           <div id="quiz-list"></div>
           <div class="score">
             <span class="val" id="score-text">Score: <b>—</b></span>
-            <button class="btn btn-ghost" id="quiz-reset" style="padding:8px 14px;font-size:13px">Try again</button>
+            <button class="btn btn-ghost" id="quiz-reset" style="padding:8px 14px;font-size:13px"><span data-i18n="tryAgain">Try again</span></button>
           </div>
         </div>
       </div>
       <div class="nav-row">
         <button class="btn btn-ghost" id="btn-learn-back">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3.5 5 8l4.5 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Back to the chart
+          <span data-i18n="backChart">Back to the chart</span>
         </button>
-        <button class="btn btn-primary" id="btn-learn-explore">Explore another dataset</button>
+        <button class="btn btn-primary" id="btn-learn-explore" data-i18n="another">Explore another dataset</button>
       </div>
+    </div>
+  </section>
+
+  <section class="screen" id="screen-weather" aria-labelledby="w-h">
+    <div class="wrap">
+      <p class="eyebrow reveal"><span id="w-eyebrow">India now</span> <span class="pill-live" id="w-pill" data-mode="snapshot">Snapshot</span></p>
+      <h1 id="w-h" class="reveal">What is the weather doing where you are?</h1>
+      <p class="lede reveal" id="w-p"></p>
+
+      <div class="w-controls reveal">
+        <label for="w-city" id="w-citylab">Town</label>
+        <select id="w-city"></select>
+        <input id="w-search" type="search" aria-label="Search for a town" placeholder="Or type any town">
+        <button id="w-go" class="btn-ghost">Find</button>
+      </div>
+
+      <p class="w-note" id="w-note" role="status" data-mode="busy">Asking Open-Meteo and NASA POWER…</p>
+
+      <div class="w-tiles reveal">
+        <div class="tile" id="w-temp"><b>–</b><i>°C</i><span data-wlab="temp">Temperature now</span></div>
+        <div class="tile" id="w-aqi"><b>–</b><i></i><span data-wlab="aqi">Air quality (US AQI)</span></div>
+        <div class="tile" id="w-pm25"><b>–</b><i>µg/m³</i><span data-wlab="pm25">Fine dust PM2.5</span></div>
+        <div class="tile" id="w-wind"><b>–</b><i>km/h</i><span data-wlab="wind">Wind</span></div>
+        <div class="tile" id="w-hum"><b>–</b><i>%</i><span data-wlab="hum">Humidity</span></div>
+      </div>
+
+      <figure class="w-fig reveal">
+        <figcaption id="w-figcap">Average temperature by month</figcaption>
+        <div id="w-chart"></div>
+      </figure>
+      <p class="w-explain" id="w-explain"></p>
+      <p class="w-src" id="w-src"></p>
+      <div class="w-nav"><button class="step" data-goto="explore" id="w-back">Back to the datasets</button></div>
     </div>
   </section>
 </main>
 
 <footer class="site-foot">
   <div class="wrap foot-row">
-    <span>AstroClimate Lens · built for ATLAS Hackathon 2026, track SC5</span>
+    <span data-i18n="footer">AstroClimate Lens · built for ATLAS Hackathon 2026, track SC5</span>
     <div class="foot-links">
-      <button id="foot-note">Sources &amp; data note</button>
-      <button id="foot-method">How explanations are written</button>
-      <button id="refresh-data">Refresh from source</button>
+      <button id="foot-note" data-i18n="footNote">Sources &amp; data note</button>
+      <button id="foot-method" data-i18n="footMethod">How explanations are written</button>
+      <button id="refresh-data" data-i18n="refresh">Refresh from source</button>
     </div>
   </div>
 </footer>
@@ -490,8 +570,8 @@ body.hc :focus-visible{outline:3px solid #FFD166;outline-offset:3px}
 <dialog id="a11y-dialog" aria-labelledby="a11y-h">
   <div class="dlg-head">
     <div>
-      <h3 id="a11y-h">Reading options</h3>
-      <p>Make the page easier to read. These settings stay on this device.</p>
+      <h3 id="a11y-h" data-i18n="a11yH">Reading options</h3>
+      <p data-i18n="a11yP">Make the page easier to read. These settings stay on this device.</p>
     </div>
     <button class="close-x" id="close-a11y" aria-label="Close reading options">
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -500,24 +580,24 @@ body.hc :focus-visible{outline:3px solid #FFD166;outline-offset:3px}
   <div class="dlg-body">
     <div class="a11y-grid">
       <div class="a11y-card">
-        <h5>Text size</h5>
-        <p>Bigger text everywhere, without breaking the layout.</p>
+        <h5 data-i18n="tsTitle">Text size</h5>
+        <p data-i18n="tsP">Bigger text everywhere, without breaking the layout.</p>
         <div class="a11y-ctrl" role="group" aria-label="Text size">
-          <button data-ts="1" aria-pressed="true">Normal</button>
-          <button data-ts="2" aria-pressed="false">Large</button>
-          <button data-ts="3" aria-pressed="false">Larger</button>
+          <button data-ts="1" aria-pressed="true" data-i18n="ts1">Normal</button>
+          <button data-ts="2" aria-pressed="false" data-i18n="ts2">Large</button>
+          <button data-ts="3" aria-pressed="false" data-i18n="ts3">Larger</button>
         </div>
       </div>
       <div class="a11y-card">
-        <h5>Contrast</h5>
-        <p>White text on solid black, stronger borders.</p>
+        <h5 data-i18n="hcTitle">Contrast</h5>
+        <p data-i18n="hcP">White text on solid black, stronger borders.</p>
         <div class="a11y-ctrl" role="group" aria-label="Contrast">
-          <button data-hc="off" aria-pressed="true">Standard</button>
-          <button data-hc="on" aria-pressed="false">High contrast</button>
+          <button data-hc="off" aria-pressed="true" data-i18n="hcOff">Standard</button>
+          <button data-hc="on" aria-pressed="false" data-i18n="hcOn">High contrast</button>
         </div>
       </div>
       <div class="a11y-card">
-        <h5>Reading level</h5>
+        <h5 data-i18n="lvlTitle">Reading level</h5>
         <p>Plain uses the shortest sentences. You can also switch it on the chart.</p>
         <div class="a11y-ctrl" role="group" aria-label="Reading level">
           <button data-lvl="plain" aria-pressed="false">Plain</button>
@@ -526,11 +606,11 @@ body.hc :focus-visible{outline:3px solid #FFD166;outline-offset:3px}
         </div>
       </div>
       <div class="a11y-card">
-        <h5>Motion</h5>
+        <h5 data-i18n="moTitle">Motion</h5>
         <p>Animations follow your device's reduce-motion setting.</p>
         <div class="a11y-ctrl" role="group" aria-label="Motion">
-          <button data-motion="auto" aria-pressed="true">Follow device</button>
-          <button data-motion="off" aria-pressed="false">Reduce motion</button>
+          <button data-motion="auto" aria-pressed="true" data-i18n="moAuto">Follow device</button>
+          <button data-motion="off" aria-pressed="false" data-i18n="moOff">Reduce motion</button>
         </div>
       </div>
     </div>
@@ -541,23 +621,23 @@ body.hc :focus-visible{outline:3px solid #FFD166;outline-offset:3px}
 <dialog id="data-note" aria-labelledby="note-h">
   <div class="dlg-head">
     <div>
-      <h3 id="note-h">Data note</h3>
-      <p id="note-sub">Every figure in this app comes from these public files. Nothing is simulated or estimated.</p>
+      <h3 id="note-h" data-i18n="noteH">Data note</h3>
+      <p id="note-sub" data-i18n="noteP">Every figure in this app comes from these public files. Nothing is simulated or estimated.</p>
     </div>
     <button class="close-x" id="close-note" aria-label="Close">
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
     </button>
   </div>
   <div class="dlg-body">
-    <h4>Where these numbers came from</h4>
+    <h4 data-i18n="noteWhere">Where these numbers came from</h4>
     <div id="note-status" style="font-size:13.5px;color:var(--ink-2);margin-bottom:6px"></div>
     <div id="note-sources"></div>
-    <h4>How the explanations are generated</h4>
+    <h4 data-i18n="noteHow">How the explanations are generated</h4>
     <p>The app does not call an AI service when you use it. Each dataset carries two hand-written explanations, one for Grades 6–8 and one for Grades 9–12, written against the real data. Where a sentence needs a number, the app calculates it from the same array that draws the chart and drops it into the sentence. That is why the words and the line always agree, and why switching the reading level never changes a number.</p>
     <p>The three starter-question answers are built the same way: a fixed short answer per question, with the figures computed live from the selected dataset. The AI was used during development to write the code, the explanation templates and these notes, not at runtime.</p>
-    <h4>Limits worth knowing</h4>
+    <h4 data-i18n="noteLimits">Limits worth knowing</h4>
     <p>Temperature values are land–ocean averages compared with the 1951–1980 average, so they differ slightly from other agencies that use a different baseline. Mauna Loa CO₂ is one clean-air site on a volcano in Hawaii, widely used as the global reference series. Sunspot counts are the official SILSO yearly means; counts before 1749 are reconstructed from historical records and are less certain than modern ones. A single year moving up or down is weather; a trend needs decades.</p>
-    <h4>Built with</h4>
+    <h4 data-i18n="noteBuilt">Built with</h4>
     <p>Plain HTML, CSS and JavaScript. Charts are drawn as SVG by hand. No frameworks, no trackers, no cookies, no login. A refresh fetches the publisher's file directly where the publisher allows it, and through a public text reader where it does not; if both fail the page keeps working on the bundled snapshot.</p>
   </div>
 </dialog>
@@ -1236,6 +1316,358 @@ window.DS.sunspots = {
 
 </script>
 <script>
+/* Interface strings. Content (explanations, questions) is translated separately in i18n-content.js. */
+window.I18N = window.I18N || {};
+window.I18N.langs = [
+  { code: 'en', label: 'English', short: 'EN' },
+  { code: 'hi', label: 'हिन्दी', short: 'हि' },
+  { code: 'mr', label: 'मराठी', short: 'मर' },
+  { code: 'bn', label: 'বাংলা', short: 'বাং' },
+  { code: 'ta', label: 'தமிழ்', short: 'தமி' },
+  { code: 'te', label: 'తెలుగు', short: 'తెలు' }
+];
+
+window.I18N.ui = {
+  en: {
+    explore: 'Explore', chart: 'Chart', learn: 'Learn',
+    dataNote: 'Data note', readingOptions: 'Aa', statusLoading: 'Loading',
+    statusBusy: 'Refreshing', statusLive: 'Live', statusSnapshot: 'Snapshot',
+    eyebrow: 'SC5 · Climate & Space Data Explorer',
+    h1a: 'Three real datasets.', h1b: 'No login, no jargon.',
+    heroP: 'Satellite measurements and observatory records, drawn as charts you can read in a minute. Pick one to start. Every number comes from NASA, NOAA and the Royal Observatory of Belgium.',
+    heroHint: 'Works on a phone · nothing to install · refreshes from source',
+    exploreFoot: 'The app tries to pull each series live from its publisher when the page opens. If a source cannot be reached from your browser, it falls back to a dated snapshot and says so in the Data note.',
+    cta: 'Explore the chart', allDatasets: 'All datasets',
+    whatShows: 'What this chart shows', plain: 'Plain', g68: 'Grade 6–8', g912: 'Grade 9–12',
+    notice: 'Three things to notice', thinkLike: 'Think of it like',
+    askTitle: 'Ask about this chart', askHint: 'Tap a question. Answers use the same data.',
+    back: 'Back', next: 'What did you learn?',
+    learnH: 'What did you learn?',
+    learnP: 'A quick recap, then three questions on what the chart showed. Nothing is saved, nothing is graded.',
+    takeaways: 'Key takeaways', whereFrom: 'Where this comes from', openData: 'Open the published data file',
+    quizTitle: 'Three-question check', answered: 'answered', score: 'Score', tryAgain: 'Try again',
+    backChart: 'Back to the chart', another: 'Explore another dataset',
+    noteH: 'Data note', noteP: 'Every figure in this app comes from these public files. Nothing is simulated or estimated.',
+    noteWhere: 'Where these numbers came from', noteHow: 'How the explanations are generated',
+    noteLimits: 'Limits worth knowing', noteBuilt: 'Built with',
+    a11yH: 'Reading options', a11yP: 'Make the page easier to read. These settings stay on this device.',
+    tsTitle: 'Text size', tsP: 'Bigger text everywhere, without breaking the layout.',
+    ts1: 'Normal', ts2: 'Large', ts3: 'Larger',
+    hcTitle: 'Contrast', hcP: 'White text on solid black, stronger borders.',
+    hcOff: 'Standard', hcOn: 'High contrast',
+    lvlTitle: 'Reading level', lvlP: 'Plain uses the shortest sentences. You can also switch it on the chart.',
+    moTitle: 'Motion', moP: 'Animations follow your device reduce-motion setting.',
+    moAuto: 'Follow device', moOff: 'Reduce motion',
+    a11yFoot: 'Everything here is a preference on this browser only. It is not sent anywhere.',
+    footNote: 'Sources & data note', footMethod: 'How explanations are written', refresh: 'Refresh from source',
+    footer: 'AstroClimate Lens · built for ATLAS Hackathon 2026, track SC5',
+    liveLine: 'Live from the publisher', snapshotLine: 'Bundled snapshot',
+    langLabel: 'Language', sourcePill: 'Source', decade: 'Decade average', yearly: 'Yearly', decadeTip: 'Average of the {y}s',
+    readNotePlain: 'Shortest sentences, same numbers. Written for the youngest readers.',
+    readNoteSimple: 'Written for Grades 6–8. Every figure is calculated from the same data that draws the chart.',
+    readNoteDetailed: 'Written for Grades 9–12. Same data, more detail on method and uncertainty.'
+  },
+  hi: {
+    explore: 'खोजें', chart: 'चार्ट', learn: 'सीखें',
+    dataNote: 'डेटा नोट', readingOptions: 'Aa', statusLoading: 'लोड हो रहा है',
+    statusBusy: 'अपडेट हो रहा है', statusLive: 'लाइव', statusSnapshot: 'स्नैपशॉट',
+    eyebrow: 'SC5 · जलवायु और अंतरिक्ष डेटा एक्सप्लोरर',
+    h1a: 'तीन असली डेटासेट।', h1b: 'न लॉगिन, न कठिन शब्द।',
+    heroP: 'सैटेलाइट माप और वेधशाला के रिकॉर्ड, ऐसे चार्ट में जिन्हें आप एक मिनट में पढ़ सकते हैं। शुरू करने के लिए एक चुनें। हर आंकड़ा NASA, NOAA और बेल्जियम की रॉयल वेधशाला से आता है।',
+    heroHint: 'फोन पर चलता है · कुछ इंस्टॉल नहीं करना · स्रोत से ताज़ा होता है',
+    exploreFoot: 'पेज खुलने पर ऐप हर सीरीज़ को उसके प्रकाशक से सीधे लाने की कोशिश करता है। अगर कोई स्रोत आपके ब्राउज़र से नहीं खुलता, तो वह तारीख वाले स्नैपशॉट पर चला जाता है और डेटा नोट में यह बता देता है।',
+    cta: 'चार्ट देखें', allDatasets: 'सभी डेटासेट',
+    whatShows: 'यह चार्ट क्या दिखाता है', plain: 'सरल', g68: 'कक्षा 6–8', g912: 'कक्षा 9–12',
+    notice: 'तीन बातें ध्यान दें', thinkLike: 'इसे ऐसे समझें',
+    askTitle: 'इस चार्ट के बारे में पूछें', askHint: 'कोई सवाल दबाएं। जवाब उसी डेटा से बनते हैं।',
+    back: 'पीछे', next: 'आपने क्या सीखा?',
+    learnH: 'आपने क्या सीखा?',
+    learnP: 'पहले छोटा सार, फिर चार्ट पर तीन सवाल। कुछ सेव नहीं होता, कोई नंबर नहीं दिया जाता।',
+    takeaways: 'मुख्य बातें', whereFrom: 'यह कहां से आया', openData: 'प्रकाशित डेटा फ़ाइल खोलें',
+    quizTitle: 'तीन सवाल की जांच', answered: 'जवाब दिए', score: 'स्कोर', tryAgain: 'फिर कोशिश करें',
+    backChart: 'चार्ट पर वापस', another: 'दूसरा डेटासेट देखें',
+    noteH: 'डेटा नोट', noteP: 'इस ऐप का हर आंकड़ा इन सार्वजनिक फ़ाइलों से आया है। कुछ भी बनाया या अनुमानित नहीं है।',
+    noteWhere: 'ये आंकड़े कहां से आए', noteHow: 'व्याख्याएं कैसे बनती हैं',
+    noteLimits: 'जानने योग्य सीमाएं', noteBuilt: 'किससे बना है',
+    a11yH: 'पढ़ने के विकल्प', a11yP: 'पेज को पढ़ना आसान बनाएं। ये सेटिंग्स इसी डिवाइस पर रहती हैं।',
+    tsTitle: 'अक्षर का आकार', tsP: 'हर जगह बड़े अक्षर, लेआउट बिना टूटे।',
+    ts1: 'सामान्य', ts2: 'बड़ा', ts3: 'और बड़ा',
+    hcTitle: 'कंट्रास्ट', hcP: 'काले पर सफेद अक्षर, गहरी सीमाएं।',
+    hcOff: 'सामान्य', hcOn: 'हाई कंट्रास्ट',
+    lvlTitle: 'पढ़ने का स्तर', lvlP: 'सरल में सबसे छोटे वाक्य हैं। इसे चार्ट पर भी बदल सकते हैं।',
+    moTitle: 'मोशन', moP: 'एनिमेशन आपके डिवाइस की मोशन सेटिंग मानते हैं।',
+    moAuto: 'डिवाइस के अनुसार', moOff: 'मोशन कम करें',
+    a11yFoot: 'यहां सब कुछ सिर्फ़ इस ब्राउज़र की पसंद है। कहीं नहीं भेजा जाता।',
+    footNote: 'स्रोत और डेटा नोट', footMethod: 'व्याख्याएं कैसे लिखी गईं', refresh: 'स्रोत से ताज़ा करें',
+    footer: 'AstroClimate Lens · ATLAS हैकाथॉन 2026, ट्रैक SC5',
+    liveLine: 'प्रकाशक से सीधा', snapshotLine: 'साथ रखा स्नैपशॉट',
+    langLabel: 'भाषा', sourcePill: 'स्रोत', decade: 'दशक औसत', yearly: 'हर साल', decadeTip: '{y} का दशक औसत',
+    readNotePlain: 'सबसे छोटे वाक्य, वही आंकड़े। सबसे छोटे पाठकों के लिए।',
+    readNoteSimple: 'कक्षा 6–8 के लिए लिखा। हर आंकड़ा उसी डेटा से निकाला जाता है जो चार्ट बनाता है।',
+    readNoteDetailed: 'कक्षा 9–12 के लिए लिखा। वही डेटा, तरीके और अनिश्चितता पर ज़्यादा विवरण।'
+  },
+  mr: {
+    explore: 'शोधा', chart: 'चार्ट', learn: 'शिका',
+    dataNote: 'डेटा नोंद', readingOptions: 'Aa', statusLoading: 'लोड होत आहे',
+    statusBusy: 'अद्ययावत होत आहे', statusLive: 'थेट', statusSnapshot: 'स्नॅपशॉट',
+    eyebrow: 'SC5 · हवामान आणि अवकाश डेटा एक्सप्लोरर',
+    h1a: 'तीन खरे डेटासेट.', h1b: 'लॉगिन नाही, अवघड शब्द नाहीत.',
+    heroP: 'उपग्रह मोजमापे आणि वेधशाळेच्या नोंदी, एका मिनिटात वाचता येतील अशा चार्टमध्ये. सुरुवातीसाठी एक निवडा. प्रत्येक आकडा NASA, NOAA आणि बेल्जियमच्या रॉयल वेधशाळेतून येतो.',
+    heroHint: 'फोनवर चालते · काहीही इंस्टॉल करायचे नाही · स्रोतावरून ताजे होते',
+    exploreFoot: 'पान उघडताच ॲप प्रत्येक मालिका तिच्या प्रकाशकाकडून थेट आणण्याचा प्रयत्न करते. स्रोत ब्राउझरमधून उघडत नसेल तर तारखेच्या स्नॅपशॉटवर जाते आणि डेटा नोंदीत तसे सांगते.',
+    cta: 'चार्ट पहा', allDatasets: 'सर्व डेटासेट',
+    whatShows: 'हा चार्ट काय दाखवतो', plain: 'सोपे', g68: 'इयत्ता 6–8', g912: 'इयत्ता 9–12',
+    notice: 'तीन गोष्टी लक्षात घ्या', thinkLike: 'असे समजा',
+    askTitle: 'या चार्टबद्दल विचारा', askHint: 'प्रश्न दाबा. उत्तरे त्याच डेटातून येतात.',
+    back: 'मागे', next: 'तुम्ही काय शिकलात?',
+    learnH: 'तुम्ही काय शिकलात?',
+    learnP: 'आधी छोटा सारांश, नंतर चार्टवर तीन प्रश्न. काही सेव्ह होत नाही, गुण दिले जात नाहीत.',
+    takeaways: 'मुख्य मुद्दे', whereFrom: 'हे कुठून आले', openData: 'प्रकाशित डेटा फाइल उघडा',
+    quizTitle: 'तीन प्रश्नांची तपासणी', answered: 'उत्तरे दिली', score: 'गुण', tryAgain: 'पुन्हा प्रयत्न',
+    backChart: 'चार्टवर परत', another: 'दुसरा डेटासेट पहा',
+    noteH: 'डेटा नोंद', noteP: 'या ॲपमधील प्रत्येक आकडा या सार्वजनिक फाइलींतून आला आहे. काहीही बनवलेले किंवा अंदाजित नाही.',
+    noteWhere: 'हे आकडे कुठून आले', noteHow: 'स्पष्टीकरणे कशी तयार होतात',
+    noteLimits: 'जाणून घेण्यासारखी मर्यादा', noteBuilt: 'कशाने बनले',
+    a11yH: 'वाचन पर्याय', a11yP: 'पान वाचायला सोपे करा. या सेटिंग्ज याच डिव्हाइसवर राहतात.',
+    tsTitle: 'अक्षरांचा आकार', tsP: 'सर्वत्र मोठे अक्षर, मांडणी न तुटता.',
+    ts1: 'नेहमी', ts2: 'मोठे', ts3: 'अजून मोठे',
+    hcTitle: 'कॉन्ट्रास्ट', hcP: 'काळ्यावर पांढरे अक्षर, ठळक सीमा.',
+    hcOff: 'नेहमी', hcOn: 'उच्च कॉन्ट्रास्ट',
+    lvlTitle: 'वाचन पातळी', lvlP: 'सोपे मध्ये सर्वात लहान वाक्ये. चार्टवरही बदलू शकता.',
+    moTitle: 'मोशन', moP: 'ॲनिमेशन तुमच्या डिव्हाइसची मोशन सेटिंग पाळतात.',
+    moAuto: 'डिव्हाइसनुसार', moOff: 'मोशन कमी करा',
+    a11yFoot: 'इथले सर्व फक्त या ब्राउझरची निवड आहे. कुठेही पाठवले जात नाही.',
+    footNote: 'स्रोत आणि डेटा नोंद', footMethod: 'स्पष्टीकरणे कशी लिहिली', refresh: 'स्रोतावरून ताजे करा',
+    footer: 'AstroClimate Lens · ATLAS हॅकाथॉन 2026, ट्रॅक SC5',
+    liveLine: 'प्रकाशकाकडून थेट', snapshotLine: 'सोबतचा स्नॅपशॉट',
+    langLabel: 'भाषा', sourcePill: 'स्रोत', decade: 'दशक सरासरी', yearly: 'दरवर्षी', decadeTip: '{y} चा दशक सरासरी',
+    readNotePlain: 'सर्वात लहान वाक्ये, तेच आकडे. लहान वाचकांसाठी.',
+    readNoteSimple: 'इयत्ता 6–8 साठी लिहिले. प्रत्येक आकडा त्याच डेटातून काढला जातो जो चार्ट काढतो.',
+    readNoteDetailed: 'इयत्ता 9–12 साठी लिहिले. तोच डेटा, पद्धत आणि अनिश्चिततेवर अधिक तपशील.'
+  },
+  bn: {
+    explore: 'ঘুরে দেখুন', chart: 'চার্ট', learn: 'শিখুন',
+    dataNote: 'ডেটা নোট', readingOptions: 'Aa', statusLoading: 'লোড হচ্ছে',
+    statusBusy: 'আপডেট হচ্ছে', statusLive: 'লাইভ', statusSnapshot: 'স্ন্যাপশট',
+    eyebrow: 'SC5 · জলবায়ু ও মহাকাশ ডেটা এক্সপ্লোরার',
+    h1a: 'তিনটি আসল ডেটাসেট।', h1b: 'লগইন নেই, কঠিন শব্দ নেই।',
+    heroP: 'স্যাটেলাইট মাপ ও মানমন্দিরের রেকর্ড, এমন চার্টে যা এক মিনিটে পড়া যায়। শুরু করতে একটি বেছে নিন। প্রতিটি সংখ্যা NASA, NOAA ও বেলজিয়ামের রয়্যাল অবজারভেটরি থেকে আসে।',
+    heroHint: 'ফোনে চলে · কিছু ইনস্টল করতে হয় না · উৎস থেকে হালনাগাদ হয়',
+    exploreFoot: 'পাতা খোলার সময় অ্যাপটি প্রতিটি সিরিজ প্রকাশকের কাছ থেকে সরাসরি আনার চেষ্টা করে। কোনো উৎস ব্রাউজার থেকে না খুললে তারিখযুক্ত স্ন্যাপশটে চলে যায় এবং ডেটা নোটে তা জানায়।',
+    cta: 'চার্ট দেখুন', allDatasets: 'সব ডেটাসেট',
+    whatShows: 'এই চার্ট কী দেখায়', plain: 'সহজ', g68: 'শ্রেণি ৬–৮', g912: 'শ্রেণি ৯–১২',
+    notice: 'তিনটি বিষয় খেয়াল করুন', thinkLike: 'এভাবে ভাবুন',
+    askTitle: 'এই চার্ট সম্পর্কে জিজ্ঞাসা করুন', askHint: 'প্রশ্নে চাপ দিন। উত্তর একই ডেটা থেকে আসে।',
+    back: 'পিছনে', next: 'আপনি কী শিখলেন?',
+    learnH: 'আপনি কী শিখলেন?',
+    learnP: 'আগে ছোট সারসংক্ষেপ, তারপর চার্ট নিয়ে তিনটি প্রশ্ন। কিছু সংরক্ষণ হয় না, নম্বর দেওয়া হয় না।',
+    takeaways: 'মূল বিষয়', whereFrom: 'এটি কোথা থেকে এসেছে', openData: 'প্রকাশিত ডেটা ফাইল খুলুন',
+    quizTitle: 'তিন প্রশ্নের যাচাই', answered: 'উত্তর দেওয়া হয়েছে', score: 'স্কোর', tryAgain: 'আবার চেষ্টা',
+    backChart: 'চার্টে ফিরুন', another: 'অন্য ডেটাসেট দেখুন',
+    noteH: 'ডেটা নোট', noteP: 'এই অ্যাপের প্রতিটি সংখ্যা এই সর্বজনীন ফাইল থেকে এসেছে। কিছুই বানানো বা অনুমান করা নয়।',
+    noteWhere: 'এই সংখ্যাগুলো কোথা থেকে এল', noteHow: 'ব্যাখ্যা কীভাবে তৈরি হয়',
+    noteLimits: 'জানা দরকার এমন সীমা', noteBuilt: 'যা দিয়ে তৈরি',
+    a11yH: 'পড়ার বিকল্প', a11yP: 'পাতা পড়া সহজ করুন। এই সেটিংস এই ডিভাইসেই থাকে।',
+    tsTitle: 'অক্ষরের আকার', tsP: 'সব জায়গায় বড় অক্ষর, লেআউট না ভেঙে।',
+    ts1: 'স্বাভাবিক', ts2: 'বড়', ts3: 'আরও বড়',
+    hcTitle: 'কনট্রাস্ট', hcP: 'কালোর উপর সাদা অক্ষর, গাঢ় সীমানা।',
+    hcOff: 'স্বাভাবিক', hcOn: 'উচ্চ কনট্রাস্ট',
+    lvlTitle: 'পড়ার স্তর', lvlP: 'সহজে সবচেয়ে ছোট বাক্য। চার্টেও বদলাতে পারেন।',
+    moTitle: 'মোশন', moP: 'অ্যানিমেশন আপনার ডিভাইসের মোশন সেটিং মানে।',
+    moAuto: 'ডিভাইস অনুযায়ী', moOff: 'মোশন কমান',
+    a11yFoot: 'এখানে সব কিছু শুধু এই ব্রাউজারের পছন্দ। কোথাও পাঠানো হয় না।',
+    footNote: 'উৎস ও ডেটা নোট', footMethod: 'ব্যাখ্যা কীভাবে লেখা', refresh: 'উৎস থেকে হালনাগাদ',
+    footer: 'AstroClimate Lens · ATLAS হ্যাকাথন 2026, ট্র্যাক SC5',
+    liveLine: 'প্রকাশক থেকে সরাসরি', snapshotLine: 'সঙ্গে রাখা স্ন্যাপশট',
+    langLabel: 'ভাষা', sourcePill: 'উৎস', decade: 'দশক গড়', yearly: 'প্রতি বছর', decadeTip: '{y} এর দশক গড়',
+    readNotePlain: 'সবচেয়ে ছোট বাক্য, একই সংখ্যা। ছোট পাঠকদের জন্য।',
+    readNoteSimple: 'শ্রেণি ৬–৮ এর জন্য লেখা। প্রতিটি সংখ্যা সেই ডেটা থেকেই নেওয়া যা চার্ট আঁকে।',
+    readNoteDetailed: 'শ্রেণি ৯–১২ এর জন্য লেখা। একই ডেটা, পদ্ধতি ও অনিশ্চয়তা নিয়ে বেশি বিবরণ।'
+  },
+  ta: {
+    explore: 'ஆராய்', chart: 'வரைபடம்', learn: 'கற்போம்',
+    dataNote: 'தரவு குறிப்பு', readingOptions: 'Aa', statusLoading: 'ஏற்றுகிறது',
+    statusBusy: 'புதுப்பிக்கிறது', statusLive: 'நேரலை', statusSnapshot: 'ஸ்னாப்ஷாட்',
+    eyebrow: 'SC5 · காலநிலை மற்றும் விண்வெளி தரவு ஆய்வி',
+    h1a: 'மூன்று உண்மையான தரவுத்தொகுப்புகள்.', h1b: 'உள்நுழைவு இல்லை, கடினச் சொற்கள் இல்லை.',
+    heroP: 'செயற்கைக்கோள் அளவீடுகளும் வானிலை ஆய்வுக்கூடப் பதிவுகளும், ஒரு நிமிடத்தில் படிக்கக்கூடிய வரைபடங்களாக. தொடங்க ஒன்றைத் தேர்ந்தெடுங்கள். ஒவ்வொரு எண்ணும் NASA, NOAA மற்றும் பெல்ஜியம் அரச ஆய்வுக்கூடத்திலிருந்து வருகிறது.',
+    heroHint: 'மொபைலில் இயங்கும் · நிறுவல் தேவையில்லை · மூலத்திலிருந்து புதுப்பிக்கும்',
+    exploreFoot: 'பக்கம் திறக்கும்போது ஒவ்வொரு தொடரையும் வெளியிட்டவரிடமிருந்து நேரடியாக எடுக்க முயல்கிறது. ஏதேனும் மூலம் உலாவியில் திறக்காவிட்டால் தேதியிட்ட ஸ்னாப்ஷாட்டுக்கு மாறி, தரவு குறிப்பில் தெரிவிக்கும்.',
+    cta: 'வரைபடத்தைப் பார்', allDatasets: 'எல்லா தரவுத்தொகுப்புகள்',
+    whatShows: 'இந்த வரைபடம் காட்டுவது', plain: 'எளிய', g68: 'வகுப்பு 6–8', g912: 'வகுப்பு 9–12',
+    notice: 'கவனிக்க மூன்று விஷயங்கள்', thinkLike: 'இப்படி நினைத்துப் பாருங்கள்',
+    askTitle: 'இந்த வரைபடம் பற்றிக் கேளுங்கள்', askHint: 'ஒரு கேள்வியைத் தட்டுங்கள். பதில்கள் அதே தரவிலிருந்து.',
+    back: 'பின்', next: 'நீங்கள் என்ன கற்றீர்கள்?',
+    learnH: 'நீங்கள் என்ன கற்றீர்கள்?',
+    learnP: 'முதலில் சுருக்கம், பிறகு வரைபடம் பற்றி மூன்று கேள்விகள். எதுவும் சேமிக்கப்படாது, மதிப்பெண் தரப்படாது.',
+    takeaways: 'முக்கியக் குறிப்புகள்', whereFrom: 'இது எங்கிருந்து வந்தது', openData: 'வெளியிடப்பட்ட தரவுக் கோப்பைத் திற',
+    quizTitle: 'மூன்று கேள்விச் சோதனை', answered: 'பதிலளித்தவை', score: 'மதிப்பெண்', tryAgain: 'மீண்டும் முயற்சி',
+    backChart: 'வரைபடத்துக்குத் திரும்பு', another: 'வேறு தரவுத்தொகுப்பைப் பார்',
+    noteH: 'தரவு குறிப்பு', noteP: 'இந்தப் பயன்பாட்டில் உள்ள ஒவ்வொரு எண்ணும் இந்தப் பொதுக் கோப்புகளிலிருந்து வருகிறது. எதுவும் கற்பனையோ மதிப்பீடோ அல்ல.',
+    noteWhere: 'இந்த எண்கள் எங்கிருந்து வந்தன', noteHow: 'விளக்கங்கள் எப்படி உருவாகின்றன',
+    noteLimits: 'அறிய வேண்டிய வரம்புகள்', noteBuilt: 'எதனால் உருவானது',
+    a11yH: 'படிக்கும் விருப்பங்கள்', a11yP: 'பக்கத்தை எளிதாகப் படிக்கச் செய்யுங்கள். இந்த அமைப்புகள் இந்தச் சாதனத்தில் மட்டும்.',
+    tsTitle: 'எழுத்து அளவு', tsP: 'எல்லா இடங்களிலும் பெரிய எழுத்து, அமைப்பு உடையாமல்.',
+    ts1: 'இயல்பு', ts2: 'பெரிய', ts3: 'மிகப் பெரிய',
+    hcTitle: 'மாறுபாடு', hcP: 'கருப்பில் வெள்ளை எழுத்து, வலுவான எல்லைகள்.',
+    hcOff: 'இயல்பு', hcOn: 'அதிக மாறுபாடு',
+    lvlTitle: 'படிக்கும் நிலை', lvlP: 'எளியில் மிகச் சிறிய வாக்கியங்கள். வரைபடத்திலும் மாற்றலாம்.',
+    moTitle: 'இயக்கம்', moP: 'அனிமேஷன் உங்கள் சாதனத்தின் இயக்க அமைப்பைப் பின்பற்றும்.',
+    moAuto: 'சாதனத்தின்படி', moOff: 'இயக்கத்தைக் குறை',
+    a11yFoot: 'இங்குள்ள அனைத்தும் இந்த உலாவியின் விருப்பம் மட்டுமே. எங்கும் அனுப்பப்படுவதில்லை.',
+    footNote: 'மூலங்கள் & தரவு குறிப்பு', footMethod: 'விளக்கங்கள் எப்படி எழுதப்பட்டன', refresh: 'மூலத்திலிருந்து புதுப்பி',
+    footer: 'AstroClimate Lens · ATLAS ஹேக்கத்தான் 2026, தடம் SC5',
+    liveLine: 'வெளியிட்டவரிடமிருந்து நேரலை', snapshotLine: 'உடன் வைத்த ஸ்னாப்ஷாட்',
+    langLabel: 'மொழி', sourcePill: 'மூலம்', decade: 'தசாப்த சராசரி', yearly: 'ஆண்டுதோறும்', decadeTip: '{y} தசாப்த சராசரி',
+    readNotePlain: 'மிகச் சிறிய வாக்கியங்கள், அதே எண்கள். சிறு வாசகர்களுக்கு.',
+    readNoteSimple: 'வகுப்பு 6–8 க்காக எழுதப்பட்டது. ஒவ்வொரு எண்ணும் வரைபடம் வரையும் அதே தரவிலிருந்து கணக்கிடப்படுகிறது.',
+    readNoteDetailed: 'வகுப்பு 9–12 க்காக எழுதப்பட்டது. அதே தரவு, முறை மற்றும் நிச்சயமற்ற தன்மை பற்றி கூடுதல் விவரம்.'
+  },
+  te: {
+    explore: 'అన్వేషించు', chart: 'చార్ట్', learn: 'నేర్చుకో',
+    dataNote: 'డేటా నోట్', readingOptions: 'Aa', statusLoading: 'లోడ్ అవుతోంది',
+    statusBusy: 'అప్‌డేట్ అవుతోంది', statusLive: 'లైవ్', statusSnapshot: 'స్నాప్‌షాట్',
+    eyebrow: 'SC5 · వాతావరణం మరియు అంతరిక్ష డేటా ఎక్స్‌ప్లోరర్',
+    h1a: 'మూడు నిజమైన డేటాసెట్‌లు.', h1b: 'లాగిన్ లేదు, కఠిన పదాలు లేవు.',
+    heroP: 'ఉపగ్రహ కొలతలు, అబ్జర్వేటరీ రికార్డులు, ఒక నిమిషంలో చదవగల చార్టులుగా. ప్రారంభించడానికి ఒకటి ఎంచుకోండి. ప్రతి సంఖ్య NASA, NOAA మరియు బెల్జియం రాయల్ అబ్జర్వేటరీ నుండి వస్తుంది.',
+    heroHint: 'ఫోన్‌లో పనిచేస్తుంది · ఇన్‌స్టాల్ అవసరం లేదు · మూలం నుండి తాజాగా',
+    exploreFoot: 'పేజీ తెరిచినప్పుడు యాప్ ప్రతి సిరీస్‌ను దాని ప్రచురణకర్త నుండి నేరుగా తెచ్చుకోవడానికి ప్రయత్నిస్తుంది. ఏదైనా మూలం బ్రౌజర్‌లో తెరవకపోతే తేదీ ఉన్న స్నాప్‌షాట్‌కు మారి, డేటా నోట్‌లో చెబుతుంది.',
+    cta: 'చార్ట్ చూడండి', allDatasets: 'అన్ని డేటాసెట్‌లు',
+    whatShows: 'ఈ చార్ట్ ఏమి చూపిస్తుంది', plain: 'సరళం', g68: 'తరగతి 6–8', g912: 'తరగతి 9–12',
+    notice: 'గమనించాల్సిన మూడు విషయాలు', thinkLike: 'ఇలా అనుకోండి',
+    askTitle: 'ఈ చార్ట్ గురించి అడగండి', askHint: 'ప్రశ్నను తట్టండి. సమాధానాలు అదే డేటా నుండి.',
+    back: 'వెనుకకు', next: 'మీరు ఏం నేర్చుకున్నారు?',
+    learnH: 'మీరు ఏం నేర్చుకున్నారు?',
+    learnP: 'మొదట చిన్న సారాంశం, తర్వాత చార్ట్‌పై మూడు ప్రశ్నలు. ఏదీ సేవ్ కాదు, మార్కులు ఇవ్వరు.',
+    takeaways: 'ముఖ్య అంశాలు', whereFrom: 'ఇది ఎక్కడి నుండి వచ్చింది', openData: 'ప్రచురిత డేటా ఫైల్ తెరవండి',
+    quizTitle: 'మూడు ప్రశ్నల పరీక్ష', answered: 'సమాధానాలు', score: 'స్కోరు', tryAgain: 'మళ్లీ ప్రయత్నించు',
+    backChart: 'చార్ట్‌కు తిరిగి', another: 'మరో డేటాసెట్ చూడండి',
+    noteH: 'డేటా నోట్', noteP: 'ఈ యాప్‌లోని ప్రతి సంఖ్య ఈ పబ్లిక్ ఫైల్‌ల నుండి వచ్చింది. ఏదీ కల్పితం లేదా అంచనా కాదు.',
+    noteWhere: 'ఈ సంఖ్యలు ఎక్కడి నుండి వచ్చాయి', noteHow: 'వివరణలు ఎలా తయారవుతాయి',
+    noteLimits: 'తెలుసుకోవాల్సిన పరిమితులు', noteBuilt: 'దేనితో నిర్మించబడింది',
+    a11yH: 'చదివే ఎంపికలు', a11yP: 'పేజీని సులభంగా చదవండి. ఈ సెట్టింగ్‌లు ఈ పరికరంలోనే ఉంటాయి.',
+    tsTitle: 'అక్షర పరిమాణం', tsP: 'అంతటా పెద్ద అక్షరాలు, లేఅవుట్ తెగకుండా.',
+    ts1: 'సాధారణం', ts2: 'పెద్దది', ts3: 'ఇంకా పెద్దది',
+    hcTitle: 'కాంట్రాస్ట్', hcP: 'నలుపుపై తెలుపు అక్షరాలు, బలమైన సరిహద్దులు.',
+    hcOff: 'సాధారణం', hcOn: 'అధిక కాంట్రాస్ట్',
+    lvlTitle: 'చదివే స్థాయి', lvlP: 'సరళంలో చిన్న వాక్యాలు. చార్ట్‌పై కూడా మార్చవచ్చు.',
+    moTitle: 'కదలిక', moP: 'యానిమేషన్ మీ పరికరం మోషన్ సెట్టింగ్‌ను పాటిస్తుంది.',
+    moAuto: 'పరికరం ప్రకారం', moOff: 'కదలిక తగ్గించు',
+    a11yFoot: 'ఇక్కడ ఉన్నదంతా ఈ బ్రౌజర్ ఎంపిక మాత్రమే. ఎక్కడికీ పంపబడదు.',
+    footNote: 'మూలాలు & డేటా నోట్', footMethod: 'వివరణలు ఎలా రాయబడ్డాయి', refresh: 'మూలం నుండి తాజాగా',
+    footer: 'AstroClimate Lens · ATLAS హ్యాకథాన్ 2026, ట్రాక్ SC5',
+    liveLine: 'ప్రచురణకర్త నుండి లైవ్', snapshotLine: 'తోటి స్నాప్‌షాట్',
+    langLabel: 'భాష', sourcePill: 'మూలం', decade: 'దశాబ్ద సగటు', yearly: 'ప్రతి సంవత్సరం', decadeTip: '{y} దశాబ్ద సగటు',
+    readNotePlain: 'అతి చిన్న వాక్యాలు, అదే సంఖ్యలు. చిన్న పాఠకులకు.',
+    readNoteSimple: 'తరగతి 6–8 కోసం రాయబడింది. ప్రతి సంఖ్య చార్ట్ గీసే అదే డేటా నుండి లెక్కించబడుతుంది.',
+    readNoteDetailed: 'తరగతి 9–12 కోసం రాయబడింది. అదే డేటా, పద్ధతి మరియు అనిశ్చితిపై ఎక్కువ వివరాలు.'
+  }
+};
+
+</script>
+<script>
+/* Hindi content. Numbers stay computed: {placeholders} are filled from the live data. */
+window.I18N = window.I18N || {};
+window.I18N.content = {
+  hi: {
+    temperature: {
+      cardName: 'तापमान में बदलाव',
+      name: 'वैश्विक तापमान में बदलाव',
+      sub: 'हर साल पूरी धरती 1951–1980 के औसत से कितनी गर्म या ठंडी थी।',
+      labels: { y: '°C बनाम 1951–1980', x: 'साल', decade: 'दशक' },
+      explain: {
+        plain: 'यह चार्ट दिखाता है कि हर साल पूरी धरती कितनी गर्म थी। बीच की डैश लाइन 1951 से 1980 का औसत है। लाइन से ऊपर का बिंदु मतलब वह साल औसत से गर्म था।\n\n{firstYear} में धरती उस औसत से थोड़ी ठंडी थी। {lastYear} में यह लगभग {lastAbs} डिग्री गर्म थी।\n\nकुछ साल ऊपर जाते हैं, कुछ नीचे। लंबे समय में लाइन ऊपर जाती है।',
+        simple: 'इस चार्ट का हर बिंदु एक साल है। बीच की डैश लाइन 1951 से 1980 का औसत विश्व तापमान है, इसे आधार कहते हैं। आधार से ऊपर का बिंदु मतलब वह साल गर्म था, नीचे का मतलब ठंडा।\n\n{firstYear} में धरती आधार से {firstAbs} °C ठंडी थी। {lastYear} में यह {last} °C थी। यानी {n} सालों में लगभग {changeAbs} °C का बदलाव।\n\nलाइन सीधी नहीं है। कुछ साल ऊपर उछलते हैं, जैसे {maxYear}, कुछ नीचे जाते हैं। ये उछाल अल नीनो, ला नीना और बड़े ज्वालामुखी विस्फोटों से आते हैं। लेकिन लंबी दिशा ऊपर की है।',
+        detailed: 'ये NASA के GISTEMP v4 से सालाना भूमि और समुद्र के तापमान के अंतर हैं, जो 1951–1980 के औसत की तुलना में नापे गए हैं। 1880 से यंत्रों का कवरेज इतना फैल गया कि वैश्विक औसत बनाया जा सके, इसीलिए सीरीज़ वहीं से शुरू होती है।\n\nसाल-दर-साल बदलाव मुख्य रूप से छोटी अवधि के कारकों से आता है: ENSO, ज्वालामुखी की राख और बर्फ के कवर में बदलाव। इसलिए एक साल कोई ट्रेंड नहीं होता; दशक का औसत ईमानदार इकाई है। {lastDecadeYear} का दशक {lastDecade} °C रहा और {lastYear} तक के दस साल {last10} °C।\n\n{above1Count} साल +1 °C या उससे ऊपर हैं, पहला {firstAbove1} में। रिकॉर्ड का सबसे गर्म साल {maxYear} है, {max} °C; सबसे ठंडा {minYear}, {min} °C।'
+      },
+      takes: {
+        plain: ['सबसे गर्म साल {maxYear} है।', 'आखिरी दस साल सबसे गर्म दस साल हैं।', 'लाइन 100 साल से ऊपर जा रही है।'],
+        simple: ['{maxYear} इस चार्ट का सबसे गर्म साल है, {max} °C ऊपर।', 'पांच सबसे गर्म साल सब {top5Year} या उसके बाद के हैं।', '{lastDecadeYear} का दशक {lastDecade} °C रहा, जबकि {firstDecadeYear} का दशक {firstDecade} °C था।'],
+        detailed: ['सबसे गर्म {maxYear} ({max} °C), सबसे ठंडा {minYear} ({min} °C)।', 'दशक का औसत {firstDecadeYear} में {firstDecade} °C से {lastDecadeYear} में {lastDecade} °C तक बढ़ा; आखिरी दस साल {last10} °C।', '{firstAbove1} के बाद हर साल कम से कम +1 °C रहा है।']
+      },
+      analogy: {
+        plain: 'सोचिए स्टोव पर पानी का बड़ा बर्तन रखा है। उसे थोड़ा गर्म करने में भी बहुत ऊर्जा लगती है।',
+        simple: 'ओलिंपिक के तैराकी पूल को एक डिग्री गर्म करने में बहुत ऊर्जा लगती है। धरती भी वैसी ही है: औसत का एक डिग्री बहुत बड़ी मात्रा में फंसी हुई गर्मी है।',
+        detailed: 'दुकान की एक व्यस्त शनिवार की कमाई से कारोबार का अंदाज़ा नहीं लगता, दस साल के शनिवार से लगता है। एक गर्म साल मौसम है; लगातार तीस गर्म साल जलवायु।'
+      },
+      ask: [
+        { q: 'लाइन ऊपर क्यों जाती रहती है?', t: 'क्योंकि हवा में ग्रीनहाउस गैसें बढ़ गई हैं।', b: '1959 से मौना लोआ पर CO₂ 316 से 427 ppm हो गई, ज़्यादातर कोयला, तेल और गैस जलाने से। ये गैसें सूरज की रोशनी अंदर आने देती हैं पर गर्मी बाहर जाने में देरी करती हैं, इसलिए ऊर्जा जमा होती जाती है और औसत तापमान बढ़ता है। अल नीनो जैसे कारक कुछ साल ऊपर-नीचे करते हैं, पर {n} साल का लगातार चढ़ाव वे नहीं बना सकते।' },
+        { q: 'धरती के लिए इसका क्या मतलब है?', t: 'औसत का बढ़ना चरम मौसम की संभावना बदल देता है।', b: 'लू की घटनाएं बढ़ती हैं, कहीं बारिश तेज़ होती है और कहीं सूखा लंबा होता है, बर्फ पिघलने और पानी फैलने से समुद्र का स्तर बढ़ता है। डिग्री में बदलाव छोटा लगता है, पर यह पूरे वितरण का खिसकना है। इस चार्ट पर {above1Count} साल +1 °C तक पहुंचते हैं, पहला {firstAbove1} में।' },
+        { q: 'पहले और आखिरी दशक की तुलना करें', t: 'अंतर लगभग एक डिग्री है।', b: '{firstDecadeYear} का दशक {firstDecade} °C था और {lastDecadeYear} का {lastDecade} °C। यानी {decadeGap} °C का फर्क। {lastYear} तक के दस साल {last10} °C हैं, इसलिए फर्क और बढ़ रहा है।' }
+      ],
+      quiz: [
+        { q: '{lastYear} 1951–1980 के औसत से लगभग कितना गर्म था?' },
+        { q: 'इस रिकॉर्ड का सबसे गर्म साल कौन है?' },
+        { q: '{lastDecadeYear} का दशक {firstDecadeYear} के दशक से कैसा था?' }
+      ]
+    },
+    co2: {
+      cardName: 'हवा में CO₂',
+      name: 'वायुमंडलीय कार्बन डाइऑक्साइड',
+      sub: 'हवाई का एक साफ हवा वाला स्थान, 1958 से लगातार मापा गया। दुनिया में CO₂ का सबसे लंबा सीधा रिकॉर्ड।',
+      labels: { y: 'ppm CO₂', x: 'साल', decade: 'दशक' },
+      explain: {
+        plain: 'यह चार्ट बताता है कि हर साल हवा में कितनी कार्बन डाइऑक्साइड थी। यह हवाई के एक ज्वालामुखी पर नापी जाती है। कार्बन डाइऑक्साइड गर्मी रोकने वाली गैस है।\n\n{firstYear} में हवा में लगभग {firstAbs} हिस्से प्रति मिलियन थे। {lastYear} में लगभग {lastAbs}। यानी {changeAbs} ज़्यादा।\n\nलाइन हर साल ऊपर जाती है।',
+        simple: 'हर बिंदु हवाई के मौना लोआ पर एक साल की औसत कार्बन डाइऑक्साइड है। CO₂ को भाग प्रति मिलियन में नापते हैं: 400 ppm का मतलब हर दस लाख अणुओं में 400 अणु CO₂ के।\n\n{firstYear} में हवा में {firstAbs} ppm थी। {lastYear} में {lastAbs} ppm। यानी {n} सालों में {changeAbs} ppm की बढ़ोतरी।\n\nCO₂ ग्रीनहाउस गैस है। यह सूरज की रोशनी अंदर आने देती है पर गर्मी बाहर जाने में देरी करती है, इसलिए ज़्यादा CO₂ का मतलब गर्म धरती।',
+        detailed: 'ये NOAA की मौना लोआ वेधशाला पर नापी गई CO₂ की सालाना औसत मात्रा हैं, जहां हवा अच्छी तरह मिली हुई और स्थानीय स्रोतों से दूर रहती है। सीरीज़ {firstYear} से शुरू होती है और दुनिया में CO₂ का सबसे लंबा सीधा रिकॉर्ड है।\n\nइस रिकॉर्ड में बढ़ोतरी हर साल होती है, और बढ़ने की रफ्तार भी बढ़ी है। सबसे छोटी सालाना बढ़ोतरी {smallestJump} ppm ({smallestYear}) और सबसे बड़ी {biggestJump} ppm ({biggestYear})।\n\nरफ्तार स्तर से ज़्यादा मायने रखती है: 1960 के दशक में औसत +{rate1960s} ppm सालाना, 1990 के दशक में +{rate1990s}, और {lastYear} तक के दस सालों में +{rateNow}।'
+      },
+      takes: {
+        plain: ['हर साल संख्या बढ़ती है।', 'यह {firstAbs} से {lastAbs} हो गई।', 'अब यह 1960 के दशक से तेज़ बढ़ रही है।'],
+        simple: ['CO₂ {firstYear} में {firstAbs} ppm से {lastYear} में {lastAbs} ppm हो गई।', 'लाइन कभी नीचे नहीं जाती। हर साल पिछले साल से ज़्यादा है।', 'सालाना बढ़ोतरी अब (+{rateNow} ppm) 1960 के दशक (+{rate1960s} ppm) से बड़ी है।'],
+        detailed: ['स्तर: {firstAbs} ppm ({firstYear}) से {lastAbs} ppm ({lastYear}), यानी {changeAbs} ppm की बढ़ोतरी।', 'रफ्तार: 1960 के दशक में +{rate1960s} ppm/साल, 1990 के दशक में +{rate1990s}, आखिरी दस सालों में +{rateNow}।', 'रिकॉर्ड की सबसे बड़ी सालाना छलांग: {biggestYear} में +{biggestJump} ppm।']
+      },
+      analogy: {
+        plain: 'सोचिए नल खुला है और पानी निकलने का रास्ता आधा बंद है। पानी बढ़ता रहता है।',
+        simple: 'नल खुला और निकास आधा बंद वाला बाथटब। पानी अंदर तेज़ी से आता है, बाहर धीरे जाता है, इसलिए स्तर बढ़ता रहता है।',
+        detailed: 'वायुमंडल धीमे निकास वाला बाथटब है। इंसान सालाना लगभग 10 अरब टन कार्बन डालते हैं; महासागर और ज़मीन आधा सोख लेते हैं, बाकी हवा में जमा होता रहता है।'
+      },
+      ask: [
+        { q: 'CO₂ क्यों बढ़ रही है?', t: 'क्योंकि ज़मीन के नीचे जमा कार्बन जलाया जा रहा है।', b: 'कोयला, तेल और गैस ज़्यादातर कार्बन हैं। इन्हें जलाने पर कार्बन ऑक्सीजन से जुड़कर CO₂ बनती है। जंगल कटने से भी बढ़ती है। महासागर और पौधे आधा सोख लेते हैं, बाकी हवा में रहता है, इसलिए {firstYear} से अब तक {changeAbs} ppm बढ़ गई।' },
+        { q: 'क्या बढ़ोतरी तेज़ हो रही है?', t: 'हां, सालाना बढ़ोतरी लगभग तीन गुना हो गई है।', b: '1960 के दशक में औसत बढ़ोतरी +{rate1960s} ppm थी और 1990 के दशक में +{rate1990s}। {lastYear} तक के दस सालों में यह +{rateNow} ppm सालाना रही, लगभग 1960 के दशक से तीन गुना। इसीलिए लाइन सीधी नहीं, ऊपर की ओर मुड़ी है।' },
+        { q: 'किस साल सबसे बड़ी छलांग पड़ी?', t: '{biggestYear}, +{biggestJump} ppm।', b: 'पिछले साल के मुकाबले सालाना औसत {biggestJump} ppm बढ़ा, जो रिकॉर्ड की सबसे बड़ी एक साल की छलांग है। सबसे छोटी बढ़ोतरी {smallestYear} में +{smallestJump} ppm थी। अल नीनो वाले साल आमतौर पर बड़ी छलांग लाते हैं।' }
+      ],
+      quiz: [
+        { q: '{lastYear} में हवा में लगभग कितनी CO₂ थी?' },
+        { q: 'अब CO₂ 1960 के दशक से कितनी तेज़ बढ़ रही है?' },
+        { q: 'किस साल सबसे बड़ी एक साल की छलांग पड़ी?' }
+      ]
+    },
+    sunspots: {
+      cardName: 'सूरज की सक्रियता',
+      name: 'सौर सक्रियता (सनस्पॉट)',
+      sub: 'दुनिया भर की वेधशालाएं रोज़ सूरज के धब्बे गिनती हैं। यह हर साल का औसत है, 1700 से।',
+      labels: { y: 'सनस्पॉट संख्या', x: 'साल', decade: 'दशक' },
+      explain: {
+        plain: 'यह चार्ट सूरज के धब्बे गिनता है। सूरज पर कुछ काल धब्बे होते हैं। लोग रोज़ इन्हें गिनते हैं।\n\nसंख्या कुछ साल बढ़ती है, फिर घटती है, फिर बढ़ती है। इसे सौर चक्र कहते हैं। एक चक्र लगभग {cycleRound} साल का होता है।\n\nएक साल में सबसे ज़्यादा धब्बे {maxYear} में थे, {max}।',
+        simple: 'सूरज के धब्बे सूरज की सतह पर गहरे, ठंडे धब्बे हैं। खगोलशास्त्री रोज़ इन्हें गिनते हैं और यह चार्ट हर साल का औसत दिखाता है।\n\nसंख्या एक चक्र में ऊपर-नीचे होती है जो औसतन लगभग {cycleRound} साल का है: सूरज व्यस्त होता है, फिर शांत, फिर व्यस्त।\n\nरिकॉर्ड का सबसे ऊंचा साल {maxYear} है, {max} के साथ। {lastYear} में संख्या {last} थी, जो {lastPeakYear} के {lastPeak} से नीचे है।',
+        detailed: 'SILSO (बेल्जियम की रॉयल वेधशाला) की सालाना औसत कुल सनस्पॉट संख्या सूरज की चुंबकीय सक्रियता का पुराना सूचक है। रिकॉर्ड 1700 से है, पर शुरुआती हिस्सा ऐतिहासिक अवलोकनों से बनाया गया है और उसमें अनिश्चितता ज़्यादा है।\n\nचक्र लगभग-नियमित है, स्थिर नहीं: इस रिकॉर्ड में शिखर औसतन {cycleLen} साल के अंतर पर आते हैं और ऊंचाई दो गुने से ज़्यादा बदलती है। सबसे मज़बूत शिखर {maxYear} में {max} है; आधुनिक चक्रों में सबसे कमज़ोर {weakPeak} ({weakYear})।\n\nसबसे हाल का शिखर {lastPeakYear} में {lastPeak} था और उसके बाद संख्या घटी: {lastYear} में औसत {last} रही। यह सौर चक्र 25 है।'
+      },
+      takes: {
+        plain: ['गिनती चक्र में ऊपर-नीचे होती है।', 'एक चक्र लगभग {cycleRound} साल का है।', 'सबसे ज़्यादा {maxYear} में थी, {max}।'],
+        simple: ['रिकॉर्ड की सबसे ऊंची संख्या {max} है, {maxYear} में।', 'शिखर लगभग हर {cycleLen} साल पर आते हैं, यही सौर चक्र है।', 'मौजूदा चक्र {lastPeakYear} में {lastPeak} तक पहुंचा, और {lastYear} उससे कम {last} है।'],
+        detailed: ['रिकॉर्ड अधिकतम {max} ({maxYear}); न्यूनतम {min} ({minYear})।', 'शिखरों के बीच औसत अंतर {cycleLen} साल; ऊंचाई दो गुने से ज़्यादा बदलती है ({weakPeak} से {max})।', 'सबसे हाल का शिखर {lastPeakYear} में {lastPeak}; {lastYear} में गिरकर {last}।']
+      },
+      analogy: {
+        plain: 'सूरज धड़कन जैसा है। कुछ साल व्यस्त, कुछ शांत, फिर व्यस्त।',
+        simple: 'सूरज की सक्रियता धड़कन जैसी है: कुछ साल व्यस्त, कुछ शांत, फिर व्यस्त, लगभग ग्यारह साल में एक धड़कन।',
+        detailed: 'ऐसे रेडियो स्टेशन की तरह सोचिए जिसकी आवाज़ आती-जाती रहती है। सिग्नल बदलता है, प्रसारण नहीं रुकता, और धरती तक पहुंचने वाली कुल ऊर्जा बहुत थोड़ी बदलती है।'
+      },
+      ask: [
+        { q: 'लाइन लहरों में ऊपर-नीचे क्यों होती है?', t: 'क्योंकि सूरज का चुंबकीय क्षेत्र पलटता और फिर बनता है।', b: 'लगभग हर {cycleRound} साल में सूरज का चुंबकीय क्षेत्र उलटता है, और जैसे-जैसे वह उलझता है नए धब्बे बनते हैं। जब क्षेत्र सरल और शांत होता है, संख्या शून्य के करीब चली जाती है। इसीलिए चार्ट में एक रेखा नहीं, कई शिखर दिखते हैं।' },
+        { q: 'क्या सूरज ग्लोबल वार्मिंग की वजह है?', t: 'नहीं, पैटर्न मेल नहीं खाता।', b: 'अगर सूरज वजह होता तो धब्बों की संख्या और तापमान साथ-साथ बढ़ते-घटते। पर धब्बे 1957 में और फिर {lastPeakYear} के आसपास चरम पर थे, बीच में घटे, जबकि तापमान की लाइन दोनों शिखरों और शांत सालों में भी चढ़ती रही। एक चक्र में सूरज की कुल ऊर्जा बहुत थोड़ी बदलती है।' },
+        { q: 'सबसे मज़बूत और सबसे कमज़ोर चक्र की तुलना करें', t: 'सबसे मज़बूत शिखर सबसे कमज़ोर से दोगुने से ज़्यादा है।', b: 'रिकॉर्ड का सबसे ऊंचा शिखर {max} ({maxYear}) है। आधुनिक चक्रों में सबसे नीचा शिखर {weakPeak} ({weakYear}) है। दोनों असली सौर चक्र हैं, ऊंचाई एक से दूसरे में बहुत बदलती है।' }
+      ],
+      quiz: [
+        { q: 'एक सौर चक्र औसतन कितने साल का होता है?' },
+        { q: 'इस रिकॉर्ड में सबसे ज़्यादा धब्बे किस साल थे?' },
+        { q: '{lastYear} में सनस्पॉट संख्या कितनी थी?' }
+      ]
+    }
+  }
+};
+
+</script>
+<script>
 /* Content overrides, kept in this browser only. */
 window.ACLStore = (function () {
   'use strict';
@@ -1267,7 +1699,37 @@ window.ACLStore = (function () {
       rateNow: s.rateNow !== undefined ? s.rateNow.toFixed(2) : '',
       rate1960s: s.rate1960s !== undefined ? s.rate1960s.toFixed(2) : '',
       cycleLen: s.cycleLen !== undefined ? s.cycleLen.toFixed(1) : '',
-      n: s.n
+      cycleRound: s.cycleLen !== undefined ? Math.round(s.cycleLen) : '',
+      n: s.n,
+      firstAbs: Math.abs(s.first[1]).toFixed(id === 'co2' ? 0 : 2),
+      lastAbs: Math.abs(s.last[1]).toFixed(id === 'co2' ? 0 : 2),
+      changeAbs: Math.abs(s.change).toFixed(id === 'co2' ? 0 : 2),
+      maxAbs: Math.abs(s.max[1]).toFixed(1), minAbs: Math.abs(s.min[1]).toFixed(1),
+      last10: s.last10 !== undefined ? E.signed(s.last10, 2) : '',
+      above1Count: s.above1 ? s.above1.length : '', firstAbove1: s.firstAbove1 || '',
+      top5Year: s.top5 ? s.top5[4][0] : '',
+      firstDecade: E.signed(s.firstDecade[1], 2), firstDecadeYear: s.firstDecade[0],
+      lastDecadeYear: s.lastDecade[0],
+      decadeGap: Math.abs(s.lastDecade[1] - s.firstDecade[1]).toFixed(2),
+      smallestJump: s.smallestJump ? s.smallestJump[1].toFixed(2) : '',
+      smallestYear: s.smallestJump ? s.smallestJump[0] : '',
+      biggestJump: s.biggestJump ? s.biggestJump[1].toFixed(2) : '',
+      biggestYear: s.biggestJump ? s.biggestJump[0] : '',
+      rate1990s: s.rate1990s !== undefined ? s.rate1990s.toFixed(2) : '',
+      lastPeak: s.lastPeak ? s.lastPeak[1].toFixed(1) : '',
+      lastPeakYear: s.lastPeak ? s.lastPeak[0] : '',
+      weakPeak: (function () {
+        if (!s.peaks) return '';
+        var m = s.peaks.filter(function (x) { return x[0] >= 1900; });
+        if (!m.length) return '';
+        return m.slice().sort(function (a, b) { return a[1] - b[1]; })[0][1].toFixed(1);
+      })(),
+      weakYear: (function () {
+        if (!s.peaks) return '';
+        var m = s.peaks.filter(function (x) { return x[0] >= 1900; });
+        if (!m.length) return '';
+        return m.slice().sort(function (a, b) { return a[1] - b[1]; })[0][0];
+      })()
     };
     return String(text).replace(/\{(\w+)\}/g, function (m, k) {
       return map[k] !== undefined ? map[k] : m;
@@ -1330,7 +1792,7 @@ window.ACLStore = (function () {
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   var PREF_KEY = 'acl.prefs.v2';
-  var prefs = { ts: 1, hc: 'off', motion: 'auto', level: 'simple' };
+  var prefs = { ts: 1, hc: 'off', motion: 'auto', level: 'simple', lang: 'en' };
   try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREF_KEY) || '{}')); } catch (e) {}
   function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
 
@@ -1406,18 +1868,26 @@ window.ACLStore = (function () {
     var m = /Published Time:\s*([^\n]+)/.exec(text);
     return m ? m[1].trim() : '';
   }
-  function fetchOne(id) {
+  function attempt(id) {
     var src = SRC[id];
-    return withTimeout(src.url, 7000).then(function (t) {
+    return withTimeout(src.url, 8000).then(function (t) {
       var rows = src.parse(t);
       if (rows.length < 10) throw new Error('too few rows');
       return { rows: rows, via: 'direct', sourceUpdated: '' };
     }).catch(function () {
-      return withTimeout('https://r.jina.ai/' + src.url, 11000).then(function (raw) {
+      return withTimeout('https://r.jina.ai/' + src.url, 14000).then(function (raw) {
         var rows = src.parse(stripReader(raw));
         if (rows.length < 10) throw new Error('too few rows');
         return { rows: rows, via: 'reader', sourceUpdated: readerMeta(raw) };
       });
+    });
+  }
+  function fetchOne(id) {
+    /* two bounded attempts, short backoff, then give up and keep the snapshot */
+    return attempt(id).catch(function (e1) {
+      return new Promise(function (res) { setTimeout(res, 1200); })
+        .then(function () { return attempt(id); })
+        .catch(function () { throw e1; });
     });
   }
   function nowIST() {
@@ -1430,7 +1900,7 @@ window.ACLStore = (function () {
     refreshing = true;
     setStatus('busy');
     var done = false;
-    var watchdog = setTimeout(function () { if (!done) finish(false); }, 22000);
+    var watchdog = setTimeout(function () { if (!done) finish(false); }, 34000);
 
     function finish(anyLive) {
       if (done) return;
@@ -1544,6 +2014,7 @@ window.ACLStore = (function () {
       if (state.id !== parts[1]) { state.id = parts[1]; buildChartScreen(); buildLearnScreen(); }
       showScreen(scr); return;
     }
+    if (scr === 'weather') { showScreen('weather'); if (window.ACLWeather) window.ACLWeather.mount(); return; }
     if (scr === 'chart' && state.id) { showScreen('chart'); return; }
     if (scr === 'learn' && state.id) { showScreen('learn'); return; }
     showScreen('explore');
@@ -1562,9 +2033,14 @@ window.ACLStore = (function () {
         '<div class="card-stat"><b>' + st.value + '</b><span>' + st.label + '</span></div>' +
         '<div class="card-cta"><span>Explore the chart</span><span class="arrow" aria-hidden="true">→</span></div>' +
         '</button>';
-    }).join('');
+    }).join('') + '<button class="card-ds reveal" data-open="weather" style="--i:3;--card-accent:#7fd1c1" aria-label="Open the live weather panel">' +
+      '<div class="card-top"><span class="card-icon">◎</span>' +
+      '<span><h3>' + (prefs.lang === 'hi' ? 'अभी भारत में' : 'India now') + '</h3><span class="src">Open-Meteo · NASA POWER</span></span></div>' +
+      '<div class="card-stat"><b>' + (prefs.lang === 'hi' ? 'लाइव मौसम' : 'Live weather') + '</b><span>' + (prefs.lang === 'hi' ? 'आपके शहर का तापमान, हवा और दस साल का महीने-वार औसत' : 'Your town\'s temperature, air and ten years of monthly averages') + '</span></div>' +
+      '<div class="card-cta"><span>' + (prefs.lang === 'hi' ? 'पैनल खोलें' : 'Open the panel') + '</span><span class="arrow" aria-hidden="true">→</span></div>' +
+      '</button>';
     $$('.card-ds', host).forEach(function (b) {
-      b.addEventListener('click', function () { go('#/chart/' + b.getAttribute('data-open')); });
+      b.addEventListener('click', function () { var id = b.getAttribute('data-open'); go(id === 'weather' ? '#/weather' : '#/chart/' + id); });
       b.addEventListener('pointermove', function (e) {
         var r = b.getBoundingClientRect();
         b.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
@@ -1608,9 +2084,9 @@ window.ACLStore = (function () {
     E.renderChart({
       wrap: $('#chart-wrap'), tip: tipEl, points: pts, mode: state.view,
       accent: d.accent, includeZero: d.includeZero, baseline: d.baseline, baselineLabel: d.baselineLabel,
-      yLabel: d.yLabel, xLabel: state.view === 'yearly' ? d.xLabel : 'Decade',
+      yLabel: d.yLabel, xLabel: state.view === 'yearly' ? (d.xLabelYear || d.xLabel) : (d.xLabelDecade || 'Decade'),
       tickFmt: d.tickFmt, tipValue: d.tipValue,
-      tipLabel: function (y) { return state.view === 'yearly' ? String(y) : 'Average of the ' + y + 's'; },
+      tipLabel: function (y) { return state.view === 'yearly' ? String(y) : t('decadeTip').replace('{y}', y); },
       theme: { grid: hc ? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.10)', tick: hc ? '#E8EDF4' : '#7E8C9C', baseline: hc ? '#FFFFFF' : 'rgba(255,255,255,.45)', cross: hc ? '#FFFFFF' : 'rgba(255,255,255,.55)' },
       aria: d.name + ' from ' + pts[0][0] + ' to ' + pts[pts.length - 1][0] + ', ' + (state.view === 'yearly' ? 'one point per year' : 'decade averages') + '. Use the arrow keys to read values.'
     });
@@ -1644,10 +2120,8 @@ window.ACLStore = (function () {
     $('#takes-list').innerHTML = takesFn(s).map(function (t) { return '<li><span class="dot"></span><span>' + t + '</span></li>'; }).join('');
     $('#analogy-text').textContent = d.analogy[state.level] || d.analogy.simple;
     $('#read-note-text').textContent = state.level === 'plain'
-      ? 'Shortest sentences, same numbers. Written for the youngest readers.'
-      : state.level === 'simple'
-        ? 'Written for Grades 6–8. Every figure is calculated from the same data that draws the chart.'
-        : 'Written for Grades 9–12. Same data, more detail on method and uncertainty.';
+      ? t('readNotePlain')
+      : state.level === 'simple' ? t('readNoteSimple') : t('readNoteDetailed');
     applyPrefs();
   }
   function renderChips() {
@@ -1746,10 +2220,125 @@ window.ACLStore = (function () {
     observeReveals();
   }
 
+
+  /* ---------- language ---------- */
+  var DEFAULTS = null;
+  function snapshotDefaults() {
+    if (DEFAULTS) return;
+    DEFAULTS = {};
+    ORDER.forEach(function (id) {
+      var d = DS[id];
+      DEFAULTS[id] = {
+        cardName: d.cardName, name: d.name, sub: d.sub, yLabel: d.yLabel, xLabelYear: d.xLabel, xLabelDecade: 'Decade',
+        explain: Object.assign({}, d.explain),
+        takes: Object.assign({}, d.takes),
+        analogy: Object.assign({}, d.analogy),
+        ask: d.ask.map(function (a) { return { q: a.q, a: a.a }; }),
+        quiz: d.quiz.map(function (q) { return q.q; })
+      };
+    });
+  }
+  function t(key) {
+    var ui = (window.I18N && window.I18N.ui) || {};
+    var pack = ui[prefs.lang] || ui.en || {};
+    return pack[key] !== undefined ? pack[key] : (ui.en && ui.en[key] !== undefined ? ui.en[key] : key);
+  }
+  function applyStaticStrings() {
+    $$('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      var v = t(k);
+      if (v !== undefined && v !== null) el.textContent = v;
+    });
+    var lb = $('#lang-label');
+    if (lb) {
+      var cur = (window.I18N.langs || []).filter(function (l) { return l.code === prefs.lang; })[0];
+      lb.textContent = cur ? cur.short : 'EN';
+    }
+  }
+  function applyContent() {
+    var c = (window.I18N && window.I18N.content || {})[prefs.lang];
+    ORDER.forEach(function (id) {
+      var d = DS[id], def = DEFAULTS[id], tr = c && c[id];
+      if (!tr) {
+        d.cardName = def.cardName;
+        d.name = def.name; d.sub = def.sub;
+        d.yLabel = def.yLabel; d.xLabelYear = def.xLabelYear; d.xLabelDecade = def.xLabelDecade;
+        d.explain = Object.assign({}, def.explain);
+        d.takes = Object.assign({}, def.takes);
+        d.analogy = Object.assign({}, def.analogy);
+        d.ask = def.ask.map(function (a) { return { q: a.q, a: a.a }; });
+        d.quiz.forEach(function (q, i) { q.q = def.quiz[i]; });
+        return;
+      }
+      if (tr.cardName) d.cardName = tr.cardName;
+      d.name = tr.name || def.name;
+      d.sub = tr.sub || def.sub;
+      if (tr.labels) { d.yLabel = tr.labels.y; d.xLabelYear = tr.labels.x; d.xLabelDecade = tr.labels.decade; }
+      d.explain = {
+        plain: function (s) { return paragraphs(Store.fill(tr.explain.plain, s, id)); },
+        simple: function (s) { return paragraphs(Store.fill(tr.explain.simple, s, id)); },
+        detailed: function (s) { return paragraphs(Store.fill(tr.explain.detailed, s, id)); }
+      };
+      d.takes = {
+        plain: function (s) { return tr.takes.plain.map(function (x) { return Store.fill(x, s, id); }); },
+        simple: function (s) { return tr.takes.simple.map(function (x) { return Store.fill(x, s, id); }); },
+        detailed: function (s) { return tr.takes.detailed.map(function (x) { return Store.fill(x, s, id); }); }
+      };
+      d.analogy = {
+        plain: Store.fill(tr.analogy.plain, state.stats[id], id),
+        simple: Store.fill(tr.analogy.simple, state.stats[id], id),
+        detailed: Store.fill(tr.analogy.detailed, state.stats[id], id)
+      };
+      d.ask = tr.ask.map(function (a) {
+        return {
+          q: a.q,
+          a: function (s) { return { t: Store.fill(a.t, s, id), b: Store.fill(a.b, s, id) }; }
+        };
+      });
+      d.quiz.forEach(function (q, i) { q.q = Store.fill(tr.quiz[i].q, state.stats[id], id); });
+    });
+  }
+  function paragraphs(text) {
+    return String(text).split(/\n{2,}/).map(function (p) { return '<p>' + p.trim().replace(/\n/g, '<br>') + '</p>'; }).join('');
+  }
+  function applyLanguage(lang) {
+    prefs.lang = lang; savePrefs();
+    document.documentElement.lang = lang;
+    applyStaticStrings();
+    applyContent();
+    rebuildAll();
+    if (state.id) { buildChartScreen(); buildLearnScreen(); }
+    if (state.id && $('#screen-chart').classList.contains('active')) requestAnimationFrame(drawChart);
+    window.ACL_LANG = prefs.lang;
+    try { document.dispatchEvent(new CustomEvent('acl:lang')); } catch (e) {}
+    if (window.ACLWeather && $('#screen-weather').classList.contains('active')) window.ACLWeather.paint();
+    setStatus(ORDER.filter(function (id) { return dataInfo[id] && dataInfo[id].mode === 'live'; }).length ? 'live' : 'snapshot');
+  }
+  function buildLangMenu() {
+    var menu = $('#lang-menu');
+    if (!menu) return;
+    menu.innerHTML = (window.I18N.langs || []).map(function (l) {
+      return '<button role="option" data-lang="' + l.code + '" aria-selected="' + (l.code === prefs.lang) + '">' +
+        '<span>' + l.label + '</span><span class="code">' + l.short + '</span></button>';
+    }).join('');
+    $$('[data-lang]', menu).forEach(function (b) {
+      b.addEventListener('click', function () {
+        applyLanguage(b.getAttribute('data-lang'));
+        menu.hidden = true;
+        $('#lang-btn').setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
+
   /* ---------- events ---------- */
   document.addEventListener('DOMContentLoaded', function () {
     if (Store) Store.apply();
     ORDER.forEach(function (id) { state.stats[id] = E.statsFor(id); });
+    snapshotDefaults();
+    window.ACL_LANG = prefs.lang || 'en';
+    if (prefs.lang && prefs.lang !== 'en') { applyContent(); document.documentElement.lang = prefs.lang; }
+    applyStaticStrings();
+    buildLangMenu();
     renderCards();
     fillNote();
     applyPrefs();
@@ -1804,6 +2393,23 @@ window.ACLStore = (function () {
     $$('[data-motion]').forEach(function (b) {
       b.addEventListener('click', function () { prefs.motion = b.getAttribute('data-motion'); savePrefs(); applyPrefs(); observeReveals(); });
     });
+    var langBtn = $('#lang-btn'), langMenu = $('#lang-menu');
+    if (langBtn && langMenu) {
+      langBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        langMenu.hidden = !langMenu.hidden;
+        langBtn.setAttribute('aria-expanded', String(!langMenu.hidden));
+      });
+      document.addEventListener('click', function (e) {
+        if (!langMenu.hidden && !langMenu.contains(e.target) && e.target !== langBtn) {
+          langMenu.hidden = true;
+          langBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !langMenu.hidden) { langMenu.hidden = true; langBtn.setAttribute('aria-expanded', 'false'); }
+      });
+    }
     $('#quiz-reset').addEventListener('click', function () { state.quiz = { answers: {} }; renderQuiz(); });
 
     var note = $('#data-note'), a11y = $('#a11y-dialog');
@@ -1829,6 +2435,253 @@ window.ACLStore = (function () {
     // background refresh, never blocking the first paint
     setTimeout(function () { refresh(false); }, 700);
   });
+})();
+
+</script>
+<script>
+/* India-now panel: live weather + air quality + NASA POWER climatology, with an embedded snapshot fallback. */
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var CITIES = [
+    { n: 'Bhagalpur', s: 'Bihar', lat: 25.24, lon: 86.99 },
+    { n: 'Patna', s: 'Bihar', lat: 25.59, lon: 85.14 },
+    { n: 'Kolkata', s: 'West Bengal', lat: 22.57, lon: 88.36 },
+    { n: 'Delhi', s: 'Delhi', lat: 28.61, lon: 77.21 },
+    { n: 'Mumbai', s: 'Maharashtra', lat: 19.08, lon: 72.88 },
+    { n: 'Pune', s: 'Maharashtra', lat: 18.52, lon: 73.86 },
+    { n: 'Bengaluru', s: 'Karnataka', lat: 12.97, lon: 77.59 },
+    { n: 'Chennai', s: 'Tamil Nadu', lat: 13.08, lon: 80.27 },
+    { n: 'Hyderabad', s: 'Telangana', lat: 17.39, lon: 78.49 },
+    { n: 'Guwahati', s: 'Assam', lat: 26.14, lon: 91.74 },
+    { n: 'Bhubaneswar', s: 'Odisha', lat: 20.30, lon: 85.82 },
+    { n: 'Lucknow', s: 'Uttar Pradesh', lat: 26.85, lon: 80.95 },
+    { n: 'Jaipur', s: 'Rajasthan', lat: 26.91, lon: 75.79 },
+    { n: 'Kochi', s: 'Kerala', lat: 9.93, lon: 76.27 },
+    { n: 'Shimla', s: 'Himachal Pradesh', lat: 31.10, lon: 77.17 },
+    { n: 'Srinagar', s: 'Jammu & Kashmir', lat: 34.08, lon: 74.80 }
+  ];
+  var SNAP = {"city": "Bhagalpur", "temp": 11.8, "rh": 94, "wind": 6.5, "aqi": 201, "pm25": 136.0, "months": [16.0, 20.5, 26.4, 31.4, 32.3, 32.3, 29.3, 28.7, 27.9, 25.5, 21.0, 16.7], "at": "2026-12-21 07:20 IST"};
+  var T = {
+    en: {
+      eyebrow: 'India now', h: 'What is the weather doing where you are?',
+      p: 'Pick a town. The tiles are today, pulled live from Open-Meteo when you open this page. The bars are ten years of monthly averages from NASA POWER for the same coordinates.',
+      cityLab: 'Town', searchPh: 'Or type any town', find: 'Find', temp: 'Temperature now', aqi: 'Air quality (US AQI)', pm25: 'Fine dust PM2.5', wind: 'Wind', hum: 'Humidity',
+      noteLive: 'Live from Open-Meteo and NASA POWER, read at', noteSnap: 'Showing the embedded snapshot, last refreshed', noteBusy: 'Asking Open-Meteo and NASA POWER…',
+      noteFail: 'Could not reach the live sources from this browser. Showing the embedded snapshot for Bhagalpur from',
+      figCap: 'Average temperature by month', src: 'Sources: Open-Meteo forecast and air-quality APIs, and NASA POWER monthly T2M (2015–2024). No key, no login.', back: 'Back to the datasets',
+      ylab: '°C', explainH: 'How to read this', live: 'Live', snapshot: 'Snapshot'
+    },
+    hi: {
+      eyebrow: 'अभी भारत में', h: 'आपके शहर का मौसम कैसा है?',
+      p: 'कोई शहर चुनिए। ऊपर के बॉक्स आज के हैं, जो Open-Meteo से सीधे आते हैं। नीचे के स्तंभ NASA POWER से दस साल के महीने-वार औसत हैं, उन्हीं निर्देशांकों के।',
+      cityLab: 'शहर', searchPh: 'या कोई भी शहर लिखिए', find: 'खोजें', temp: 'अभी तापमान', aqi: 'हवा की गुणवत्ता (US AQI)', pm25: 'बारीक धूल PM2.5', wind: 'हवा', hum: 'नमी',
+      noteLive: 'Open-Meteo और NASA POWER से लाइव, पढ़ा गया', noteSnap: 'एम्बेडेड स्नैपशॉट दिख रहा है, आखिरी बार भरा गया', noteBusy: 'Open-Meteo और NASA POWER से पूछा जा रहा है…',
+      noteFail: 'इस ब्राउज़र से लाइव स्रोत तक नहीं पहुंच पाए। भागलपुर का एम्बेडेड स्नैपशॉट दिख रहा है, इस समय का',
+      figCap: 'हर महीने का औसत तापमान', src: 'स्रोत: Open-Meteo का पूर्वानुमान और वायु-गुणवत्ता API, और NASA POWER का महीने-वार T2M (2015–2024)। कोई कुंजी नहीं, कोई लॉगिन नहीं।', back: 'डेटासेट पर वापस',
+      ylab: '°C', explainH: 'इसे कैसे पढ़ें', live: 'लाइव', snapshot: 'स्नैपशॉट'
+    },
+    mr: { eyebrow: 'आता भारतात', h: 'तुमच्या शहरात हवामान कसे आहे?', cityLab: 'शहर', temp: 'आता तापमान', aqi: 'हवेची गुणवत्ता (US AQI)', pm25: 'बारीक धूळ PM2.5', wind: 'वारा', hum: 'आर्द्रता', find: 'शोधा', searchPh: 'किंवा कोणतेही शहर लिहा', back: 'डेटासेटकडे परत', figCap: 'महिन्यानुसार सरासरी तापमान' },
+    bn: { eyebrow: 'এখন ভারত', h: 'আপনার শহরের আবহাওয়া কেমন?', cityLab: 'শহর', temp: 'এখন তাপমাত্রা', aqi: 'বাতাসের গুণমান (US AQI)', pm25: 'সূক্ষ্ম ধুলো PM2.5', wind: 'বাতাস', hum: 'আর্দ্রতা', find: 'খুঁজুন', searchPh: 'বা যেকোনো শহর লিখুন', back: 'ডেটাসেটে ফিরে যান', figCap: 'মাস অনুযায়ী গড় তাপমাত্রা' },
+    ta: { eyebrow: 'இப்போது இந்தியா', h: 'உங்கள் ஊரில் வானிலை எப்படி?', cityLab: 'நகரம்', temp: 'இப்போது வெப்பநிலை', aqi: 'காற்றுத் தரம் (US AQI)', pm25: 'நுண் தூசு PM2.5', wind: 'காற்று', hum: 'ஈரப்பதம்', find: 'தேடு', searchPh: 'அல்லது ஏதேனும் நகரம் தட்டச்சு செய்யவும்', back: 'தரவுத்தொகுப்புகளுக்குத் திரும்பு', figCap: 'மாதவாரி சராசரி வெப்பநிலை' },
+    te: { eyebrow: 'ఇప్పుడు భారత్', h: 'మీ ఊరిలో వాతావరణం ఎలా ఉంది?', cityLab: 'నగరం', temp: 'ఇప్పుడు ఉష్ణోగ్రత', aqi: 'గాలి నాణ్యత (US AQI)', pm25: 'సూక్ష్మ ధూళి PM2.5', wind: 'గాలి', hum: 'తేమ', find: 'వెతుకు', searchPh: 'లేదా ఏదైనా నగరం టైప్ చేయండి', back: 'డేటాసెట్‌లకు తిరిగి', figCap: 'నెలవారీ సగటు ఉష్ణోగ్రత' }
+  };
+  var cur = { city: CITIES[0], live: null, mode: 'snapshot', at: SNAP.at };
+
+  function lang() { var L = window.ACL_LANG || 'en'; return T[L] ? L : 'en'; }
+  function t(k) { var L = T[lang()]; return (L && L[k]) || T.en[k] || k; }
+
+  function fetchJSON(url, ms) {
+    var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, ms);
+    return fetch(url, { signal: ctl.signal, mode: 'cors', cache: 'no-store' }).then(function (r) {
+      clearTimeout(timer);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }, function (e) { clearTimeout(timer); throw e; });
+  }
+
+  function monthlyMean(pw) {
+    var p = pw && pw.properties && pw.properties.parameter && pw.properties.parameter.T2M;
+    if (!p) return null;
+    var acc = {}, i;
+    for (i = 1; i <= 12; i++) acc[i] = [];
+    Object.keys(p).forEach(function (k) {
+      var m = +k.slice(4, 6), v = p[k];
+      if (k.length === 6 && typeof v === 'number' && m >= 1 && m <= 12) acc[m].push(v);
+    });
+    var out = [];
+    for (i = 1; i <= 12; i++) {
+      if (!acc[i].length) return null;
+      out.push(acc[i].reduce(function (a, b) { return a + b; }, 0) / acc[i].length);
+    }
+    return out;
+  }
+
+  function fmt(n, d) { return (Math.round(n * Math.pow(10, d || 1)) / Math.pow(10, d || 1)).toFixed(d || 1); }
+
+  function monthName(i) {
+    try {
+      return new Intl.DateTimeFormat(lang(), { month: 'short' }).format(new Date(2026, i, 1));
+    } catch (e) { return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][i]; }
+  }
+
+  function drawBars(months, cityName) {
+    var host = $('#w-chart');
+    if (!host) return;
+    var W = 720, H = 250, pad = { l: 44, r: 12, t: 16, b: 30 };
+    var min = Math.min.apply(null, months), max = Math.max.apply(null, months);
+    var lo = Math.floor(min - 2), hi = Math.ceil(max + 2);
+    var iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+    var bw = iw / 12;
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(t('figCap')) + ' ' + esc(cityName) + '">';
+    var step = (hi - lo) <= 12 ? 5 : 10, g;
+    for (g = lo; g <= hi; g += step) {
+      var y = pad.t + ih - (g - lo) / (hi - lo) * ih;
+      svg += '<line x1="' + pad.l + '" x2="' + (W - pad.r) + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" class="w-grid"/>';
+      svg += '<text x="' + (pad.l - 8) + '" y="' + (y + 4).toFixed(1) + '" class="w-tick" text-anchor="end">' + g + '</text>';
+    }
+    months.forEach(function (v, i) {
+      var h = (v - lo) / (hi - lo) * ih;
+      var x = pad.l + i * bw + bw * 0.16, w = bw * 0.68;
+      var y = pad.t + ih - h;
+      svg += '<rect class="w-bar" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="3" style="--i:' + i + '"><title>' + esc(monthName(i)) + ': ' + fmt(v) + ' °C</title></rect>';
+      svg += '<text x="' + (x + w / 2).toFixed(1) + '" y="' + (H - 10) + '" class="w-tick" text-anchor="middle">' + esc(monthName(i)) + '</text>';
+    });
+    svg += '<text x="' + pad.l + '" y="' + (pad.t - 2) + '" class="w-tick">' + esc(t('ylab')) + '</text>';
+    svg += '</svg>';
+    host.innerHTML = svg;
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  function tile(id, val, unit) {
+    var el = $(id);
+    if (!el) return;
+    el.querySelector('b').textContent = val;
+    var u = el.querySelector('i');
+    if (u) u.textContent = unit || '';
+  }
+
+  function paint() {
+    var c = cur.city, live = cur.live;
+    $('#w-eyebrow').textContent = t('eyebrow');
+    $('#w-h').textContent = t('h');
+    $('#w-p').textContent = t('p');
+    $('#w-citylab').textContent = t('cityLab');
+    $('#w-search').setAttribute('placeholder', t('searchPh'));
+    $('#w-go').textContent = t('find');
+    $('#w-back').textContent = t('back');
+    $('#w-figcap').textContent = t('figCap') + ' · ' + c.n;
+    $('#w-src').textContent = t('src');
+    document.querySelectorAll('[data-wlab]').forEach(function (e) { e.textContent = t(e.getAttribute('data-wlab')); });
+    var pill = $('#w-pill');
+    pill.textContent = cur.mode === 'live' ? t('live') : t('snapshot');
+    pill.setAttribute('data-mode', cur.mode);
+
+    var t1 = live ? live.temp : (c.n === SNAP.city ? SNAP.temp : null);
+    var aq = live ? live.aqi : (c.n === SNAP.city ? SNAP.aqi : null);
+    var pm = live ? live.pm25 : (c.n === SNAP.city ? SNAP.pm25 : null);
+    var wd = live ? live.wind : (c.n === SNAP.city ? SNAP.wind : null);
+    var hu = live ? live.rh : (c.n === SNAP.city ? SNAP.rh : null);
+    tile('#w-temp', t1 === null ? '–' : fmt(t1), '°C');
+    tile('#w-aqi', aq === null ? '–' : String(Math.round(aq)), '');
+    tile('#w-pm25', pm === null ? '–' : fmt(pm), 'µg/m³');
+    tile('#w-wind', wd === null ? '–' : fmt(wd), 'km/h');
+    tile('#w-hum', hu === null ? '–' : String(Math.round(hu)), '%');
+
+    var months = (live && live.months) || (c.n === SNAP.city ? SNAP.months : null);
+    if (months) drawBars(months, c.n);
+    var note = $('#w-note');
+    if (cur.mode === 'live') note.textContent = t('noteLive') + ' ' + cur.at + ' IST.';
+    else if (cur.mode === 'fail') note.textContent = t('noteFail') + ' ' + SNAP.at + '.';
+    else note.textContent = t('noteSnap') + ' ' + SNAP.at + '.';
+    note.setAttribute('data-mode', cur.mode);
+
+    var ex = $('#w-explain');
+    if (months) {
+      var imax = months.indexOf(Math.max.apply(null, months)), imin = months.indexOf(Math.min.apply(null, months));
+      var range = fmt(months[imax] - months[imin]);
+      ex.textContent = lang() === 'hi'
+        ? c.n + ' में साल का सबसे ठंडा महीना ' + monthName(imin) + ' है, औसत ' + fmt(months[imin]) + ' °C, और सबसे गर्म ' + monthName(imax) + ', ' + fmt(months[imax]) + ' °C। यह ' + range + ' °C का फासला उस जगह के साल का आकार है। ऊपर के बॉक्स आज की रीडिंग हैं, नीचे के स्तंभ दस साल का महीने-वार औसत।'
+        : 'At ' + c.n + ' the coldest month is ' + monthName(imin) + ' at ' + fmt(months[imin]) + ' °C and the warmest is ' + monthName(imax) + ' at ' + fmt(months[imax]) + ' °C. That ' + range + ' °C swing is the shape of the year here. The tiles are today\'s reading; the bars are ten years of monthly averages.';
+    } else ex.textContent = '';
+  }
+
+  function setNoteBusy() { var n = $('#w-note'); if (n) { n.textContent = t('noteBusy'); n.setAttribute('data-mode', 'busy'); } }
+
+  function load(city) {
+    cur.city = city;
+    cur.mode = 'busy';
+    setNoteBusy();
+    var q = 'latitude=' + city.lat + '&longitude=' + city.lon + '&timezone=Asia%2FKolkata';
+    var jobs = [
+      fetchJSON('https://api.open-meteo.com/v1/forecast?' + q + '&current=temperature_2m,relative_humidity_2m,wind_speed_10m', 9000),
+      fetchJSON('https://air-quality-api.open-meteo.com/v1/air-quality?' + q + '&current=pm2_5,us_aqi', 9000),
+      fetchJSON('https://power.larc.nasa.gov/api/temporal/monthly/point?parameters=T2M&community=RE&longitude=' + city.lon + '&latitude=' + city.lat + '&format=JSON&start=2015&end=2024', 14000)
+    ];
+    Promise.all(jobs).then(function (r) {
+      var months = monthlyMean(r[2]);
+      cur.live = {
+        temp: r[0].current.temperature_2m, rh: r[0].current.relative_humidity_2m, wind: r[0].current.wind_speed_10m,
+        aqi: r[1].current.us_aqi, pm25: r[1].current.pm2_5, months: months
+      };
+      cur.mode = 'live';
+      cur.at = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      paint();
+    }).catch(function () {
+      cur.live = null;
+      cur.mode = 'fail';
+      paint();
+    });
+  }
+
+  function fillCities() {
+    var sel = $('#w-city');
+    if (!sel) return;
+    sel.innerHTML = CITIES.map(function (c) { return '<option value="' + c.n + '">' + esc(c.n) + ', ' + esc(c.s) + '</option>'; }).join('');
+    sel.value = cur.city.n;
+  }
+
+  function mount() {
+    if (!window.__wMounted) {
+      window.__wMounted = true;
+      fillCities();
+      $('#w-city').addEventListener('change', function () {
+        var c = CITIES.filter(function (x) { return x.n === this.value; }.bind(this))[0];
+        if (c) load(c);
+      });
+      $('#w-go').addEventListener('click', doSearch);
+      $('#w-search').addEventListener('keydown', function (e) { if (e.key === 'Enter') doSearch(); });
+      document.addEventListener('acl:lang', function () { paint(); });
+      paint();
+      load(CITIES[0]);
+    } else {
+      paint();
+    }
+  }
+
+  function doSearch() {
+    var q = ($('#w-search').value || '').trim();
+    if (!q) return;
+    setNoteBusy();
+    fetchJSON('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(q) + '&count=1&language=' + lang() + '&format=json', 9000)
+      .then(function (r) {
+        var hit = r.results && r.results[0];
+        if (!hit) { var n = $('#w-note'); n.textContent = lang() === 'hi' ? 'यह शहर नहीं मिला। नाम दोबारा लिखिए।' : 'No place found by that name. Try another spelling.'; n.setAttribute('data-mode', 'fail'); return; }
+        var city = { n: hit.name, s: (hit.admin1 || hit.country || ''), lat: hit.latitude, lon: hit.longitude };
+        var sel = $('#w-city');
+        if (!CITIES.some(function (c) { return c.n === city.n; })) {
+          CITIES.push(city);
+          sel.insertAdjacentHTML('beforeend', '<option value="' + esc(city.n) + '">' + esc(city.n) + ', ' + esc(city.s) + '</option>');
+        }
+        sel.value = city.n;
+        load(city);
+      }).catch(function () {
+        var n = $('#w-note');
+        n.textContent = t('noteFail') + ' ' + SNAP.at + '.';
+        n.setAttribute('data-mode', 'fail');
+      });
+  }
+
+  window.ACLWeather = { mount: mount, paint: paint };
 })();
 
 </script>
