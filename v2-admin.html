@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Content console · AstroClimate Lens</title>
+<style>
+/* AstroClimate Lens v2 — observatory theme */
+:root{
+  --bg:#05070C; --bg-2:#080C15;
+  --panel:rgba(255,255,255,.035); --panel-2:rgba(255,255,255,.055);
+  --line:rgba(255,255,255,.09); --line-2:rgba(255,255,255,.16);
+  --ink:#EEF2F8; --ink-2:#AEB9C9; --muted:#71808F;
+  --accent:#FF7A45; --accent-2:#7C8CFF; --good:#37C08B;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --shadow:0 24px 60px -30px rgba(0,0,0,.9);
+}
+body[data-ds="co2"]{--accent:#37C08B;--accent-2:#37C08B}
+body[data-ds="sunspots"]{--accent:#8C9BFF;--accent-2:#8C9BFF}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20% -10%;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(38% 42% at 18% 12%, rgba(124,140,255,.16), transparent 60%),
+    radial-gradient(34% 38% at 84% 8%, rgba(255,122,69,.12), transparent 62%),
+    radial-gradient(46% 46% at 62% 96%, rgba(55,192,139,.10), transparent 65%);
+  animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translate3d(-1.5%,-1%,0) scale(1)}to{transform:translate3d(1.5%,1.5%,0) scale(1.06)}}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.015em;margin:0}
+p{margin:0}
+a{color:var(--accent)}
+button{font-family:inherit;font-size:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px;position:relative;z-index:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+/* ---------- header ---------- */
+.site-head{position:sticky;top:0;z-index:40;background:rgba(5,7,12,.72);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}
+.head-row{display:flex;align-items:center;gap:16px;min-height:66px;padding:10px 0}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink)}
+.brand svg{display:block;flex:none}
+.brand-name{font-family:var(--serif);font-size:18px;line-height:1.1;letter-spacing:-.01em;white-space:nowrap}
+.brand-sub{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.steps{display:flex;gap:4px;margin-left:auto}
+.step{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);padding:7px 11px;border-radius:999px;border:1px solid transparent;transition:color .2s var(--ease),background .2s var(--ease),border-color .2s var(--ease)}
+.step .num{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid var(--line-2);font-size:10.5px;font-family:var(--mono)}
+.step[aria-current="true"]{color:var(--ink);background:var(--panel-2);border-color:var(--line-2)}
+.step[aria-current="true"] .num{background:var(--accent);border-color:var(--accent);color:#08111F}
+.step:hover{color:var(--ink)}
+.head-tools{display:flex;align-items:center;gap:8px}
+.status-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 12px;font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);transition:border-color .2s,color .2s}
+.status-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--muted)}
+.status-pill.live{border-color:rgba(55,192,139,.45);color:#BFEBD8}
+.status-pill.live .dot{background:var(--good);box-shadow:0 0 0 0 rgba(55,192,139,.55);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(55,192,139,.5)}70%{box-shadow:0 0 0 7px rgba(55,192,139,0)}100%{box-shadow:0 0 0 0 rgba(55,192,139,0)}}
+.head-btn{border:1px solid var(--line-2);border-radius:999px;padding:8px 13px;font-size:12.5px;background:var(--panel);display:inline-flex;align-items:center;gap:7px;transition:border-color .2s var(--ease),background .2s var(--ease),transform .2s var(--ease)}
+.head-btn:hover{border-color:var(--ink-2);background:var(--panel-2);transform:translateY(-1px)}
+
+/* ---------- screens ---------- */
+main{padding:0 0 80px;position:relative;z-index:1}
+.screen{display:none}
+.screen.active{display:block}
+.screen.enter{animation:screenIn .5s var(--ease) both}
+@keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* reveal on scroll */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:calc(var(--i,0) * 70ms)}
+.reveal.in{opacity:1;transform:none}
+
+/* ---------- hero ---------- */
+.hero{padding:74px 0 40px;max-width:760px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin-bottom:16px;display:flex;align-items:center;gap:9px}
+.eyebrow:before{content:"";width:22px;height:1px;background:var(--accent);opacity:.7}
+.hero h1{font-size:clamp(34px,5.2vw,58px);line-height:1.04;letter-spacing:-.025em}
+.hero h1 em{font-style:normal;color:var(--accent);position:relative}
+.hero p{margin-top:18px;font-size:18px;color:var(--ink-2);max-width:620px}
+.hero .hint{margin-top:12px;font-size:13.5px;color:var(--muted);font-family:var(--mono);letter-spacing:.03em}
+
+/* ---------- dataset cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px}
+.card-ds{position:relative;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:15px;overflow:hidden;transition:transform .35s var(--ease),border-color .35s var(--ease),background .35s var(--ease)}
+.card-ds:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .4s var(--ease);
+  background:radial-gradient(340px 220px at var(--mx,50%) var(--my,0%), color-mix(in srgb, var(--card-accent) 22%, transparent), transparent 70%)}
+.card-ds:hover,.card-ds:focus-visible{transform:translateY(-4px);border-color:var(--line-2);background:var(--panel-2)}
+.card-ds:hover:before,.card-ds:focus-visible:before{opacity:1}
+.card-top{display:flex;align-items:center;gap:11px;position:relative}
+.card-icon{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:var(--card-accent);background:color-mix(in srgb, var(--card-accent) 14%, transparent);border:1px solid color-mix(in srgb, var(--card-accent) 26%, transparent);flex:none;transition:transform .35s var(--ease)}
+.card-ds:hover .card-icon{transform:scale(1.06) rotate(-3deg)}
+.card-ds h3{font-size:19px;line-height:1.2}
+.card-ds .src{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:3px;display:block}
+.spark{height:56px;position:relative}
+.spark svg{width:100%;height:100%;display:block;overflow:visible}
+.spark path.line{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);transition:stroke-dashoffset 1.6s var(--ease)}
+.card-ds.in .spark path.line,.card-ds:hover .spark path.line{stroke-dashoffset:0}
+.card-stat{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-top:auto}
+.card-stat b{font-family:var(--mono);font-size:25px;font-weight:600;letter-spacing:-.02em;color:var(--card-accent);white-space:nowrap}
+.card-stat span{font-size:12.5px;color:var(--muted);line-height:1.35}
+.card-cta{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:13px;font-size:13px;color:var(--ink-2);letter-spacing:.01em}
+.card-cta .arrow{transition:transform .35s var(--ease)}
+.card-ds:hover .card-cta .arrow{transform:translateX(4px)}
+.card-ds:hover .card-cta{color:var(--ink)}
+
+/* ---------- chart screen ---------- */
+.chart-head{display:flex;align-items:flex-start;gap:18px;padding:40px 0 22px;flex-wrap:wrap}
+.chart-head h2{font-size:clamp(26px,3.6vw,38px);line-height:1.08}
+.chart-head .sub{margin-top:9px;color:var(--ink-2);font-size:15px;max-width:640px}
+.pill{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:color-mix(in srgb, var(--accent) 12%, transparent);border:1px solid color-mix(in srgb, var(--accent) 30%, transparent);border-radius:999px;padding:6px 11px}
+.pill-dot{width:5px;height:5px;border-radius:50%;background:var(--accent)}
+.back-link{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);margin-bottom:14px;transition:color .2s,gap .2s var(--ease)}
+.back-link:hover{color:var(--ink);gap:9px}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.panel:after{content:"";position:absolute;inset:0 0 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent)}
+.chart-panel{padding:20px 20px 14px}
+.chart-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.chart-title{font-size:13.5px;color:var(--ink-2)}
+.chart-title b{color:var(--ink);font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line-2);border-radius:999px;padding:3px;background:rgba(0,0,0,.25)}
+.seg button{padding:5px 13px;border-radius:999px;font-size:12px;color:var(--muted);transition:background .25s var(--ease),color .25s var(--ease)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#08111F;font-weight:600}
+#chart-wrap{position:relative;width:100%}
+#chart-wrap svg{width:100%;display:block;touch-action:pan-y}
+#chart-wrap .line-path{filter:drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 45%, transparent))}
+#chart-wrap .bar{transform-box:fill-box;transform-origin:50% 100%;animation:barGrow .7s var(--ease) both}
+@keyframes barGrow{from{transform:scaleY(0);opacity:.2}to{transform:scaleY(1);opacity:.9}}
+.tip{position:absolute;pointer-events:none;background:rgba(8,13,21,.96);border:1px solid var(--line-2);color:var(--ink);border-radius:10px;padding:8px 11px;font-size:12px;line-height:1.35;box-shadow:0 12px 30px -12px rgba(0,0,0,.9);opacity:0;transform:translateY(4px) scale(.98);transition:opacity .16s var(--ease),transform .16s var(--ease);z-index:5;white-space:nowrap}
+.tip.on{opacity:1;transform:none}
+.tip b{font-family:var(--mono);font-size:14px;display:block;color:var(--accent)}
+.tip span{color:var(--ink-2)}
+.chart-foot{margin-top:10px;font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-family:var(--mono);letter-spacing:.02em}
+
+.grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-top:16px}
+.explain-panel{padding:22px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.panel-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.level-seg{display:inline-flex;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px}
+.level-seg button{padding:6px 12px;border-radius:999px;font-size:12px;color:var(--ink-2);transition:background .25s var(--ease),color .25s var(--ease)}
+.level-seg button[aria-pressed="true"]{background:var(--panel-2);color:var(--ink);font-weight:500;box-shadow:0 1px 0 rgba(255,255,255,.08) inset}
+.explain-body{font-size:15.5px;line-height:1.65;color:var(--ink-2);min-height:180px}
+.explain-body p+p{margin-top:12px}
+.explain-body strong{color:var(--ink);font-weight:600}
+.explain-body.swap{animation:swapIn .45s var(--ease) both}
+@keyframes swapIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.read-note{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:flex-start}
+.read-note svg{flex:none;margin-top:2px}
+
+.side-panel{padding:22px;display:flex;flex-direction:column;gap:18px}
+.side-block h4{margin:0 0 9px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.takes{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px}
+.takes li{display:flex;gap:10px;font-size:13.8px;line-height:1.5;color:var(--ink-2)}
+.takes li .dot{flex:none;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-top:8px;box-shadow:0 0 8px var(--accent)}
+.analogy{background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:13px;padding:14px 15px;font-size:13.8px;line-height:1.55;color:var(--ink-2)}
+.analogy b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-weight:500}
+
+.ask-panel{margin-top:16px;padding:22px}
+.ask-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:13px}
+.ask-head h3{font-size:19px}
+.ask-head .small{font-size:12px;color:var(--muted)}
+.chips{display:flex;gap:9px;flex-wrap:wrap}
+.chip{border:1px solid var(--line-2);background:var(--panel);border-radius:999px;padding:9px 15px;font-size:13px;color:var(--ink-2);transition:background .25s var(--ease),border-color .25s var(--ease),color .25s var(--ease),transform .15s var(--ease);text-align:left}
+.chip:hover{border-color:var(--ink-2);color:var(--ink);transform:translateY(-1px)}
+.chip:active{transform:translateY(0) scale(.985)}
+.chip[aria-pressed="true"]{background:color-mix(in srgb, var(--accent) 18%, transparent);border-color:var(--accent);color:var(--ink)}
+.answer{margin-top:15px;border-radius:13px;background:rgba(0,0,0,.25);border:1px solid var(--line);padding:16px 17px;font-size:14.5px;line-height:1.6;color:var(--ink-2);display:none}
+.answer.show{display:block;animation:swapIn .4s var(--ease) both}
+.answer h5{margin:0 0 7px;font-family:var(--sans);font-size:14px;font-weight:600;color:var(--ink)}
+.answer .src{margin-top:11px;font-size:11.5px;color:var(--muted);font-family:var(--mono)}
+.answer .link{margin-top:11px;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--accent);border-bottom:1px solid color-mix(in srgb, var(--accent) 45%, transparent);padding-bottom:1px}
+
+.nav-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:26px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:12px 19px;font-size:14px;font-weight:500;border:1px solid transparent;transition:transform .2s var(--ease),background .25s var(--ease),border-color .25s var(--ease),box-shadow .3s var(--ease)}
+.btn-primary{background:var(--ink);color:#08111F}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px -16px rgba(255,255,255,.5)}
+.btn-ghost{background:var(--panel);border-color:var(--line-2);color:var(--ink-2)}
+.btn-ghost:hover{border-color:var(--ink-2);color:var(--ink);transform:translateY(-2px)}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+
+/* ---------- learn ---------- */
+.learn-head{padding:40px 0 22px;max-width:660px}
+.learn-head h2{font-size:clamp(28px,3.8vw,40px)}
+.learn-head p{margin-top:11px;color:var(--ink-2);font-size:15px}
+.learn-grid{display:grid;grid-template-columns:1fr 1.12fr;gap:16px;align-items:start}
+.recap{padding:22px}
+.recap h3{font-size:18px;margin-bottom:14px}
+.learn-source{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);line-height:1.55}
+.learn-source b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px;font-weight:500}
+.learn-source .file{font-family:var(--mono);font-size:11px;word-break:break-all;display:block;margin-top:5px;color:var(--ink-2)}
+.learn-source a{color:var(--accent)}
+.quiz{padding:22px}
+.quiz-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.quiz-top h3{font-size:18px}
+.qcount{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.q{margin-bottom:20px}
+.q p.qtext{font-size:14.8px;font-weight:500;margin-bottom:10px;line-height:1.45}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:11px;text-align:left;border:1px solid var(--line);background:rgba(0,0,0,.18);border-radius:11px;padding:11px 13px;font-size:13.8px;color:var(--ink-2);transition:border-color .2s var(--ease),background .2s var(--ease),transform .15s var(--ease)}
+.opt:hover:not(:disabled){border-color:var(--line-2);background:rgba(255,255,255,.05);transform:translateX(2px)}
+.opt .mark{flex:none;width:19px;height:19px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;font-size:10.5px;font-family:var(--mono);color:var(--muted)}
+.opt.correct{border-color:rgba(55,192,139,.6);background:rgba(55,192,139,.12);color:#CFEFE1}
+.opt.correct .mark{border-color:var(--good);background:var(--good);color:#06130D}
+.opt.wrong{border-color:rgba(255,122,69,.6);background:rgba(255,122,69,.12);color:#FFD9C9}
+.opt.wrong .mark{border-color:var(--accent);background:var(--accent);color:#1B0A04}
+.opt:disabled{cursor:default}
+.qfb{margin-top:9px;font-size:12.8px;color:var(--ink-2);display:none;line-height:1.5}
+.qfb.show{display:block;animation:swapIn .3s var(--ease) both}
+.qfb b{color:var(--ink)}
+.score{margin-top:6px;padding-top:16px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.score .val{font-family:var(--mono);font-size:14px}
+.score .val b{font-size:22px;color:var(--accent)}
+
+/* ---------- dialog ---------- */
+dialog{border:1px solid var(--line-2);border-radius:18px;padding:0;max-width:680px;width:calc(100% - 32px);background:#0A0F18;color:var(--ink);box-shadow:0 40px 100px -40px #000}
+dialog::backdrop{background:rgba(2,4,8,.72);backdrop-filter:blur(6px)}
+.dlg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 24px 16px;border-bottom:1px solid var(--line)}
+.dlg-head h3{font-size:20px}
+.dlg-head p{margin-top:6px;font-size:12.5px;color:var(--muted)}
+.dlg-body{padding:18px 24px 24px;max-height:70vh;overflow:auto}
+.dlg-body h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:20px 0 9px;font-weight:500}
+.dlg-body h4:first-child{margin-top:0}
+.dlg-body p{font-size:13.8px;color:var(--ink-2);line-height:1.6}
+.dlg-body p+p{margin-top:9px}
+.src-item{padding:11px 0;border-bottom:1px solid var(--line)}
+.src-item:last-child{border-bottom:0}
+.src-item b{font-size:13.5px;display:block}
+.src-item span{font-size:12px;color:var(--muted);display:block;margin-top:3px;line-height:1.45}
+.src-item a{font-size:11.5px;word-break:break-all;font-family:var(--mono);color:var(--accent)}
+.close-x{width:34px;height:34px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;flex:none;transition:border-color .2s,transform .2s var(--ease)}
+.close-x:hover{border-color:var(--ink);transform:rotate(90deg)}
+
+/* ---------- footer ---------- */
+.site-foot{border-top:1px solid var(--line);padding:24px 0 40px;font-size:12px;color:var(--muted);position:relative;z-index:1}
+.foot-row{display:flex;gap:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.foot-links{display:flex;gap:16px;flex-wrap:wrap}
+.foot-links button{font-size:12px;color:var(--ink-2);border-bottom:1px solid var(--line-2);padding-bottom:1px;transition:color .2s,border-color .2s}
+.foot-links button:hover{color:var(--ink);border-color:var(--ink)}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .cards{grid-template-columns:1fr}
+  .grid-2,.learn-grid{grid-template-columns:1fr}
+  .steps .lbl{display:none}
+  .step{padding:7px 9px}
+  .hero{padding:46px 0 28px}
+  .explain-body{min-height:0}
+}
+@media (max-width:640px){
+  .head-row{min-height:58px;gap:7px}
+  .wrap{padding:0 14px}
+  .brand{gap:8px}
+  .brand-name{font-size:14.5px}
+  .brand svg{width:26px;height:26px}
+  .steps{gap:2px}
+  .step{padding:6px 7px}
+  .step .num{width:17px;height:17px;font-size:10px}
+  .head-tools{gap:5px}
+  .head-btn{padding:7px 8px}
+  .status-pill{padding:6px 8px}
+  .brand-sub{display:none}
+  .head-btn .lbl{display:none}
+  .status-pill .txt{display:none}
+  .status-pill{padding:7px 9px}
+  .chart-panel{padding:14px 12px 10px}
+  .explain-panel,.side-panel,.ask-panel,.recap,.quiz{padding:18px}
+  .chart-head{padding:26px 0 16px}
+  .nav-row .btn{flex:1;justify-content:center;white-space:nowrap;font-size:13px;padding:11px 12px}
+  .hero p{font-size:16px}
+  .dlg-body,.dlg-head{padding-left:18px;padding-right:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important}
+  .reveal{opacity:1;transform:none}
+  html{scroll-behavior:auto}
+  body::before{animation:none}
+}
+
+/* ---------- text size, contrast, plain tier ---------- */
+body.ts-1{--ts:1}
+body.ts-2{--ts:1.12}
+body.ts-3{--ts:1.26}
+body.ts-2 .explain-body,body.ts-3 .explain-body{font-size:calc(15.5px * var(--ts))}
+body.ts-2 .takes li,body.ts-3 .takes li{font-size:calc(13.8px * var(--ts))}
+body.ts-2 .answer,body.ts-3 .answer{font-size:calc(14.5px * var(--ts))}
+body.ts-2 .opt,body.ts-3 .opt{font-size:calc(13.8px * var(--ts))}
+body.ts-2 .q p.qtext,body.ts-3 .q p.qtext{font-size:calc(14.8px * var(--ts))}
+body.ts-2 .analogy,body.ts-3 .analogy{font-size:calc(13.8px * var(--ts))}
+body.ts-2 .chip,body.ts-3 .chip{font-size:calc(13px * var(--ts))}
+body.ts-2 .card-stat span,body.ts-3 .card-stat span{font-size:calc(12.5px * var(--ts))}
+body.ts-2 .hero p,body.ts-3 .hero p{font-size:calc(18px * var(--ts))}
+body.ts-2 .learn-source,body.ts-3 .learn-source{font-size:calc(12.5px * var(--ts))}
+
+body.hc{--ink:#FFFFFF;--ink-2:#E8EDF4;--muted:#C2CBD7;--line:rgba(255,255,255,.34);--line-2:rgba(255,255,255,.62);--panel:rgba(0,0,0,.62);--panel-2:rgba(255,255,255,.14)}
+body.hc .card-ds,body.hc .panel,body.hc .analogy,body.hc .answer,body.hc .opt{background:#05070C;border-color:rgba(255,255,255,.5)}
+body.hc .explain-body,body.hc .takes li,body.hc .analogy,body.hc .answer,body.hc .opt,body.hc .learn-source{color:#FFFFFF}
+body.hc .muted,body.hc .src,body.hc .hint{color:#D6DEE8}
+body.hc::before{opacity:.3}
+body.hc .card-ds:hover,body.hc .card-ds:focus-visible{background:#0B1220}
+body.hc .seg button[aria-pressed="true"],body.hc .btn-primary{background:#FFFFFF;color:#000000}
+body.hc .level-seg button[aria-pressed="true"]{background:#FFFFFF;color:#000000}
+body.hc .status-pill,body.hc .head-btn,body.hc .chip{border-color:rgba(255,255,255,.55)}
+body.hc :focus-visible{outline:3px solid #FFD166;outline-offset:3px}
+
+.level-seg{flex-wrap:wrap;justify-content:flex-end}
+.a11y-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.a11y-card{border:1px solid var(--line);border-radius:12px;padding:13px 14px;background:rgba(0,0,0,.22)}
+.a11y-card h5{margin:0 0 4px;font-family:var(--sans);font-size:13px;font-weight:600;color:var(--ink)}
+.a11y-card p{margin:0;font-size:12px;color:var(--muted);line-height:1.45}
+.a11y-ctrl{display:flex;gap:6px;margin-top:9px}
+.a11y-ctrl button{border:1px solid var(--line-2);border-radius:8px;padding:6px 11px;font-size:12.5px;color:var(--ink-2);transition:border-color .2s,background .2s,color .2s}
+.a11y-ctrl button[aria-pressed="true"]{border-color:var(--accent);color:var(--ink);background:color-mix(in srgb, var(--accent) 16%, transparent)}
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--ink);color:#08111F;padding:10px 16px;border-radius:0 0 10px 0;z-index:99;font-size:13px}
+.skip-link:focus{left:0}
+@media (max-width:640px){.a11y-grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.card-ds .spark path.line{stroke-dashoffset:0!important}}
+
+</style>
+<style>
+  .admin-wrap{max-width:1000px;margin:0 auto;padding:40px 22px 80px;position:relative;z-index:1}
+  .gate{max-width:420px;margin:8vh auto 0;padding:26px}
+  .gate h1{font-size:26px;margin-bottom:6px}
+  .gate p{font-size:13px;color:var(--muted);margin-bottom:18px}
+  .field{margin-bottom:13px}
+  .field label{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .field input,.field textarea{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line-2);border-radius:9px;color:var(--ink);padding:10px 12px;font-size:14px;font-family:var(--sans)}
+  .field textarea{min-height:88px;line-height:1.5;resize:vertical;font-size:13px}
+  .field input:focus,.field textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .err{color:#FF9C7A;font-size:13px;margin-top:10px;min-height:18px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 14px}
+  .tab{border:1px solid var(--line-2);border-radius:999px;padding:7px 13px;font-size:12.5px;color:var(--ink-2)}
+  .tab[aria-selected="true"]{background:var(--panel-2);color:var(--ink);border-color:var(--accent)}
+  .grp{border:1px solid var(--line);border-radius:14px;padding:16px 16px 6px;margin-bottom:14px;background:rgba(0,0,0,.18)}
+  .grp h3{font-size:15px;margin-bottom:10px}
+  .hintline{font-size:11.5px;color:var(--muted);margin:-6px 0 10px;line-height:1.5}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .bar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:6px}
+  .note{font-size:12px;color:var(--muted);border-left:2px solid var(--accent);padding-left:10px;margin:10px 0 0;line-height:1.55}
+  .pill-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;background:var(--ink);color:#08111F;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .25s,transform .25s;z-index:60}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(-4px)}
+  @media (max-width:640px){.row2{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-ds="temperature" class="ts-1">
+<div class="admin-wrap">
+
+  <section class="panel gate" id="gate">
+    <h1>Content console</h1>
+    <p>Owner access for AstroClimate Lens. This page is not linked from the public site.</p>
+    <form id="gate-form" autocomplete="off">
+      <div class="field">
+        <label for="u">Username</label>
+        <input id="u" name="u" type="text" autocapitalize="off" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="p">Password</label>
+        <input id="p" name="p" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center">Unlock</button>
+      <div class="err" id="err" role="alert"></div>
+    </form>
+    <p class="note">This is a demo lock, not real security. The site is a public static page, so anyone who reads the source can see how the check works. It keeps the editor out of casual reach and nothing more. Do not reuse a real password here.</p>
+  </section>
+
+  <section id="app" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div>
+        <h1 style="font-size:26px">Public content</h1>
+        <p style="font-size:13px;color:var(--muted);margin-top:6px">Edit what visitors read. Saved changes apply on this browser only.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <a class="btn btn-ghost" href="./index.html#/explore" target="_blank" rel="noopener">Open the site</a>
+        <button class="btn btn-ghost" id="lock">Lock</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div id="editor"></div>
+
+    <div class="bar" style="margin-top:18px">
+      <button class="btn btn-primary" id="save">Save changes</button>
+      <button class="btn btn-ghost" id="reset-one">Reset this dataset</button>
+      <button class="btn btn-ghost" id="reset-all">Reset everything</button>
+      <button class="btn btn-ghost" id="export">Copy JSON</button>
+    </div>
+    <p class="note">Changes live in this browser's local storage. They are not sent anywhere, they do not change the public site for other visitors, and clearing site data removes them. Leave a field empty to keep the built-in text.</p>
+
+    <div class="grp" style="margin-top:18px">
+      <h3>Placeholders you can use in explanations</h3>
+      <p class="hintline">Type these inside a sentence and the app fills in the real figure from the live data, so an edited sentence can never drift from the chart.</p>
+      <p class="hintline" style="font-family:var(--mono);color:var(--ink-2)">{first} {firstYear} {last} {lastYear} {change} {max} {maxYear} {min} {minYear} {lastDecade} {lastDecadeYear} {rateNow} {rate1960s} {cycleLen} {n}</p>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+window.ACL={"temperature":[[1880,-0.17],[1881,-0.09],[1882,-0.11],[1883,-0.17],[1884,-0.29],[1885,-0.34],[1886,-0.32],[1887,-0.36],[1888,-0.18],[1889,-0.11],[1890,-0.36],[1891,-0.23],[1892,-0.28],[1893,-0.31],[1894,-0.31],[1895,-0.23],[1896,-0.11],[1897,-0.11],[1898,-0.28],[1899,-0.18],[1900,-0.09],[1901,-0.16],[1902,-0.29],[1903,-0.37],[1904,-0.47],[1905,-0.26],[1906,-0.22],[1907,-0.38],[1908,-0.42],[1909,-0.48],[1910,-0.43],[1911,-0.44],[1912,-0.37],[1913,-0.35],[1914,-0.16],[1915,-0.14],[1916,-0.36],[1917,-0.46],[1918,-0.3],[1919,-0.28],[1920,-0.27],[1921,-0.19],[1922,-0.29],[1923,-0.27],[1924,-0.27],[1925,-0.22],[1926,-0.11],[1927,-0.22],[1928,-0.2],[1929,-0.36],[1930,-0.16],[1931,-0.09],[1932,-0.16],[1933,-0.29],[1934,-0.13],[1935,-0.2],[1936,-0.15],[1937,-0.03],[1938,0.0],[1939,-0.02],[1940,0.12],[1941,0.18],[1942,0.06],[1943,0.09],[1944,0.2],[1945,0.09],[1946,-0.07],[1947,-0.03],[1948,-0.11],[1949,-0.11],[1950,-0.17],[1951,-0.07],[1952,0.01],[1953,0.08],[1954,-0.13],[1955,-0.14],[1956,-0.19],[1957,0.05],[1958,0.06],[1959,0.03],[1960,-0.02],[1961,0.06],[1962,0.03],[1963,0.05],[1964,-0.2],[1965,-0.11],[1966,-0.06],[1967,-0.02],[1968,-0.08],[1969,0.05],[1970,0.03],[1971,-0.08],[1972,0.01],[1973,0.16],[1974,-0.07],[1975,-0.01],[1976,-0.1],[1977,0.18],[1978,0.07],[1979,0.16],[1980,0.26],[1981,0.32],[1982,0.14],[1983,0.31],[1984,0.16],[1985,0.12],[1986,0.18],[1987,0.32],[1988,0.39],[1989,0.27],[1990,0.45],[1991,0.41],[1992,0.22],[1993,0.23],[1994,0.31],[1995,0.45],[1996,0.33],[1997,0.47],[1998,0.61],[1999,0.38],[2000,0.39],[2001,0.54],[2002,0.63],[2003,0.62],[2004,0.54],[2005,0.68],[2006,0.64],[2007,0.67],[2008,0.55],[2009,0.66],[2010,0.73],[2011,0.61],[2012,0.65],[2013,0.68],[2014,0.75],[2015,0.9],[2016,1.01],[2017,0.92],[2018,0.85],[2019,0.98],[2020,1.01],[2021,0.85],[2022,0.89],[2023,1.17],[2024,1.28],[2025,1.19]],"co2":[[1959,315.98],[1960,316.91],[1961,317.64],[1962,318.45],[1963,318.99],[1964,319.62],[1965,320.04],[1966,321.37],[1967,322.18],[1968,323.05],[1969,324.62],[1970,325.68],[1971,326.32],[1972,327.46],[1973,329.68],[1974,330.19],[1975,331.13],[1976,332.03],[1977,333.84],[1978,335.41],[1979,336.83],[1980,338.76],[1981,340.12],[1982,341.48],[1983,343.15],[1984,344.87],[1985,346.35],[1986,347.61],[1987,349.31],[1988,351.69],[1989,353.2],[1990,354.45],[1991,355.7],[1992,356.54],[1993,357.21],[1994,358.96],[1995,360.97],[1996,362.74],[1997,363.88],[1998,366.84],[1999,368.54],[2000,369.71],[2001,371.32],[2002,373.45],[2003,375.98],[2004,377.7],[2005,379.98],[2006,382.09],[2007,384.02],[2008,385.83],[2009,387.64],[2010,390.1],[2011,391.85],[2012,394.06],[2013,396.74],[2014,398.81],[2015,401.01],[2016,404.41],[2017,406.76],[2018,408.72],[2019,411.65],[2020,414.21],[2021,416.41],[2022,418.53],[2023,421.08],[2024,424.61],[2025,427.35]],"sunspots":[[1700,8.3],[1701,18.3],[1702,26.7],[1703,38.3],[1704,60.0],[1705,96.7],[1706,48.3],[1707,33.3],[1708,16.7],[1709,13.3],[1710,5.0],[1711,0.0],[1712,0.0],[1713,3.3],[1714,18.3],[1715,45.0],[1716,78.3],[1717,105.0],[1718,100.0],[1719,65.0],[1720,46.7],[1721,43.3],[1722,36.7],[1723,18.3],[1724,35.0],[1725,66.7],[1726,130.0],[1727,203.3],[1728,171.7],[1729,121.7],[1730,78.3],[1731,58.3],[1732,18.3],[1733,8.3],[1734,26.7],[1735,56.7],[1736,116.7],[1737,135.0],[1738,185.0],[1739,168.3],[1740,121.7],[1741,66.7],[1742,33.3],[1743,26.7],[1744,8.3],[1745,18.3],[1746,36.7],[1747,66.7],[1748,100.0],[1749,134.8],[1750,139.0],[1751,79.5],[1752,79.7],[1753,51.2],[1754,20.3],[1755,16.0],[1756,17.0],[1757,54.0],[1758,79.3],[1759,90.0],[1760,104.8],[1761,143.2],[1762,102.0],[1763,75.2],[1764,60.7],[1765,34.8],[1766,19.0],[1767,63.0],[1768,116.3],[1769,176.8],[1770,168.0],[1771,136.0],[1772,110.8],[1773,58.0],[1774,51.0],[1775,11.7],[1776,33.0],[1777,154.2],[1778,257.3],[1779,209.8],[1780,141.3],[1781,113.5],[1782,64.2],[1783,38.0],[1784,17.0],[1785,40.2],[1786,138.2],[1787,220.0],[1788,218.2],[1789,196.8],[1790,149.8],[1791,111.0],[1792,100.0],[1793,78.2],[1794,68.3],[1795,35.5],[1796,26.7],[1797,10.7],[1798,6.8],[1799,11.3],[1800,24.2],[1801,56.7],[1802,75.0],[1803,71.8],[1804,79.2],[1805,70.3],[1806,46.8],[1807,16.8],[1808,13.5],[1809,4.2],[1810,0.0],[1811,2.3],[1812,8.3],[1813,20.3],[1814,23.2],[1815,59.0],[1816,76.3],[1817,68.3],[1818,52.9],[1819,38.5],[1820,24.2],[1821,9.2],[1822,6.3],[1823,2.2],[1824,11.4],[1825,28.2],[1826,59.9],[1827,83.0],[1828,108.5],[1829,115.2],[1830,117.4],[1831,80.8],[1832,44.3],[1833,13.4],[1834,19.5],[1835,85.8],[1836,192.7],[1837,227.3],[1838,168.7],[1839,143.0],[1840,105.5],[1841,63.3],[1842,40.3],[1843,18.1],[1844,25.1],[1845,65.8],[1846,102.7],[1847,166.3],[1848,208.3],[1849,182.5],[1850,126.3],[1851,122.0],[1852,102.7],[1853,74.1],[1854,39.0],[1855,12.7],[1856,8.2],[1857,43.4],[1858,104.4],[1859,178.3],[1860,182.2],[1861,146.6],[1862,112.1],[1863,83.5],[1864,89.2],[1865,57.8],[1866,30.7],[1867,13.9],[1868,62.8],[1869,123.6],[1870,232.0],[1871,185.3],[1872,169.2],[1873,110.1],[1874,74.5],[1875,28.3],[1876,18.9],[1877,20.7],[1878,5.7],[1879,10.0],[1880,53.7],[1881,90.5],[1882,99.0],[1883,106.1],[1884,105.8],[1885,86.3],[1886,42.4],[1887,21.8],[1888,11.2],[1889,10.4],[1890,11.8],[1891,59.5],[1892,121.7],[1893,142.0],[1894,130.0],[1895,106.6],[1896,69.4],[1897,43.8],[1898,44.4],[1899,20.2],[1900,15.7],[1901,4.6],[1902,8.5],[1903,40.8],[1904,70.1],[1905,105.5],[1906,90.1],[1907,102.8],[1908,80.9],[1909,73.2],[1910,30.9],[1911,9.5],[1912,6.0],[1913,2.4],[1914,16.1],[1915,79.0],[1916,95.0],[1917,173.6],[1918,134.6],[1919,105.7],[1920,62.7],[1921,43.5],[1922,23.7],[1923,9.7],[1924,27.9],[1925,74.0],[1926,106.5],[1927,114.7],[1928,129.7],[1929,108.2],[1930,59.4],[1931,35.1],[1932,18.6],[1933,9.2],[1934,14.6],[1935,60.2],[1936,132.8],[1937,190.6],[1938,182.6],[1939,148.0],[1940,113.0],[1941,79.2],[1942,50.8],[1943,27.1],[1944,16.1],[1945,55.3],[1946,154.3],[1947,214.7],[1948,193.0],[1949,190.7],[1950,118.9],[1951,98.3],[1952,45.0],[1953,20.1],[1954,6.6],[1955,54.2],[1956,200.7],[1957,269.3],[1958,261.7],[1959,225.1],[1960,159.0],[1961,76.4],[1962,53.4],[1963,39.9],[1964,15.0],[1965,22.0],[1966,66.8],[1967,132.9],[1968,150.0],[1969,149.4],[1970,148.0],[1971,94.4],[1972,97.6],[1973,54.1],[1974,49.2],[1975,22.5],[1976,18.4],[1977,39.3],[1978,131.0],[1979,220.1],[1980,218.9],[1981,198.9],[1982,162.4],[1983,91.0],[1984,60.5],[1985,20.6],[1986,14.8],[1987,33.9],[1988,123.0],[1989,211.1],[1990,191.8],[1991,203.3],[1992,133.0],[1993,76.1],[1994,44.9],[1995,25.1],[1996,11.6],[1997,28.9],[1998,88.3],[1999,136.3],[2000,173.9],[2001,170.4],[2002,163.6],[2003,99.3],[2004,65.3],[2005,45.8],[2006,24.7],[2007,12.6],[2008,4.2],[2009,4.8],[2010,24.9],[2011,80.8],[2012,84.5],[2013,94.0],[2014,113.3],[2015,69.8],[2016,39.8],[2017,21.7],[2018,7.0],[2019,3.6],[2020,8.8],[2021,29.6],[2022,83.2],[2023,125.5],[2024,154.7],[2025,123.2]]};
+window.ACL_SNAPSHOT_DATE='20 Dec 2026';
+
+</script>
+<script>
+/* AstroClimate Lens — chart engine + dataset model.
+   All numbers come from window.ACL, which is parsed from the published data files. */
+(function () {
+  'use strict';
+
+  var RAW = window.ACL;
+  var temp = RAW.temperature, co2 = RAW.co2, sun = RAW.sunspots;
+
+  /* ---------- small helpers ---------- */
+  function mean(a) { return a.reduce(function (s, v) { return s + v; }, 0) / a.length; }
+  function sum(a) { return a.reduce(function (s, v) { return s + v; }, 0); }
+  function byYear(series) { var o = {}; series.forEach(function (r) { o[r[0]] = r[1]; }); return o; }
+  function sortedByValue(series, dir) {
+    return series.slice().sort(function (a, b) { return dir * (a[1] - b[1]); });
+  }
+  function decades(series) {
+    var b = {}, out = [];
+    series.forEach(function (r) {
+      var d = Math.floor(r[0] / 10) * 10;
+      (b[d] = b[d] || []).push(r[1]);
+    });
+    Object.keys(b).map(Number).sort(function (x, y) { return x - y; }).forEach(function (d) {
+      if (b[d].length >= 8) out.push([d, +mean(b[d]).toFixed(2), b[d].length]);
+    });
+    return out;
+  }
+  function fmt(n, d) {
+    if (d === undefined) d = 2;
+    return (n >= 0 ? '' : '−') + Math.abs(n).toFixed(d);
+  }
+  function signed(n, d) { return (n >= 0 ? '+' : '−') + Math.abs(n).toFixed(d === undefined ? 2 : d); }
+
+  /* ---------- stats ---------- */
+  function statsFor(id) {
+    var s = id === 'temperature' ? temp : id === 'co2' ? co2 : sun;
+    var vals = s.map(function (r) { return r[1]; });
+    var warm = sortedByValue(s, -1), cold = sortedByValue(s, 1);
+    var st = {
+      series: s, n: s.length, first: s[0], last: s[s.length - 1],
+      min: cold[0], max: warm[0], top5: warm.slice(0, 5), bottom5: cold.slice(0, 5),
+      avg: +mean(vals).toFixed(2), dec: decades(s)
+    };
+    st.change = +(st.last[1] - st.first[1]).toFixed(2);
+    st.lastDecade = st.dec[st.dec.length - 1];
+    st.firstDecade = st.dec[0];
+    if (id === 'temperature') {
+      var last10 = s.filter(function (r) { return r[0] >= st.last[0] - 9; }).map(function (r) { return r[1]; });
+      st.last10 = +mean(last10).toFixed(2);
+      st.above1 = s.filter(function (r) { return r[1] >= 1; });
+      st.firstAbove1 = st.above1.length ? st.above1[0][0] : null;
+      st.warmestYear = st.max[0];
+    }
+    if (id === 'co2') {
+      var d = [];
+      for (var i = 1; i < s.length; i++) d.push([s[i][0], +(s[i][1] - s[i - 1][1]).toFixed(2)]);
+      st.deltas = d;
+      st.biggestJump = d.slice().sort(function (a, b) { return b[1] - a[1]; })[0];
+      st.smallestJump = d.slice().sort(function (a, b) { return a[1] - b[1]; })[0];
+      var win = function (a, b) {
+        var x = d.filter(function (r) { return r[0] >= a && r[0] <= b; }).map(function (r) { return r[1]; });
+        return +mean(x).toFixed(2);
+      };
+      st.rate1960s = win(1960, 1969);
+      st.rate1990s = win(1990, 1999);
+      st.rateNow = win(st.last[0] - 9, st.last[0]);
+      st.rateRatio = +(st.rateNow / st.rate1960s).toFixed(1);
+      st.neverFell = d.every(function (r) { return r[1] > 0; });
+      st.fellYears = d.filter(function (r) { return r[1] < 0; }).map(function (r) { return r[0]; });
+      st.totalRise = st.change;
+    }
+    if (id === 'sunspots') {
+      var peaks = [];
+      var val = function (i) { return (i >= 0 && i < s.length) ? s[i][1] : -1; };
+      for (var k = 2; k < s.length - 1; k++) {
+        var v = s[k][1];
+        if (v > 90 && v === Math.max(val(k - 2), val(k - 1), v, val(k + 1), val(k + 2))) {
+          if (peaks.length && s[k][0] - peaks[peaks.length - 1][0] <= 3) {
+            if (v > peaks[peaks.length - 1][1]) peaks[peaks.length - 1] = s[k];
+          } else peaks.push(s[k]);
+        }
+      }
+      st.peaks = peaks;
+      var gaps = [];
+      for (var j = 1; j < peaks.length; j++) gaps.push(peaks[j][0] - peaks[j - 1][0]);
+      st.cycleLen = +(mean(gaps)).toFixed(1);
+      st.lastPeak = peaks[peaks.length - 1];
+      st.deepestMin = st.bottom5[0];
+      st.modernMax = sortedByValue(s.filter(function (r) { return r[0] >= 1900; }), -1)[0];
+    }
+    return st;
+  }
+
+  /* ---------- chart ---------- */
+  function niceTicks(min, max, count) {
+    var span = max - min || 1;
+    var step0 = span / count;
+    var mag = Math.pow(10, Math.floor(Math.log10(step0)));
+    var norm = step0 / mag;
+    var step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 7 ? 5 : 10) * mag;
+    var start = Math.ceil(min / step) * step;
+    var out = [];
+    for (var v = start; v <= max + step * 1e-6; v += step) out.push(+v.toFixed(10));
+    return out;
+  }
+  function yearStep(span, maxTicks) {
+    var cands = [10, 20, 25, 50, 100, 200];
+    for (var i = 0; i < cands.length; i++) if (span / cands[i] <= maxTicks) return cands[i];
+    return 250;
+  }
+
+  function renderChart(cfg) {
+    var wrap = cfg.wrap, tip = cfg.tip;
+    var TH = cfg.theme || {};
+    var C_GRID = TH.grid || '#E9E6DD', C_TICK = TH.tick || '#7A8593', C_BASE = TH.baseline || '#B9B3A4', C_CROSS = TH.cross || '#111A24';
+    var W = Math.max(280, wrap.clientWidth || 640);
+    var narrow = W < 620;
+    var H = narrow ? 320 : 400;
+    var M = { l: narrow ? 46 : 62, r: narrow ? 14 : 20, t: 22, b: narrow ? 58 : 62 };
+    var IW = W - M.l - M.r, IH = H - M.t - M.b;
+    var pts = cfg.points, mode = cfg.mode;
+
+    var vals = pts.map(function (p) { return p[1]; });
+    var vmin = Math.min.apply(null, vals), vmax = Math.max.apply(null, vals);
+    if (cfg.includeZero) { vmin = Math.min(vmin, 0); vmax = Math.max(vmax, 0); }
+    var pad = (vmax - vmin) * 0.1 || 1;
+    vmin -= pad; vmax += pad;
+    var ticks = niceTicks(vmin, vmax, narrow ? 6 : 7);
+    var dmin = Math.min(vmin, ticks[0]), dmax = Math.max(vmax, ticks[ticks.length - 1]);
+    function y(v) { return M.t + IH - (v - dmin) / (dmax - dmin) * IH; }
+
+    var x0 = pts[0][0], x1 = pts[pts.length - 1][0];
+    var slot = IW / pts.length;
+    function x(i, year) {
+      return mode === 'yearly' ? M.l + 3 + (year - x0) / Math.max(1, x1 - x0) * (IW - 6) : M.l + slot * (i + 0.5);
+    }
+
+    var svg = [];
+    svg.push('<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + cfg.aria + '">');
+
+    // grid + y labels
+    ticks.forEach(function (t) {
+      var yy = y(t);
+      svg.push('<line x1="' + M.l + '" y1="' + yy.toFixed(1) + '" x2="' + (M.l + IW) + '" y2="' + yy.toFixed(1) + '" stroke="' + C_GRID + '" stroke-width="1"/>');
+      svg.push('<text x="' + (M.l - 10) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end" font-size="' + (narrow ? 10 : 11) + '" font-family="ui-monospace,Menlo,monospace" fill="' + C_TICK + '">' + cfg.tickFmt(t) + '</text>');
+    });
+
+    // zero / baseline line
+    if (cfg.baseline !== undefined) {
+      var yz = y(cfg.baseline);
+      svg.push('<line x1="' + M.l + '" y1="' + yz.toFixed(1) + '" x2="' + (M.l + IW) + '" y2="' + yz.toFixed(1) + '" stroke="' + C_BASE + '" stroke-width="1.2" stroke-dasharray="4 3"/>');
+      svg.push('<text x="' + (M.l + IW) + '" y="' + (yz - 7).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="' + C_TICK + '">' + cfg.baselineLabel + '</text>');
+    }
+
+    // x labels
+    var xTicks = [];
+    if (mode === 'yearly') {
+      var stp = yearStep(x1 - x0, narrow ? 6 : 7);
+      for (var yr = x0; yr <= x1; yr += stp) xTicks.push(yr);
+      if (xTicks[xTicks.length - 1] !== x1) xTicks.push(x1);
+      // drop labels that would collide on narrow charts
+      var minGap = narrow ? 40 : 34;
+      var kept = [];
+      xTicks.forEach(function (yr) {
+        var px = x(0, yr);
+        if (kept.length && (px - kept[kept.length - 1].px) < minGap) return;
+        kept.push({ yr: yr, px: px });
+      });
+      if (kept.length) {
+        var lastPx = x(0, x1);
+        if (lastPx - kept[kept.length - 1].px < minGap && kept[kept.length - 1].yr !== x1) {
+          kept.pop();
+          kept.push({ yr: x1, px: lastPx });
+        }
+      }
+      xTicks = kept.map(function (k) { return k.yr; });
+      xTicks.forEach(function (yr) {
+        var xx = x(0, yr);
+        svg.push('<line x1="' + xx.toFixed(1) + '" y1="' + (M.t + IH) + '" x2="' + xx.toFixed(1) + '" y2="' + (M.t + IH + 5) + '" stroke="' + C_TICK + '" stroke-width="1"/>');
+        svg.push('<text x="' + xx.toFixed(1) + '" y="' + (M.t + IH + 20) + '" text-anchor="middle" font-size="' + (narrow ? 10 : 11) + '" font-family="ui-monospace,Menlo,monospace" fill="' + C_TICK + '">' + yr + '</text>');
+      });
+    } else {
+      var every = pts.length > 18 ? 4 : pts.length > 10 ? 2 : 1;
+      pts.forEach(function (p, i) {
+        if (i % every !== 0 && i !== pts.length - 1) return;
+        var xx = x(i, p[0]);
+        svg.push('<text x="' + xx.toFixed(1) + '" y="' + (M.t + IH + 20) + '" text-anchor="middle" font-size="' + (narrow ? 9.5 : 11) + '" font-family="ui-monospace,Menlo,monospace" fill="' + C_TICK + '">' + p[0] + 's</text>');
+      });
+    }
+
+    // axis titles
+    svg.push('<text x="' + (M.l - 8) + '" y="' + (M.t - 8) + '" text-anchor="start" font-size="10.5" font-family="ui-monospace,Menlo,monospace" fill="' + C_TICK + '">' + cfg.yLabel + '</text>');
+    svg.push('<text x="' + (M.l + IW / 2) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="10.5" font-family="ui-monospace,Menlo,monospace" fill="' + C_TICK + '">' + cfg.xLabel + '</text>');
+
+    var hits = [];
+    if (mode === 'yearly') {
+      var dpath = '', apath = '';
+      pts.forEach(function (p, i) {
+        var px = x(i, p[0]), py = y(p[1]);
+        dpath += (i ? 'L' : 'M') + px.toFixed(1) + ' ' + py.toFixed(1);
+        hits.push({ px: px, py: py, year: p[0], val: p[1] });
+      });
+      apath = dpath + 'L' + (M.l + IW).toFixed(1) + ' ' + (M.t + IH) + 'L' + M.l + ' ' + (M.t + IH) + 'Z';
+      svg.push('<path class="area-path" d="' + apath + '" fill="' + cfg.accent + '" opacity="0.10"/>');
+      svg.push('<path class="line-path" d="' + dpath + '" fill="none" stroke="' + cfg.accent + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>');
+      var lastP = hits[hits.length - 1];
+      svg.push('<circle cx="' + lastP.px.toFixed(1) + '" cy="' + lastP.py.toFixed(1) + '" r="3.4" fill="' + cfg.accent + '"/>');
+    } else {
+      var bw = Math.min(slot * 0.6, 48);
+      pts.forEach(function (p, i) {
+        var px = x(i, p[0]), py = y(p[1]);
+        var hgt = Math.max(1, M.t + IH - py);
+        svg.push('<rect class="bar" x="' + (px - bw / 2).toFixed(1) + '" y="' + py.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hgt.toFixed(1) + '" rx="2" fill="' + cfg.accent + '" opacity="0.85"/>');
+        hits.push({ px: px, py: py, year: p[0], val: p[1], bar: true, bw: bw });
+      });
+    }
+
+    // interactive layer
+    svg.push('<g id="cursor" style="display:none">');
+    svg.push('<line id="cl" y1="' + M.t + '" y2="' + (M.t + IH) + '" stroke="' + C_CROSS + '" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/>');
+    svg.push('<circle id="cd" r="4.5" fill="' + cfg.accent + '" stroke="#fff" stroke-width="2"/>');
+    svg.push('</g>');
+    svg.push('<rect x="' + M.l + '" y="' + M.t + '" width="' + IW + '" height="' + IH + '" fill="transparent" id="hitlayer" style="cursor:crosshair"/>');
+    svg.push('</svg>');
+
+    wrap.querySelectorAll('svg').forEach(function (n) { n.remove(); });
+    wrap.insertAdjacentHTML('afterbegin', svg.join(''));
+
+    var svgEl = wrap.querySelector('svg');
+    var cursor = svgEl.querySelector('#cursor');
+    var cl = svgEl.querySelector('#cl');
+    var cd = svgEl.querySelector('#cd');
+    var layer = svgEl.querySelector('#hitlayer');
+    var active = -1;
+
+    function show(i, clientX) {
+      if (i < 0 || i >= hits.length) return;
+      active = i;
+      var h = hits[i];
+      cursor.style.display = '';
+      cl.setAttribute('x1', h.px); cl.setAttribute('x2', h.px);
+      cd.setAttribute('cx', h.px); cd.setAttribute('cy', h.py);
+      tip.innerHTML = '<b>' + cfg.tipValue(h.val) + '</b><span>' + cfg.tipLabel(h.year) + '</span>';
+      tip.classList.add('on');
+      var wr = wrap.getBoundingClientRect();
+      var tw = tip.offsetWidth, th = tip.offsetHeight;
+      var left = h.px - tw / 2;
+      left = Math.max(4, Math.min(wr.width - tw - 4, left));
+      var top = h.py - th - 14;
+      if (top < 4) top = h.py + 16;
+      tip.style.left = left + 'px';
+      tip.style.top = top + 'px';
+    }
+    function hide() {
+      active = -1;
+      cursor.style.display = 'none';
+      tip.classList.remove('on');
+    }
+    function nearest(clientX) {
+      var r = svgEl.getBoundingClientRect();
+      var sx = (clientX - r.left) / r.width * W;
+      var best = 0, bd = Infinity;
+      hits.forEach(function (h, i) {
+        var d = Math.abs(h.px - sx);
+        if (d < bd) { bd = d; best = i; }
+      });
+      return best;
+    }
+    layer.addEventListener('pointermove', function (e) { show(nearest(e.clientX), e.clientX); });
+    layer.addEventListener('pointerdown', function (e) { show(nearest(e.clientX), e.clientX); });
+    layer.addEventListener('pointerleave', function () { if (window.matchMedia('(hover:hover)').matches) hide(); });
+    svgEl.setAttribute('tabindex', '0');
+    svgEl.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        var i = active < 0 ? hits.length - 1 : active + (e.key === 'ArrowRight' ? 1 : -1);
+        show(Math.max(0, Math.min(hits.length - 1, i)));
+      } else if (e.key === 'Escape') hide();
+    });
+    svgEl.addEventListener('blur', hide);
+    return { hits: hits };
+  }
+
+  /* ---------- sparkline ---------- */
+  function sparkline(series, accent, w, h) {
+    var vals = series.map(function (r) { return r[1]; });
+    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+    var d = '';
+    series.forEach(function (p, i) {
+      var x = (i / (series.length - 1)) * w;
+      var y = h - 3 - ((p[1] - mn) / (mx - mn || 1)) * (h - 6);
+      d += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+    });
+    var area = d + 'L' + w + ' ' + h + 'L0 ' + h + 'Z';
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path d="' + area + '" fill="' + accent + '" opacity=".10"/>' +
+      '<path class="line" d="' + d + '" fill="none" stroke="' + accent + '" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+  }
+
+  window.ACLEngine = {
+    temp: temp, co2: co2, sun: sun, statsFor: statsFor, renderChart: renderChart,
+    sparkline: sparkline, fmt: fmt, signed: signed, mean: mean, sum: sum, byYear: byYear,
+    decades: decades, sortedByValue: sortedByValue
+  };
+})();
+
+</script>
+<script>
+window.DS = window.DS || {};
+window.DS = window.DS || {};
+window.DS.temperature = {
+  id: 'temperature',
+  name: 'Global temperature anomaly',
+  cardName: 'Temperature anomaly',
+  accent: '#B4472A',
+  soft: '#F5E5DE',
+  icon: '<svg width="18" height="18" viewBox="0 0 20 20" fill="none"><path d="M8 3.2a2 2 0 1 1 4 0v7.1a3.6 3.6 0 1 1-4 0V3.2Z" stroke="currentColor" stroke-width="1.4"/><circle cx="10" cy="13.4" r="1.5" fill="currentColor"/><path d="M10 12V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  source: {
+    org: 'NASA Goddard Institute for Space Studies',
+    label: 'NASA GISTEMP v4',
+    file: 'GLB.Ts+dSST.csv (column J-D, annual mean)',
+    page: 'https://data.giss.nasa.gov/gistemp/',
+    data: 'https://data.giss.nasa.gov/gistemp/tabledata_v4/GLB.Ts+dSST.csv',
+    note: 'Land–ocean temperature index, annual mean, expressed as the difference from the 1951–1980 average. Covers 1880–2025; the partial 2026 row was excluded.'
+  },
+  title: 'Land–ocean temperature index, annual mean',
+  sub: 'How much warmer or cooler each year was than the 1951–1980 average, averaged over the whole planet.',
+  unit: '°C',
+  yLabel: '°C vs 1951–1980',
+  xLabel: 'Year',
+  includeZero: true,
+  baseline: 0,
+  baselineLabel: '1951–1980 average',
+  tickFmt: function (v) { return window.ACLEngine.signed(v, 1); },
+  tipValue: function (v) { return window.ACLEngine.signed(v, 2) + ' °C'; },
+  tipLabel: function (y) { return String(y); },
+  cardStat: function (s) {
+    return { value: window.ACLEngine.signed(s.last[1], 2) + ' °C', label: 'in ' + s.last[0] + ', compared with the 1951–1980 average' };
+  },
+  explain: {
+    simple: function (s) {
+      return '<p>Every point on this chart is one year. The dashed line in the middle is the average world temperature between 1951 and 1980 — the baseline. A point above that line means the year was warmer than the baseline; below it means cooler.</p>' +
+        '<p>In ' + s.first[0] + ', the first year here, the world was about <strong>' + Math.abs(s.first[1]).toFixed(2) + ' °C cooler</strong> than the baseline. In ' + s.last[0] + ' it was <strong>' + window.ACLEngine.signed(s.last[1], 2) + ' °C warmer</strong>. That is a change of about ' + Math.abs(s.change).toFixed(1) + ' °C across ' + (s.last[0] - s.first[0]) + ' years.</p>' +
+        '<p>The line is not smooth. Some years jump up, like ' + s.max[0] + ', and some dip. Those wobbles come from things like El Niño, La Niña and big volcanic eruptions. But the long direction is up.</p>';
+    },
+    detailed: function (s) {
+      return '<p>These are annual land–ocean temperature anomalies from NASA\'s GISTEMP v4, measured against the 1951–1980 mean. Instrumental coverage becomes wide enough to average globally from 1880, which is where the series starts.</p>' +
+        '<p>Year-to-year movement is dominated by short-term factors — ENSO, volcanic aerosol loading and changes in snow and sea-ice cover — so a single year is not evidence of a trend. Decadal means are the honest unit: the 1880s averaged ' + window.ACLEngine.signed(s.firstDecade[1], 2) + ' °C, the ' + s.lastDecade[0] + 's ' + window.ACLEngine.signed(s.lastDecade[1], 2) + ' °C, and the ten years to ' + s.last[0] + ' average ' + window.ACLEngine.signed(s.last10, 2) + ' °C.</p>' +
+        '<p>' + s.above1.length + ' years sit at or above +1 °C, the first of them ' + s.firstAbove1 + '. The warmest year in the record is ' + s.max[0] + ' at ' + window.ACLEngine.signed(s.max[1], 2) + ' °C; the coldest is ' + s.min[0] + ' at ' + window.ACLEngine.signed(s.min[1], 2) + ' °C.</p>';
+    }
+  },
+  takes: {
+    simple: function (s) {
+      return [
+        s.max[0] + ' is the warmest year on this chart, at ' + window.ACLEngine.signed(s.max[1], 2) + ' °C above the baseline.',
+        'The five warmest years are all ' + s.top5[4][0] + ' or later.',
+        'The ' + s.lastDecade[0] + 's averaged ' + window.ACLEngine.signed(s.lastDecade[1], 2) + ' °C, against ' + window.ACLEngine.signed(s.firstDecade[1], 2) + ' °C in the ' + s.firstDecade[0] + 's.'
+      ];
+    },
+    detailed: function (s) {
+      return [
+        'Warmest year ' + s.max[0] + ' (' + window.ACLEngine.signed(s.max[1], 2) + ' °C); coldest ' + s.min[0] + ' (' + window.ACLEngine.signed(s.min[1], 2) + ' °C).',
+        'Decadal mean rose from ' + window.ACLEngine.signed(s.firstDecade[1], 2) + ' °C in the ' + s.firstDecade[0] + 's to ' + window.ACLEngine.signed(s.lastDecade[1], 2) + ' °C in the ' + s.lastDecade[0] + 's; the last ten years average ' + window.ACLEngine.signed(s.last10, 2) + ' °C.',
+        'Every year from ' + s.firstAbove1 + ' onward has reached at least +1 °C.'
+      ];
+    }
+  },
+  analogy: {
+    simple: 'Heating an Olympic swimming pool by one degree does not sound like much, but it takes an enormous amount of energy. The planet works the same way: one degree of global average is a very large amount of trapped heat.',
+    detailed: 'A shop\'s takings on one busy Saturday tell you nothing about the business. A decade of Saturdays does. One hot year is weather; thirty hot years in a row is climate.'
+  },
+  ask: [
+    {
+      q: 'Why does the line keep going up?',
+      a: function (s) {
+        return { t: 'Because greenhouse gases have built up in the air.', b: 'Since 1959 the CO₂ measured at Mauna Loa has gone from 316 to 427 ppm, mostly from burning coal, oil and gas (open the CO₂ dataset to see it). Those gases let sunlight in but slow heat from escaping, so energy accumulates and the global average rises. Natural factors like El Niño move individual years up and down, but they do not produce a climb that lasts ' + (s.last[0] - s.first[0]) + ' years.', link: 'co2', linkText: 'Open the CO₂ chart' };
+      }
+    },
+    {
+      q: 'What does this mean for Earth?',
+      a: function (s) {
+        return { t: 'A warmer average changes the odds of extreme weather.', b: 'Heatwaves become more likely, some regions get heavier rain and others get longer droughts, and sea level rises as ice melts and ocean water expands. The rise looks small in degrees, but it is a shift in the whole distribution, not one hot afternoon. On this chart ' + s.above1.length + ' years reach +1 °C, starting in ' + s.firstAbove1 + '.' };
+      }
+    },
+    {
+      q: 'Compare the first and last decade',
+      a: function (s) {
+        return { t: 'The gap is about one degree.', b: 'The ' + s.firstDecade[0] + 's averaged ' + window.ACLEngine.signed(s.firstDecade[1], 2) + ' °C; the ' + s.lastDecade[0] + 's averaged ' + window.ACLEngine.signed(s.lastDecade[1], 2) + ' °C. That is ' + Math.abs(s.lastDecade[1] - s.firstDecade[1]).toFixed(2) + ' °C apart. The ten years to ' + s.last[0] + ' average ' + window.ACLEngine.signed(s.last10, 2) + ' °C, so the gap is still widening.' };
+      }
+    }
+  ],
+  quiz: [
+    {
+      q: 'About how much warmer was 2025 than the 1951–1980 average?',
+      opts: function (s) { return [window.ACLEngine.signed(s.last[1] / 10, 2) + ' °C', window.ACLEngine.signed(s.last[1], 2) + ' °C', window.ACLEngine.signed(s.last[1] * 2, 2) + ' °C', window.ACLEngine.signed(s.last[1] * 10, 1) + ' °C']; },
+      correct: 1,
+      why: function (s) { return 'The last point on the chart is ' + s.last[0] + ' at ' + window.ACLEngine.signed(s.last[1], 2) + ' °C above the 1951–1980 average.'; }
+    },
+    {
+      q: 'Which year is the warmest on this record?',
+      opts: function (s) { return ['1998', String(s.last[0]), String(s.max[0]), '2010']; },
+      correct: 2,
+      why: function (s) { return s.max[0] + ' reaches ' + window.ACLEngine.signed(s.max[1], 2) + ' °C, the highest point on the line.'; }
+    },
+    {
+      q: 'How did the 2010s decade compare with the 1880s?',
+      opts: function (s) {
+        return ['About ' + Math.abs(s.lastDecade[1] - s.firstDecade[1]).toFixed(1) + ' °C warmer', 'About 3 °C warmer', 'About 0.5 °C warmer', 'About 1 °C cooler'];
+      },
+      correct: 0,
+      why: function (s) { return 'The ' + s.firstDecade[0] + 's averaged ' + window.ACLEngine.signed(s.firstDecade[1], 2) + ' °C and the ' + s.lastDecade[0] + 's ' + window.ACLEngine.signed(s.lastDecade[1], 2) + ' °C — a difference of ' + Math.abs(s.lastDecade[1] - s.firstDecade[1]).toFixed(2) + ' °C.'; }
+    }
+  ]
+};
+
+window.DS = window.DS || {};
+window.DS.co2 = {
+  id: 'co2',
+  name: 'Atmospheric carbon dioxide',
+  cardName: 'Carbon dioxide',
+  accent: '#2C6A4E',
+  soft: '#DFEDE5',
+  icon: '<svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7.2" stroke="currentColor" stroke-width="1.4"/><path d="M6.4 10h7.2M10 6.4v7.2" stroke="currentColor" stroke-width="1.2" opacity=".45"/><circle cx="10" cy="10" r="2.2" fill="currentColor"/></svg>',
+  source: {
+    org: 'NOAA Global Monitoring Laboratory',
+    label: 'NOAA GML · Mauna Loa',
+    file: 'co2_annmean_mlo.csv (annual mean, ppm)',
+    page: 'https://gml.noaa.gov/ccgg/trends/',
+    data: 'https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_annmean_mlo.csv',
+    note: 'Annual mean CO₂ dry-air mole fraction at Mauna Loa Observatory, Hawaii, in parts per million. Covers 1959–2025, the years in the published file.'
+  },
+  title: 'CO₂ in the air at Mauna Loa, annual mean',
+  sub: 'One clean-air site in Hawaii, measured continuously since 1958. The longest direct record of carbon dioxide anywhere.',
+  unit: 'ppm',
+  yLabel: 'ppm CO₂',
+  xLabel: 'Year',
+  includeZero: false,
+  tickFmt: function (v) { return String(Math.round(v)); },
+  tipValue: function (v) { return v.toFixed(2) + ' ppm'; },
+  tipLabel: function (y) { return String(y); },
+  cardStat: function (s) {
+    return { value: s.last[1].toFixed(2) + ' ppm', label: 'in ' + s.last[0] + ', up from ' + s.first[1].toFixed(0) + ' ppm in ' + s.first[0] };
+  },
+  explain: {
+    simple: function (s) {
+      return '<p>Each point is the average amount of carbon dioxide in the air at Mauna Loa, a volcano in Hawaii, for one year. CO₂ is measured in parts per million: 400 ppm means 400 molecules of CO₂ in every million molecules of air.</p>' +
+        '<p>In ' + s.first[0] + ', the first year here, the air held about <strong>' + s.first[1].toFixed(0) + ' ppm</strong>. In ' + s.last[0] + ' it held about <strong>' + s.last[1].toFixed(0) + ' ppm</strong>. That is ' + s.change.toFixed(0) + ' ppm more in ' + (s.last[0] - s.first[0]) + ' years.</p>' +
+        '<p>CO₂ is a greenhouse gas. It lets sunlight through but slows heat from escaping, so more of it means a warmer planet. The line rises every single year on this chart.</p>';
+    },
+    detailed: function (s) {
+      return '<p>These are annual means of the CO₂ dry-air mole fraction measured at NOAA\'s Mauna Loa Observatory, chosen because it samples well-mixed mid-Pacific air far from local sources. The series starts in ' + s.first[0] + ' and is the longest continuous direct measurement of CO₂ anywhere.</p>' +
+        '<p>The rise is monotonic in this record: every year is higher than the one before, and the yearly increase has itself grown. The smallest annual step is +' + s.smallestJump[1].toFixed(2) + ' ppm (' + s.smallestJump[0] + '); the largest is +' + s.biggestJump[1].toFixed(2) + ' ppm (' + s.biggestJump[0] + ').</p>' +
+        '<p>The rate matters more than the level. The 1960s averaged +' + s.rate1960s.toFixed(2) + ' ppm a year, the 1990s +' + s.rate1990s.toFixed(2) + ', and the ten years to ' + s.last[0] + ' +' + s.rateNow.toFixed(2) + ' — roughly ' + Math.round(s.rateRatio) + ' times the 1960s rate.</p>';
+    }
+  },
+  takes: {
+    simple: function (s) {
+      return [
+        'CO₂ went from ' + s.first[1].toFixed(0) + ' ppm in ' + s.first[0] + ' to ' + s.last[1].toFixed(0) + ' ppm in ' + s.last[0] + '.',
+        'The line never goes down. Every year is higher than the year before.',
+        'The yearly increase is bigger now (+' + s.rateNow.toFixed(1) + ' ppm a year) than in the 1960s (+' + s.rate1960s.toFixed(1) + ' ppm a year).'
+      ];
+    },
+    detailed: function (s) {
+      return [
+        'Level: ' + s.first[1].toFixed(2) + ' ppm (' + s.first[0] + ') → ' + s.last[1].toFixed(2) + ' ppm (' + s.last[0] + '), a rise of ' + s.change.toFixed(2) + ' ppm.',
+        'Rate: +' + s.rate1960s.toFixed(2) + ' ppm/yr in the 1960s, +' + s.rate1990s.toFixed(2) + ' in the 1990s, +' + s.rateNow.toFixed(2) + ' over the last ten years.',
+        'Largest single-year jump in the record: +' + s.biggestJump[1].toFixed(2) + ' ppm in ' + s.biggestJump[0] + '.'
+      ];
+    }
+  },
+  analogy: {
+    simple: 'Think of a bathtub with the tap running and the drain half-blocked. Water goes in faster than it leaves, so the level keeps climbing — even if you never open the tap any wider.',
+    detailed: 'The atmosphere behaves like a bathtub with a slow drain. Humans add roughly 10 gigatonnes of carbon a year; the ocean and land absorb about half, so the airborne fraction accumulates. The tap, not the drain, sets the trend.'
+  },
+  ask: [
+    {
+      q: 'Why is CO₂ rising?',
+      a: function (s) {
+        return { t: 'Burning fossil fuels releases carbon that was stored underground.', b: 'Coal, oil and gas are mostly carbon. Burning them joins that carbon to oxygen and releases CO₂. Land-use change, mainly deforestation, adds more. The ocean and plants absorb about half of what humans emit, but not all of it, so the yearly average keeps climbing — ' + s.change.toFixed(0) + ' ppm since ' + s.first[0] + '.' };
+      }
+    },
+    {
+      q: 'Is the rise speeding up?',
+      a: function (s) {
+        return { t: 'Yes — the yearly increase has roughly tripled.', b: 'The average yearly rise was +' + s.rate1960s.toFixed(2) + ' ppm in the 1960s and +' + s.rate1990s.toFixed(2) + ' ppm in the 1990s. Over the ten years to ' + s.last[0] + ' it was +' + s.rateNow.toFixed(2) + ' ppm a year, about ' + Math.round(s.rateRatio) + ' times the 1960s rate. That is why the line bends upward instead of running straight.' };
+      }
+    },
+    {
+      q: 'Which year jumped the most?',
+      a: function (s) {
+        return { t: s.biggestJump[0] + ' — by +' + s.biggestJump[1].toFixed(2) + ' ppm.', b: 'Compared with ' + (s.biggestJump[0] - 1) + ', the annual mean rose ' + s.biggestJump[1].toFixed(2) + ' ppm, the largest one-year step in the record. The smallest step was +' + s.smallestJump[1].toFixed(2) + ' ppm in ' + s.smallestJump[0] + '. El Niño years tend to bring bigger jumps, because hot, dry conditions slow how much CO₂ plants take up.' };
+      }
+    }
+  ],
+  quiz: [
+    {
+      q: 'Roughly how much CO₂ was in the air in ' + '2025' + '?',
+      opts: function (s) { return [s.first[1].toFixed(0) + ' ppm', s.last[1].toFixed(0) + ' ppm', (s.last[1] + 100).toFixed(0) + ' ppm', (s.last[1] / 10).toFixed(0) + ' ppm']; },
+      correct: 1,
+      why: function (s) { return 'The last point is ' + s.last[0] + ' at ' + s.last[1].toFixed(2) + ' ppm. The first point, ' + s.first[0] + ', was ' + s.first[1].toFixed(2) + ' ppm.'; }
+    },
+    {
+      q: 'How much faster is CO₂ rising now than in the 1960s?',
+      opts: function (s) { return ['About the same', 'About ' + Math.round(s.rateRatio) + ' times faster', 'About 10 times faster', 'It is slower now']; },
+      correct: 1,
+      why: function (s) { return '+' + s.rate1960s.toFixed(2) + ' ppm a year in the 1960s against +' + s.rateNow.toFixed(2) + ' over the last ten years.'; }
+    },
+    {
+      q: 'Which year had the largest one-year jump?',
+      opts: function (s) { return ['1998', '2016', String(s.biggestJump[0]), String(s.last[0])]; },
+      correct: 2,
+      why: function (s) { return s.biggestJump[0] + ' rose ' + s.biggestJump[1].toFixed(2) + ' ppm over the year before.'; }
+    }
+  ]
+};
+
+window.DS = window.DS || {};
+window.DS.sunspots = {
+  id: 'sunspots',
+  name: 'Solar activity (sunspots)',
+  cardName: 'Solar activity',
+  accent: '#3B4B93',
+  soft: '#E4E7F4',
+  icon: '<svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M15.8 4.2l-1.4 1.4M5.6 14.4l-1.4 1.4"/></g></svg>',
+  source: {
+    org: 'WDC-SILSO, Royal Observatory of Belgium',
+    label: 'SILSO sunspot number',
+    file: 'SN_y_tot_V2.0.csv (yearly mean total sunspot number)',
+    page: 'https://www.sidc.be/SILSO/datafiles',
+    data: 'https://www.sidc.be/SILSO/DATA/SN_y_tot_V2.0.csv',
+    note: 'Yearly mean total sunspot number, version 2.0, covering 1700–2025. Counts before 1749 are reconstructed from historical records and are less certain than later telescopic counts.'
+  },
+  title: 'Yearly mean total sunspot number',
+  sub: 'Sunspots are counted every day by observatories around the world. This is the yearly average, back to 1700.',
+  unit: 'spots',
+  yLabel: 'sunspot number',
+  xLabel: 'Year',
+  includeZero: true,
+  tickFmt: function (v) { return String(Math.round(v)); },
+  tipValue: function (v) { return v.toFixed(1); },
+  tipLabel: function (y) { return String(y); },
+  cardStat: function (s) {
+    return { value: s.max[1].toFixed(1), label: 'the record high, in ' + s.max[0] + '. ' + s.last[0] + ' measured ' + s.last[1].toFixed(1) };
+  },
+  explain: {
+    simple: function (s) {
+      return '<p>Sunspots are darker, cooler patches on the Sun\'s surface. Astronomers count them every day, and this chart shows the average count for each year.</p>' +
+        '<p>The count rises and falls in a cycle that averages about <strong>' + Math.round(s.cycleLen) + ' years</strong>: the Sun gets busy, then quiet, then busy again. You can see the bumps repeating across the whole chart.</p>' +
+        '<p>The highest year on this record is <strong>' + s.max[0] + '</strong> with ' + s.max[1].toFixed(1) + '. In ' + s.last[0] + ' the count was ' + s.last[1].toFixed(1) + ', coming down from the ' + s.lastPeak[0] + ' peak of ' + s.lastPeak[1].toFixed(1) + '.</p>';
+    },
+    detailed: function (s) {
+      var modern = s.peaks.filter(function (p) { return p[0] >= 1900; });
+      var weakest = modern.slice().sort(function (a, b) { return a[1] - b[1]; })[0];
+      return '<p>The yearly mean total sunspot number from SILSO is a long-used proxy for the Sun\'s magnetic activity. The record starts in 1700, but the earliest part is reconstructed from historical observations and carries larger uncertainty than the telescopic era.</p>' +
+        '<p>The cycle is quasi-periodic, not fixed: peaks in this record sit ' + s.cycleLen.toFixed(1) + ' years apart on average, and amplitudes vary by more than a factor of two. The strongest peak is ' + s.max[1].toFixed(1) + ' in ' + s.max[0] + '; the weakest modern peak is ' + weakest[1].toFixed(1) + ' in ' + weakest[0] + '.</p>' +
+        '<p>Activity peaked again in ' + s.lastPeak[0] + ' at ' + s.lastPeak[1].toFixed(1) + ' and is now declining: ' + s.last[0] + ' averaged ' + s.last[1].toFixed(1) + '. Solar cycle 25 is the current one.</p>';
+    }
+  },
+  takes: {
+    simple: function (s) {
+      return [
+        'The highest yearly count is ' + s.max[1].toFixed(1) + ', in ' + s.max[0] + '.',
+        'Peaks arrive about every ' + s.cycleLen.toFixed(1) + ' years — that is the solar cycle.',
+        'The current cycle reached ' + s.lastPeak[1].toFixed(1) + ' in ' + s.lastPeak[0] + ' so far, and ' + s.last[0] + ' is lower at ' + s.last[1].toFixed(1) + '.'
+      ];
+    },
+    detailed: function (s) {
+      var modern = s.peaks.filter(function (p) { return p[0] >= 1900; });
+      var weakest = modern.slice().sort(function (a, b) { return a[1] - b[1]; })[0];
+      return [
+        'Record maximum ' + s.max[1].toFixed(1) + ' (' + s.max[0] + '); record minimum ' + s.min[1].toFixed(1) + ' (' + s.min[0] + ').',
+        'Mean interval between peaks: ' + s.cycleLen.toFixed(1) + ' years; amplitude varies by more than 2× (' + weakest[1].toFixed(1) + ' in ' + weakest[0] + ' to ' + s.max[1].toFixed(1) + ' in ' + s.max[0] + ').',
+        'Latest peak in the record: ' + s.lastPeak[0] + ' at ' + s.lastPeak[1].toFixed(1) + '; ' + s.last[0] + ' has fallen to ' + s.last[1].toFixed(1) + '.'
+      ];
+    }
+  },
+  analogy: {
+    simple: 'The Sun\'s activity beats like a heart: busy for a few years, quiet for a few, then busy again — about eleven years to a beat.',
+    detailed: 'Think of a radio station that fades in and out. The signal strength swings with the solar cycle, but the broadcast never stops — and the total power reaching Earth changes by a very small fraction across the cycle.'
+  },
+  ask: [
+    {
+      q: 'Why does the line rise and fall in waves?',
+      a: function (s) {
+        return { t: 'Because the Sun\'s magnetic field flips and rebuilds.', b: 'Roughly every ' + Math.round(s.cycleLen) + ' years the Sun\'s magnetic field reverses, and as it gets tangled new sunspots appear. When the field is simple and quiet, the count falls to near zero. That is why the chart shows ' + s.peaks.length + ' peaks rather than a single trend.' };
+      }
+    },
+    {
+      q: 'Does the Sun cause global warming?',
+      a: function (s) {
+        return { t: 'No — the pattern does not match.', b: 'If the Sun were driving the temperature, sunspot activity and global temperature would rise and fall together. Instead sunspots peaked in 1957 and again around ' + s.lastPeak[0] + ', and dropped in between, while the temperature line kept climbing through both the peaks and the quiet years. The Sun\'s total energy output changes by only a small fraction across a cycle, far too little to explain a ' + '1.4' + ' °C rise since 1880.' };
+      }
+    },
+    {
+      q: 'Compare the strongest and weakest cycle',
+      a: function (s) {
+        var modern = s.peaks.filter(function (p) { return p[0] >= 1900; });
+        var weakest = modern.slice().sort(function (a, b) { return a[1] - b[1]; })[0];
+        return { t: 'The strongest peak is more than twice the weakest.', b: 'The highest peak on this record is ' + s.max[1].toFixed(1) + ' in ' + s.max[0] + '. Among modern cycles the lowest peak is ' + weakest[1].toFixed(1) + ' in ' + weakest[0] + '. Both are real solar cycles; amplitude simply varies a lot from one to the next.' };
+      }
+    }
+  ],
+  quiz: [
+    {
+      q: 'How long is one solar cycle, on average?',
+      opts: function (s) { return ['About 1 year', 'About ' + Math.round(s.cycleLen) + ' years', 'About 50 years', 'About 100 years']; },
+      correct: 1,
+      why: function (s) { return 'Peaks in this record are ' + s.cycleLen.toFixed(1) + ' years apart on average.'; }
+    },
+    {
+      q: 'Which year has the most sunspots on this record?',
+      opts: function (s) { return [String(s.max[0]), '1900', String(s.lastPeak[0]), String(s.first[0])]; },
+      correct: 0,
+      why: function (s) { return s.max[0] + ' reaches ' + s.max[1].toFixed(1) + ', the highest yearly value in 326 years.'; }
+    },
+    {
+      q: 'What was the sunspot number in ' + '2025' + '?',
+      opts: function (s) { return [(s.last[1] / 10).toFixed(0), s.last[1].toFixed(0), (s.last[1] * 10).toFixed(0), 'About 1']; },
+      correct: 1,
+      why: function (s) { return 'The last point on the chart is ' + s.last[0] + ' at ' + s.last[1].toFixed(1) + '.'; }
+    }
+  ]
+};
+
+</script>
+<script>
+/* Plain-language tier: shorter sentences than Grade 6-8. Numbers still come from the data. */
+(function () {
+  var DS = window.DS;
+  DS.temperature.explain.plain = function (s) {
+    return '<p>This chart shows how warm the whole planet was each year. The dashed line is the average from 1951 to 1980. A point above the line means a warmer year.</p>' +
+      '<p>In 1880 the world was a little cooler than that average. In ' + s.last[0] + ' it was about ' + Math.abs(s.last[1]).toFixed(1) + ' degrees warmer.</p>' +
+      '<p>Some years go up. Some years go down. Over a long time, the line goes up.</p>';
+  };
+  DS.temperature.takes.plain = function (s) {
+    return ['The warmest year on this chart is ' + s.max[0] + '.',
+      'The last ten years are the warmest ten years here.',
+      'The line has been going up for more than 100 years.'];
+  };
+  DS.temperature.analogy.plain = 'Think of a big pot of water on a stove. It takes a lot of heat to warm it even a little.';
+
+  DS.co2.explain.plain = function (s) {
+    return '<p>This chart shows how much carbon dioxide was in the air each year. It is measured on a volcano in Hawaii. Carbon dioxide is a gas that traps heat.</p>' +
+      '<p>In ' + s.first[0] + ' the air had about ' + s.first[1].toFixed(0) + ' parts per million. In ' + s.last[0] + ' it had about ' + s.last[1].toFixed(0) + '. That is ' + s.change.toFixed(0) + ' more.</p>' +
+      '<p>The line goes up every single year.</p>';
+  };
+  DS.co2.takes.plain = function (s) {
+    return ['The number is higher every year.',
+      'It went from ' + s.first[1].toFixed(0) + ' to ' + s.last[1].toFixed(0) + '.',
+      'It is going up faster now than in the 1960s.'];
+  };
+  DS.co2.analogy.plain = 'Think of a bath with the tap on. The water keeps rising.';
+
+  DS.sunspots.explain.plain = function (s) {
+    return '<p>This chart counts sunspots. Sunspots are dark spots on the Sun. People count them every day.</p>' +
+      '<p>The number goes up for some years, then down, then up again. This is called the solar cycle. One cycle takes about ' + Math.round(s.cycleLen) + ' years.</p>' +
+      '<p>The most sunspots in one year was ' + s.max[1].toFixed(1) + ', in ' + s.max[0] + '.</p>';
+  };
+  DS.sunspots.takes.plain = function (s) {
+    return ['The count goes up and down in a cycle.',
+      'One cycle takes about ' + Math.round(s.cycleLen) + ' years.',
+      'The most was ' + s.max[1].toFixed(1) + ', in ' + s.max[0] + '.'];
+  };
+  DS.sunspots.analogy.plain = 'The Sun is like a heartbeat. It gets busy, then quiet, then busy again.';
+})();
+
+</script>
+<script>
+/* Content overrides, kept in this browser only. */
+window.ACLStore = (function () {
+  'use strict';
+  var KEY = 'acl.content.v2';
+
+  function read() {
+    try { return JSON.parse(window.localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function write(obj) {
+    try { window.localStorage.setItem(KEY, JSON.stringify(obj)); return true; } catch (e) { return false; }
+  }
+  function clear() {
+    try { window.localStorage.removeItem(KEY); } catch (e) {}
+  }
+  function hasAny() { return Object.keys(read()).length > 0; }
+
+  /* placeholders that survive edits: {last} {first} {change} {max} {maxYear} {min} {minYear}
+     {lastDecade} {lastDecadeYear} {rateNow} {rate1960s} {cycleLen} {n} */
+  function fill(text, s, id) {
+    if (!text) return '';
+    var E = window.ACLEngine;
+    var map = {
+      first: E.signed(s.first[1], 2), firstYear: s.first[0],
+      last: E.signed(s.last[1], 2), lastYear: s.last[0],
+      change: Math.abs(s.change).toFixed(2),
+      max: id === 'co2' ? s.max[1].toFixed(2) : s.max[1].toFixed(1), maxYear: s.max[0],
+      min: id === 'co2' ? s.min[1].toFixed(2) : s.min[1].toFixed(1), minYear: s.min[0],
+      lastDecade: E.signed(s.lastDecade[1], 2), lastDecadeYear: s.lastDecade[0],
+      rateNow: s.rateNow !== undefined ? s.rateNow.toFixed(2) : '',
+      rate1960s: s.rate1960s !== undefined ? s.rate1960s.toFixed(2) : '',
+      cycleLen: s.cycleLen !== undefined ? s.cycleLen.toFixed(1) : '',
+      n: s.n
+    };
+    return String(text).replace(/\{(\w+)\}/g, function (m, k) {
+      return map[k] !== undefined ? map[k] : m;
+    });
+  }
+
+  function paragraphs(text) {
+    return String(text).split(/\n{2,}/).map(function (p) {
+      return '<p>' + p.trim().replace(/\n/g, '<br>') + '</p>';
+    }).join('');
+  }
+
+  /* Patch window.DS with whatever this browser has saved. Safe to call repeatedly. */
+  function apply() {
+    var all = read(), DS = window.DS;
+    Object.keys(DS).forEach(function (id) {
+      var d = DS[id], o = all[id];
+      if (!o) return;
+      if (o.cardName) d.cardName = o.cardName;
+      if (o.tagline) d.tagline = o.tagline;
+      if (o.explainPlain) {
+        d.explain.plain = function (s) { return paragraphs(fill(o.explainPlain, s, id)); };
+      }
+      if (o.explainSimple) {
+        d.explain.simple = function (s) { return paragraphs(fill(o.explainSimple, s, id)); };
+      }
+      if (o.explainDetailed) {
+        d.explain.detailed = function (s) { return paragraphs(fill(o.explainDetailed, s, id)); };
+      }
+      if (o.analogySimple) d.analogy.simple = fill(o.analogySimple, window.ACLEngine.statsFor(id), id);
+      if (o.analogyDetailed) d.analogy.detailed = fill(o.analogyDetailed, window.ACLEngine.statsFor(id), id);
+      if (o.ask) {
+        o.ask.forEach(function (a, i) {
+          if (!d.ask[i]) return;
+          if (a.q) d.ask[i].q = a.q;
+          if (a.t || a.b) {
+            var t = a.t, b = a.b;
+            d.ask[i].a = function (s) { return { t: fill(t, s, id), b: fill(b, s, id) }; };
+          }
+        });
+      }
+      if (o.quiz) {
+        o.quiz.forEach(function (q, i) {
+          if (d.quiz[i] && q.q) d.quiz[i].q = q.q;
+        });
+      }
+    });
+  }
+
+  return { read: read, write: write, clear: clear, hasAny: hasAny, apply: apply, fill: fill, KEY: KEY };
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var HASH = 'eaf246137ec9f26c6463361d72feb84cafca1e0df7c4e389f3955d54f10f9870';
+  var USER = 'Deepanshu';
+  var DS = window.DS, Store = window.ACLStore;
+  var ORDER = ['temperature', 'co2', 'sunspots'];
+  var unlocked = false;           // memory only, never stored
+  var current = 'temperature';
+  var $ = function (s) { return document.querySelector(s); };
+
+  function hex(buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+      return b.toString(16).padStart(2, '0');
+    }).join('');
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg; t.classList.add('on');
+    setTimeout(function () { t.classList.remove('on'); }, 1900);
+  }
+
+  /* ---------- gate ---------- */
+  $('#gate-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var u = $('#u').value.trim(), p = $('#p').value;
+    $('#err').textContent = '';
+    if (!window.crypto || !window.crypto.subtle) {
+      $('#err').textContent = 'This browser cannot run the check here. Open the page over https.';
+      return;
+    }
+    crypto.subtle.digest('SHA-256', new TextEncoder().encode(p)).then(function (buf) {
+      var ok = (u === USER) && (hex(buf) === HASH);
+      if (!ok) { $('#err').textContent = 'That username and password do not match.'; $('#p').value = ''; return; }
+      unlocked = true;
+      $('#gate').style.display = 'none';
+      $('#app').style.display = '';
+      buildTabs(); render();
+    }).catch(function () {
+      $('#err').textContent = 'Could not run the check in this browser.';
+    });
+  });
+
+  $('#lock').addEventListener('click', function () {
+    unlocked = false;
+    $('#app').style.display = 'none';
+    $('#gate').style.display = '';
+    $('#p').value = '';
+    $('#u').value = '';
+  });
+
+  /* ---------- editor ---------- */
+  function buildTabs() {
+    $('#tabs').innerHTML = ORDER.map(function (id) {
+      return '<button class="tab" role="tab" data-id="' + id + '" aria-selected="' + (id === current) + '">' + DS[id].cardName + '</button>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('.tab'), function (b) {
+      b.addEventListener('click', function () { current = b.getAttribute('data-id'); buildTabs(); render(); });
+    });
+  }
+
+  function field(label, id, value, placeholder, rows) {
+    var v = value == null ? '' : String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    var ph = (placeholder || '').replace(/"/g, '&quot;');
+    if (rows) {
+      return '<div class="field"><label for="' + id + '">' + label + '</label><textarea id="' + id + '" placeholder="' + ph + '" rows="' + rows + '">' + v + '</textarea></div>';
+    }
+    return '<div class="field"><label for="' + id + '">' + label + '</label><input id="' + id + '" type="text" value="' + v + '" placeholder="' + ph + '"></div>';
+  }
+
+  function render() {
+    if (!unlocked) return;
+    var d = DS[current], o = (Store.read()[current]) || {};
+    var html = '';
+
+    html += '<div class="grp"><h3>Dataset card</h3>' +
+      '<div class="row2">' +
+      field('Card name', 'cardName', o.cardName, d.cardName) +
+      field('Small line under the name (optional)', 'tagline', o.tagline, d.source.label) +
+      '</div></div>';
+
+    html += '<div class="grp"><h3>Explanations</h3>' +
+      '<p class="hintline">Each level is separate. Leave a box empty to keep the built-in text, which fills in the real figures automatically.</p>' +
+      field('Plain (shortest sentences)', 'explainPlain', o.explainPlain, 'Leave empty for the built-in plain version', 4) +
+      field('Grade 6–8', 'explainSimple', o.explainSimple, 'Leave empty for the built-in Grade 6–8 text', 4) +
+      field('Grade 9–12', 'explainDetailed', o.explainDetailed, 'Leave empty for the built-in Grade 9–12 text', 5) +
+      '</div>';
+
+    html += '<div class="grp"><h3>Analogy</h3>' +
+      field('Grade 6–8 analogy', 'analogySimple', o.analogySimple, d.analogy.simple) +
+      field('Grade 9–12 analogy', 'analogyDetailed', o.analogyDetailed, d.analogy.detailed) +
+      '</div>';
+
+    html += '<div class="grp"><h3>Starter questions</h3><p class="hintline">The three buttons under the chart.</p>';
+    for (var i = 0; i < 3; i++) {
+      var a = (o.ask && o.ask[i]) || {};
+      html += '<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:6px">' +
+        field('Question ' + (i + 1), 'ask' + i + 'q', a.q, d.ask[i].q) +
+        field('Answer heading ' + (i + 1), 'ask' + i + 't', a.t, 'Leave empty for the built-in heading') +
+        field('Answer text ' + (i + 1), 'ask' + i + 'b', a.b, 'Leave empty for the built-in answer', 3) +
+        '</div>';
+    }
+    html += '</div>';
+
+    html += '<div class="grp"><h3>Quiz questions</h3><p class="hintline">Only the question text is editable. The answer options are calculated from the data so the right answer cannot drift.</p>';
+    for (var j = 0; j < 3; j++) {
+      var q = (o.quiz && o.quiz[j]) || {};
+      html += field('Question ' + (j + 1), 'quiz' + j + 'q', q.q, d.quiz[j].q);
+    }
+    html += '</div>';
+
+    $('#editor').innerHTML = html;
+  }
+
+  function collect() {
+    function val(id) { var el = document.getElementById(id); return el && el.value.trim() ? el.value.trim() : undefined; }
+    var out = {
+      cardName: val('cardName'), tagline: val('tagline'),
+      explainPlain: val('explainPlain'), explainSimple: val('explainSimple'), explainDetailed: val('explainDetailed'),
+      analogySimple: val('analogySimple'), analogyDetailed: val('analogyDetailed'),
+      ask: [], quiz: []
+    };
+    for (var i = 0; i < 3; i++) {
+      out.ask.push({ q: val('ask' + i + 'q'), t: val('ask' + i + 't'), b: val('ask' + i + 'b') });
+      out.quiz.push({ q: val('quiz' + i + 'q') });
+    }
+    return out;
+  }
+
+  function compact(obj) {
+    var out = {};
+    Object.keys(obj).forEach(function (k) {
+      var v = obj[k];
+      if (v == null) return;
+      if (Array.isArray(v)) {
+        var arr = v.filter(function (x) { return x && Object.keys(x).some(function (kk) { return x[kk] != null; }); });
+        if (arr.length) out[k] = arr;
+      } else if (typeof v === 'string' && v) out[k] = v;
+    });
+    return out;
+  }
+
+  $('#save').addEventListener('click', function () {
+    if (!unlocked) return;
+    var all = Store.read();
+    var rec = compact(collect());
+    if (Object.keys(rec).length) all[current] = rec; else delete all[current];
+    Store.write(all);
+    toast('Saved for this browser');
+  });
+
+  $('#reset-one').addEventListener('click', function () {
+    if (!unlocked) return;
+    var all = Store.read();
+    delete all[current];
+    Store.write(all);
+    render();
+    toast(DS[current].cardName + ' reset to the built-in text');
+  });
+
+  $('#reset-all').addEventListener('click', function () {
+    if (!unlocked) return;
+    Store.clear();
+    render();
+    toast('Everything reset to the built-in text');
+  });
+
+  $('#export').addEventListener('click', function () {
+    if (!unlocked) return;
+    var json = JSON.stringify(Store.read(), null, 2);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(json).then(function () { toast('JSON copied'); }, function () { window.prompt('Copy this JSON', json); });
+    } else {
+      window.prompt('Copy this JSON', json);
+    }
+  });
+})();
+
+</script>
+</body>
+</html>
